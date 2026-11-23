@@ -1,3 +1,4 @@
+import { JourneyPlanner } from "./JourneyPlanner";
 import { useAppState } from "../state/store";
 export function Statistics() {
   const { scene } = useAppState(),
@@ -7,6 +8,7 @@ export function Statistics() {
     p = s?.control_performance;
   const time = s?.time || 0;
   const fmt = (v = 0) => v.toFixed(1);
+  if (scene.mapView === "preview") return <section className="glass stats-overlay" aria-label="Infrastructure preview"><JourneyPlanner /><p>{c?.ways.length || 0} ways · {c?.intersections.length || 0} junctions · {s?.metro.lines.length || 0} metro lines</p></section>;
   if (scene.mapView === "communications") {
     const r = s?.communications;
     return (
@@ -26,7 +28,7 @@ export function Statistics() {
           {r?.unsupported || 0} outside model
         </p>
         <p className="radio-note">
-          Received power · thermal-noise SNR · user-count heat
+          {((r?.throughput_bps || 0)/1e6).toFixed(2)} Mbps · {((r?.resource_utilization || 0)*100).toFixed(2)}% resources
         </p>
       </section>
     );

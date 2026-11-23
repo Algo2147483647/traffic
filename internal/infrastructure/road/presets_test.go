@@ -101,18 +101,18 @@ func TestExampleFoldersLoadRoadAndMetro(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(entries) != 2 {
+	if len(entries) != 1 {
 		t.Fatal("example discovery", len(entries))
 	}
 	for _, entry := range entries {
 		if entry.Config.Metro == nil || entry.Config.Metro.CarLength != 22.8 {
 			t.Fatal("metro sidecar not loaded", entry.ID)
 		}
-		if entry.ID == "preset-1" {
-			if entry.Config.Communications == nil || len(entry.Config.Metro.Lines) != 4 || len(entry.Config.Interchanges) != 1 {
+		if entry.ID == "preset-3" {
+			if entry.Config.Communications == nil || len(entry.Config.Metro.Lines) != 33 || len(entry.Config.Interchanges) != 13 {
 				t.Fatal("replacement map did not load its facilities")
 			}
-			if entry.Config.Interchanges[0].Type != "cloverleaf" || entry.Config.Interchanges[0].Center != (Vec2{}) {
+			if entry.Config.Interchanges[0].Type != "stack" || entry.Config.Interchanges[0].Center != (Vec2{}) {
 				t.Fatal("central cloverleaf origin")
 			}
 		}

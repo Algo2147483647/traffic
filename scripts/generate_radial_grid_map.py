@@ -3,7 +3,7 @@ import copy, json, math
 from pathlib import Path
 from interchanges.cloverleaf import build_cloverleaf, compile_flow_connections
 ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/'example/Map1'
+OUT=ROOT/'internal/testdata/legacy_maps/Map1'
 p=json.loads((OUT/'generation.json').read_text())
 base=json.loads((OUT/p['source']/'road.json').read_text())
 city={k:copy.deepcopy(v) for k,v in base.items() if k not in ('intersections','ways','interchanges')}

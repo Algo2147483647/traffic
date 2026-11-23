@@ -78,7 +78,7 @@ Startup/engine errors appear in a native error dialog.
 Requirements: Go 1.24 or newer.
 
 ```bash
-go run ./cmd/traffic -config example/Map1/road.json -addr 127.0.0.1:8080
+go run ./cmd/traffic -config example/Map3/road.json -addr 127.0.0.1:8080
 ```
 
 Open [http://localhost:8080](http://localhost:8080). The HTML, CSS, and
@@ -88,7 +88,7 @@ separate frontend process.
 The top-bar map selector exposes two live presets:
 
 - **Preset 1 — Meridian Hierarchy** keeps the JSON map supplied through
-  `-config` (the existing `example/Map1/road.json` by default).
+  `-config` (the existing `example/Map3/road.json` by default).
 - **Preset 2 — Four-Cell Interchange Network** has a central full cloverleaf
   with four loop ramps, four direct right-turn ramps and four two-lane
   collector-distributor carriageways. The four peripheral nodes retain their
@@ -117,7 +117,7 @@ go test ./cmd/... ./internal/...
 npm --prefix desktop test
 ```
 
-The compiler reads `example/Map2/interchange-design.json`. Generation is deterministic.
+The compiler reads `internal/testdata/legacy_maps/Map2/interchange-design.json`. Generation is deterministic.
 The trumpet and cloverleaf templates are implemented; other
 common types are documented design references. Road paths sampled by the compiler
 are shared by rendering and simulation. Central flow nodes use explicit lane
@@ -328,7 +328,7 @@ approach-shaped polygons instead of generic circles.
 
 ## JSON input
 
-The included [Meridian Hierarchy configuration](example/Map1/road.json)
+The included [Meridian Hierarchy configuration](example/Map3/road.json)
 defines 21 named intersections and 48 long directed ways. Four neighborhood
 trees feed collectors, then curved ramps, and finally four-lane cross-city
 arterials; local streets never connect directly to the central exchange.

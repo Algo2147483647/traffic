@@ -23,7 +23,7 @@ export function RadioInspector() {
         {site.id} / {site.name}
       </h2>
       <p className="radio-note">
-        {v.model} v{v.model_version} · simplified baseline
+        {v.model} v{v.model_version} · fluid downlink
         <br />
         Sample {(v.time_us / 1e6).toFixed(2)} s · run {v.stamp.run}
       </p>
@@ -54,7 +54,7 @@ export function RadioInspector() {
               <th>GHz</th>
               <th>MHz</th>
               <th>dBm</th>
-              <th>UEs</th>
+              <th>UEs</th><th>Used %</th><th>Mbps</th>
             </tr>
           </thead>
           <tbody>
@@ -65,6 +65,8 @@ export function RadioInspector() {
                 <td>{c.bandwidth_hz / 1e6}</td>
                 <td>{dbm(c.transmit_power_w)}</td>
                 <td>{v.cells.find((x) => x.id === c.id)?.associated || 0}</td>
+                <td>{((v.cells.find(x=>x.id===c.id)?.resource_utilization || 0)*100).toFixed(1)}</td>
+                <td>{((v.cells.find(x=>x.id===c.id)?.throughput_bps || 0)/1e6).toFixed(2)}</td>
               </tr>
             ))}
           </tbody>
@@ -108,6 +110,9 @@ export function RadioInspector() {
             Serving: {ue.serving_cell || "None"} · threshold{" "}
             {dbm(layout.profile.receiver_sensitivity_w)} dBm
           </p>
+          <p>SINR {ue.sinr_db == null ? "—" : ue.sinr_db.toFixed(1)} dB · interference {dbm(ue.interference_w)} dBm<br />
+            {((ue.allocated_bandwidth_hz || 0)/1e6).toFixed(3)} MHz allocated · {((ue.throughput_bps || 0)/1e6).toFixed(3)} Mbps delivered<br />
+            {((ue.queued_bits || 0)/1e6).toFixed(3)} Mbit queued · {((ue.delivered_bits || 0)/1e6).toFixed(3)} Mbit delivered total</p>
           <div className="radio-table">
             <table id="radio-links">
               <thead>
@@ -140,9 +145,7 @@ export function RadioInspector() {
         <p>No active terminal selected.</p>
       )}
       <p className="radio-note">
-        SNR includes thermal noise only. No interference, throughput, protocol
-        handover or underground propagation is simulated. Selection uses
-        strongest received power above threshold.
+        SNR is thermal-noise only; SINR includes active overlapping transmissions from other cells. Throughput measures delivered queue data. Association selects strongest power. Protocol handover and underground propagation remain outside this model.
       </p>
     </div>
   );

@@ -6,6 +6,7 @@ import {
   receiveCity,
   receiveSnapshot,
   setConnection,
+  setMapView,
 } from "../state/store";
 async function json<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, init);
@@ -128,4 +129,11 @@ export async function exportCommunications() {
   a.download = "communications-observation.json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+let viewIntent = 0;
+export async function changeMapView(view: typeof scene.mapView) {
+  const intent = ++viewIntent;
+  await control("set_map_view", {view});
+  if (intent === viewIntent) setMapView(view);
 }

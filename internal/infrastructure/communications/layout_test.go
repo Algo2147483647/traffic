@@ -6,7 +6,7 @@ import (
 )
 
 func TestMap1HexDeployment(t *testing.T) {
-	l, e := Load("../../../example/Map1/communications.json")
+	l, e := Load("../../testdata/legacy_maps/Map1/communications.json")
 	if e != nil {
 		t.Fatal(e)
 	}

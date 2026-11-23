@@ -1,8 +1,9 @@
 package simulation
 
 import (
+	"sync/atomic"
+	radio "traffic/internal/communications_scheduling"
 	"traffic/internal/foundation"
- radio "traffic/internal/communications_scheduling"
 	model "traffic/internal/infrastructure/road"
 	rail "traffic/internal/metro_scheduling"
 	"traffic/internal/operations/demand"
@@ -12,11 +13,13 @@ import (
 // Simulation owns the shared physical clock and the lifetime of both executors.
 // The embedded road API retains the existing wire/command contract.
 type Simulation struct {
+	radioDisabled atomic.Bool
+	preview       atomic.Bool
 	*road.Simulation
 	clock  *foundation.Clock
 	metro  *rail.Runtime
 	ledger *demand.Context
- radio *radio.Runtime
+	radio  *radio.Runtime
 }
 
 func newWorld(g *model.Graph, adaptive bool) *Simulation {
@@ -25,7 +28,7 @@ func newWorld(g *model.Graph, adaptive bool) *Simulation {
 	return w
 }
 func (w *Simulation) resetMetro(g *model.Graph) road.MetroPort {
- w.radio=radio.New(g.Communications)
+	w.radio = radio.New(g.Communications)
 	c := rail.DefaultConfig()
 	if w.metro != nil {
 		c = w.metro.Snapshot().Config

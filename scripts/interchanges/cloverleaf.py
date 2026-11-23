@@ -48,14 +48,15 @@ def build_cloverleaf(city,nodes,node,way,profile,center):
 def compile_flow_connections(city):
     """Explicit lane continuity, with outer-lane exits and merges."""
     for n in city['intersections']:
-        if not n.get('interchange'):continue
+        if not n.get('interchange') or n.get('traffic_control',{}).get('mode')!='flow':continue
         ins=[w for w in city['ways'] if w['to']==n['id']];outs=[w for w in city['ways'] if w['from']==n['id']]
         connections=[]
         for a in ins:
             for b in outs:
-                if len(outs)>1 and b.get('role') in ('loop_ramp','right_ramp','semi_direct_ramp','cd_transition'):
+                if a['from']==b['to']:continue
+                if len(outs)>1 and b.get('role') in ('loop_ramp','right_ramp','semi_direct_ramp','cd_transition','exit_ramp','entry_ramp'):
                     pairs=[(a['lanes']-1,b['lanes']-1)]
-                elif len(ins)>1 and a.get('role') in ('loop_ramp','right_ramp','semi_direct_ramp','cd_transition'):
+                elif len(ins)>1 and a.get('role') in ('loop_ramp','right_ramp','semi_direct_ramp','cd_transition','exit_ramp','entry_ramp'):
                     pairs=[(i,b['lanes']-1) for i in range(a['lanes'])]
                 elif len(outs)>1 and a.get('role')=='branch' and b.get('role')=='branch':pairs=[(0,0)]
                 else:pairs=[(i,min(i,b['lanes']-1)) for i in range(a['lanes'])]

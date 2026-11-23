@@ -41,5 +41,13 @@
     0,
     120,
     240
-  ]
+  ],
+  "traffic": {
+    "interval_s": 0.1,
+    "offered_bps_per_terminal": 2000000,
+    "queue_limit_bits": 4000000,
+    "efficiency_factor": 0.75,
+    "max_spectral_efficiency": 7.4,
+    "sinr_gap_linear": 1.5
+  }
 }

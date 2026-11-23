@@ -1,16 +1,17 @@
-import { useAppState, setMapView } from "../state/store";
+import { useAppState } from "../state/store";
+import { changeMapView, report } from "../api/client";
 export function MapViewButtons() {
   const { scene } = useAppState();
   return (
     <nav className="map-view-buttons" aria-label="Map view">
-      {(["all", "traffic", "communications"] as const).map((view, i) => (
+      {(["all", "traffic", "preview", "communications"] as const).map((view, i) => (
         <button
           key={view}
           id={"view-" + view}
-          title={["All", "Traffic", "Communications"][i]}
-          aria-label={["All", "Traffic", "Communications"][i]}
+          title={["All", "Traffic", "Infrastructure preview", "Communications"][i]}
+          aria-label={["All", "Traffic", "Infrastructure preview", "Communications"][i]}
           aria-pressed={scene.mapView === view}
-          onClick={() => setMapView(view)}
+          onClick={() => void changeMapView(view).catch(report)}
         >
           <svg
             viewBox="0 0 24 24"
@@ -24,6 +25,8 @@ export function MapViewButtons() {
                 <path d="m3 8 9-5 9 5-9 5Z" />
                 <path d="m3 12 9 5 9-5M3 16l9 5 9-5" />
               </>
+            ) : view === "preview" ? (
+              <><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Z"/><path d="M9 3v16M15 5v16"/></>
             ) : view === "traffic" ? (
               <>
                 <path d="M8 3 4 21M16 3l4 18M12 3v4m0 3v4m0 3v4" />

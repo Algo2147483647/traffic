@@ -1,3 +1,5 @@
+import { metroStyle } from "./metroStyle";
+import { journey } from "../state/journey";
 import { drawRadio } from "./radio";
 import type { SceneState } from "../state/store";
 import type { Snapshot } from "../api/models";
@@ -213,12 +215,13 @@ export function createRenderer(
           renderStructure = layer;
           drawWays();
           drawIntersectionPads();
-          drawSelectedTrip();
-          drawSignals();
+          if (state.mapView !== "preview") drawSelectedTrip();
+          if (state.mapView !== "preview") drawSignals();
           drawLaneDirectionMarkings();
+          if(state.mapView === "preview") drawAllConnections();
           drawIntersections();
           drawTaxiStops();
-          drawPeople();
+          if (state.mapView !== "preview") drawPeople();
         }
       }
       renderStructure = null;
@@ -231,6 +234,8 @@ export function createRenderer(
       ctx.font = "12px Times New Roman";
       ctx.fillStyle = "#dddddd";
       groups.forEach((n, id) => {
+        const group = state.city.interchanges.find(g => g.id === id);
+        if (group?.type !== "stack" && currentTransform().scale < .12 && state.selected?.id !== id) return;
         const members = state.city.intersections.filter(
             (i) => i.interchange === id,
           ),
@@ -245,7 +250,7 @@ export function createRenderer(
           p.y - 28,
         );
       });
-      drawMetroPassengerRoute();
+      if (state.mapView !== "preview") drawMetroPassengerRoute();
     }
     const panels = overlays();
     drawRadio(ctx, state, screen, levelVisible, currentTransform().scale, [
@@ -253,6 +258,35 @@ export function createRenderer(
       ...(panels.detailsOpen ? [panels.details] : []),
     ]);
     drawCoordinateRulers();
+    if(state.mapView === "preview") drawPlannedJourney();
+  }
+  function drawAllConnections() {
+    const ways=Object.fromEntries(state.city.ways.map(w=>[w.id,w]));
+    const radius=state.city.simulation.intersection_radius || 22, scale=currentTransform().scale;
+    ctx.save();ctx.strokeStyle="#ffdc45";ctx.lineWidth=.65;
+    for(const node of state.city.intersections) {
+      if(!nodeVisible(node))continue;
+      const seen=new Set<string>();
+      for(const phase of node.traffic_control.phases) for(const m of phase.allowed_movements || []) {
+        const a=ways[m.from_way_id],b=ways[m.to_way_id];if(!a||!b)continue;
+        for(const c of m.lane_connections || []) {
+          const key=`${a.id}:${c.from_lane}:${b.id}:${c.to_lane}`;if(seen.has(key))continue;seen.add(key);
+          const start=sampleWay(a,Math.max(0,wayLength(a)-radius),c.from_lane),end=sampleWay(b,Math.min(radius,wayLength(b)),c.to_lane),p=screen(start),q=screen(end),h=Math.min(radius*.9,Math.hypot(end.x-start.x,end.y-start.y)*.45)*scale;
+          ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.bezierCurveTo(p.x+start.tx*h,p.y+start.ty*h,q.x-end.tx*h,q.y-end.ty*h,q.x,q.y);ctx.stroke();
+        }
+      }
+    }ctx.restore();
+  }
+  function drawPlannedJourney() {
+    ctx.save();ctx.lineWidth=3;ctx.lineJoin="round";
+    for(const leg of journey.result?.legs || []) {
+      ctx.strokeStyle=leg.mode==="road"?"#39d7ff":leg.mode==="metro"?"#ff76dd":"#ffe173";
+      ctx.setLineDash(leg.mode==="walk"||leg.mode==="transfer"?[5,4]:[]);ctx.beginPath();let connected=false;
+      for(const point of leg.points){if(!levelVisible(point.z || 0)){connected=false;continue};const p=screen(point);if(connected)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);connected=true}ctx.stroke();
+    }
+    ctx.setLineDash([]);ctx.font="16px Times New Roman";
+    for(const [label,point] of [["A",journey.origin],["B",journey.destination]] as const)if(point){const p=screen(point);ctx.fillStyle=label==="A"?"#39d7ff":"#ff76dd";ctx.beginPath();ctx.arc(p.x,p.y,6,0,Math.PI*2);ctx.fill();ctx.fillText(label,p.x+10,p.y-10)}
+    ctx.restore();
   }
   function drawCoordinateRulers() {
     if (!state.showCoordinates) return;
@@ -402,8 +436,7 @@ export function createRenderer(
   function drawMetro() {
     const m = state.snapshot?.metro;
     if (!m) return;
-    const scale = currentTransform().scale,
-      colors = ["#72bde8", "#c7a1ef", "#7ed4b1"];
+    const scale = currentTransform().scale;
     ctx.save();
     ctx.font = "12px Times New Roman";
     const transferLabels = new Set();
@@ -411,7 +444,7 @@ export function createRenderer(
       (a, b) => a.elevation_m - b.elevation_m,
     )) {
       if (!line.track?.length || !levelVisible(line.elevation_m)) continue;
-      const color = colors[line.id % colors.length];
+      const style = metroStyle(line.id, state.mapView === "preview"), color = style.color;
       const trace = () => {
         ctx.beginPath();
         for (const track of [line.track, line.reverse_track || []])
@@ -430,6 +463,15 @@ export function createRenderer(
       ctx.strokeStyle = "#080808";
       ctx.lineWidth = line.tunnel_inner_diameter_m * scale;
       ctx.stroke();
+      // Supplemental line identity ribbon; the physical tunnel outline stays continuous.
+      trace();
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = state.mapView === "preview" ? 1 : .32;
+      ctx.lineWidth = Math.max(.65, .6 * scale);
+      ctx.setLineDash(style.dash);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
       for (const id of line.stations) {
         const st = m.stations[id],
           p = screen(st.position);
@@ -445,12 +487,12 @@ export function createRenderer(
           ctx.stroke();
         }
         if (scale > 0.08 && (!st.transfer || !transferLabels.has(st.transfer)))
-          ctx.fillText(st.name + " / " + st.waiting, p.x + 8, p.y - 10);
+          ctx.fillText(st.name + (state.mapView === "preview" ? "" : " / " + st.waiting), p.x + 8, p.y - 10);
         if (st.transfer) transferLabels.add(st.transfer);
       }
       for (const t of m.trains.filter(
         (t) =>
-          t.line === line.id && t.state !== "depot" && t.state !== "withdrawn",
+          state.mapView !== "preview" && t.line === line.id && t.state !== "depot" && t.state !== "withdrawn",
       )) {
         const w = t.car_length_m * scale,
           h = t.car_width_m * scale,
@@ -486,7 +528,7 @@ export function createRenderer(
         }
         const p = screen(t.position);
         ctx.fillStyle = color;
-        ctx.fillText(
+        if (scale > .12) ctx.fillText(
           "T" + t.id + " / " + t.passengers,
           p.x + 8,
           p.y + (t.direction > 0 ? 20 : -14),
@@ -658,7 +700,7 @@ export function createRenderer(
         start,
         end,
         centre,
-        "rgba(218,218,218,.3)",
+        state.mapView === "preview" ? "#dadada" : "rgba(218,218,218,.3)",
         width + 0.8 * scale,
         0,
         "butt",
@@ -693,7 +735,7 @@ export function createRenderer(
             start,
             end,
             centre,
-            "rgba(218,218,218,.35)",
+            state.mapView === "preview" ? "#dadada" : "rgba(218,218,218,.35)",
             Math.max(0.45, 0.65 * scale),
             (boundary - way.lanes / 2) * way.lane_width,
           );
@@ -834,7 +876,7 @@ export function createRenderer(
         );
       };
       ctx.fillStyle = "#121212";
-      ctx.strokeStyle = "rgba(218,218,218,.3)";
+      ctx.strokeStyle = state.mapView === "preview" ? "#dadada" : "rgba(218,218,218,.3)";
       ctx.lineWidth = 0.8 * scale;
       ctx.lineCap = "butt";
       ctx.lineJoin = "round";
@@ -1054,7 +1096,7 @@ export function createRenderer(
       ctx.strokeStyle =
         index < person.route_index
           ? "rgba(239,200,91,.20)"
-          : "rgba(255,255,255,.32)";
+          : state.mapView === "preview" ? "#ffffff" : "rgba(255,255,255,.32)";
       drawWayRange(
         way,
         0,
@@ -1405,7 +1447,8 @@ export function createRenderer(
       drawWays();
       drawIntersectionPads();
       drawLaneDirectionMarkings();
-      drawSignals();
+          if(state.mapView === "preview") drawAllConnections();
+      if (state.mapView !== "preview") drawSignals();
       ctx.fillStyle = "#e6ecdf";
       ctx.font = "16px sans-serif";
       ctx.fillText(intersection.id, 12, 22);

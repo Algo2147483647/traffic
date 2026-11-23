@@ -7,7 +7,7 @@ import (
 )
 
 func TestRadialMap1TaxiService(t *testing.T) {
-	c, e := model.LoadConfig("../../example/Map1/road.json")
+	c, e := model.LoadConfig("../testdata/legacy_maps/Map1/road.json")
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -35,7 +35,7 @@ func TestRadialMap1TaxiService(t *testing.T) {
 }
 
 func TestRadialMap1TunnelVehiclePassage(t *testing.T) {
-	c, e := model.LoadConfig("../../example/Map1/road.json")
+	c, e := model.LoadConfig("../testdata/legacy_maps/Map1/road.json")
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -81,7 +81,7 @@ func TestRadialMap1TunnelVehiclePassage(t *testing.T) {
 }
 
 func TestRadialMap1SharedTransferTasksConserved(t *testing.T) {
-	c, e := model.LoadConfig("../../example/Map1/road.json")
+	c, e := model.LoadConfig("../testdata/legacy_maps/Map1/road.json")
 	if e != nil {
 		t.Fatal(e)
 	}

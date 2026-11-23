@@ -1,62 +1,63 @@
-# Map 1 communications baseline
+# Map 1 communications simulation
 
-## Delivered scope
+## Implemented scope
 
-Map 1 replaces the former Map 3; Map 2 remains unchanged. The old Map 1 is no longer a preset or packaged example. Historical signal/circuit regressions use isolated test fixtures.
+Map 1 contains 700 sites and 2,100 directional cells. JSON defines a 256 m hexagonal deployment radius, 443.405 m nearest-site spacing and 384 m row pitch. The lattice is not drawn. Map 2 has no radio layout. Coordinates, propagation assumptions and traffic parameters live in `example/Map1/communications-generation.json`; `scripts/generate_communications.py` generates `communications.json`.
 
-The first communications stage is operational: JSON sites and sectors, moving terminal poses, deterministic strongest-cell association, received power, thermal noise/SNR, per-cell counts, height-aware map overlays and mobility/link export. The model is explicitly a simplified outdoor baseline. No NR scheduler, packets, interference/SINR, protocol handover, calibrated 3GPP channel or underground propagation is claimed.
+The runtime implements deterministic strongest-power association, finite downlink data queues, demand-capped max-min fair bandwidth, co-channel interference, SINR, delivered throughput and bandwidth utilization. This is an outdoor fluid model, not a standards-compliant NR packet simulator.
 
-## 256 m honeycomb
+## Time and ownership
 
-`example/Map1/communications-generation.json` defines a pointy-top hexagonal deployment with circumradius 256 m (centre to vertex). Horizontal nearest-neighbour distance is `sqrt(3) * 256 = 443.405 m`; row pitch is 384 m with alternating half-spacing. The local origin is (128,128) m, independent of the map origin at the central cloverleaf.
+Infrastructure owns validation and facilities. `internal/communications_scheduling/runtime.go` owns queues, allocation and accounting. World composition supplies committed road, taxi and rail poses after the mobility tick; it advances radio every 0.1 s (configured as a multiple of the 50 ms world step). Reads and rendering never advance queues. A published radio sample may trail world time by less than one radio interval; its own timestamp and stamp identify the boundary. Reset and topology replacement create a new runtime. Without the optional traffic object, legacy configurations remain pure link-budget observations.
 
-The current 10.4 km by 10.4 km map bounds contain 700 site centres including a boundary guard band, with three directional sectors each (2,100 cells). Border sites ensure the map edge is not left uncovered. `scripts/generate_communications.py` writes the actual facilities to `communications.json`; no site coordinates are compiled into Go or JavaScript.
+Stable IDs include run, topology and entity namespace. Vehicle/train passengers follow their carrier; transfers preserve identity. Completing a task retires the UE and accounts for its remaining data. Traffic passenger and task counts are never modified by radio execution.
 
-The 256 m horizontal radius is an enforced service-range limit. Hexagons depict the nominal tessellation, while overlapping circular range limits and received-power ranking determine actual association. The sensitivity threshold can still cause outage within the nominal range. This is a planning assumption, not a claim about real-world guaranteed reception.
+## Channel and interference
 
-## Model and units
+Physical units are metres, seconds, Hz, W and bits. Friis reference loss followed by log-distance loss uses 3D distance, configured parabolic antenna gain and vehicle penetration loss. Thermal noise is k T B F. The 256 m horizontal limit restricts association only. All active cells participate in interference, including transmitters outside that radius. Underground and below-reference-distance links remain unsupported, with no invented tunnel model.
 
-Internally use metres, seconds, Hz and W; UI converts W to dBm and Hz to GHz/MHz. JSON differentiates ground/roof elevation from mast height. Antenna elevation is their sum. Terminal antenna height is a separate profile parameter.
+Each cell assigns contiguous, nonoverlapping subbands in stable UE-ID order. The carrier frequency is its centre; the initial band edge is frequency minus bandwidth/2. A transmitting cell uses constant power spectral density P/carrier-bandwidth; unused spectrum carries no traffic power. For each scheduled UE:
 
-The baseline uses Friis loss at the configured reference distance, followed by `10 n log10(d/d0)`, with three-dimensional distance. The configured parabolic azimuth/elevation pattern and vehicle loss modify the link budget. Thermal noise is `k T B F`. This follows the basic [ns-3 propagation model definitions](https://www2.nsnam.org/docs/models/html/propagation.html), but does not embed ns-3 or implement a standards-compliant NR channel. Profile values are scenario assumptions recorded in JSON.
+- Desired power is full-band received power times allocated/carrier bandwidth.
+- Interference is the linear sum of other cells' received power times overlapping allocated bandwidth divided by the interfering carrier bandwidth.
+- Noise uses the receiver's allocated bandwidth. SINR = desired/(noise + interference).
+- Idle cells contribute zero interference; disjoint frequency bands do not interfere. Other sectors of the same site are independent interfering cells.
 
-Distances below the reference distance are unsupported. Underground terminals retain valid mobility records but have `unsupported-underground` status and no invented outdoor radio link. An outdoor terminal outside all service radii is in outage. Neighbours are ranked by received power, with cell ID as a deterministic tie break. No random fading is included.
+The resulting SINR is a flat-PSD average over the allocated band, not per-resource-block effective SINR. This analytic approach is consistent with the distinction between signal, noise and co-channel power in [ns-3 LTE SINR testing](https://www2.nsnam.org/docs/models/html/lte-testing.html) and the simplified models in [ns-3 spectrum documentation](https://www2.nsnam.org/docs/models/html/spectrum.html). No ns-3 integration is claimed.
 
-A spatial bucket index restricts each terminal query to nearby sites. The observer is pure at a committed simulation snapshot and does not advance the world clock, mutate traffic or count a read as a handover. Observation timestamps are integer microseconds at the existing 50 ms mobility boundaries; no sub-tick radio fidelity is implied.
+## Scheduler and traffic ledger
 
-## Responsibilities
+Map 1 offers 2 Mbps per terminal, with a 4 Mbit queue. A newly observed UE starts its application at that boundary; arrivals begin in the next interval. Every existing active UE generates offered-rate times interval bits, even in outage. Overflow is dropped. The spectral-efficiency assumption is min(7.4, 0.75 log2(1 + linear-SINR/1.5)); all constants are JSON parameters.
 
-- `internal/infrastructure/communications`: versioned configuration, validation, site and sector geometry.
-- `internal/communications_scheduling`: link budget, antenna pattern, spatial search, association and observation accounting.
-- `internal/simulation/communications.go`: world composition and stable terminal binding.
-- `internal/metro_scheduling/transfers.go`: passenger observations follow the actual assigned train car; transfers retain identity.
-- `frontend/src/rendering/radio.ts`: radio overlays only.
-- `frontend/src/components/RadioSettings.tsx` and `RadioInspector.tsx`: visibility, site/cell/terminal metrics and export.
+Required bandwidth comes from queued bits/interval divided by the previous sampled spectral efficiency (thermal SNR initializes a new UE). Max-min water filling shares the carrier and redistributes unused demand caps. Actual interference is then evaluated for the complete allocation. Delivered bits are min(queue, allocated-bandwidth times actual efficiency times interval). The previous-interval estimate is causal; it does not claim perfect instantaneous channel knowledge. An allocation remains reserved throughout the interval, even if its queue empties early.
 
-Terminal IDs include run and topology identity. Road people, taxi passengers, train modems and metro passengers have distinct namespaces. Taxi passengers follow their assigned vehicle after boarding. Metro passengers follow their actual car while riding and interpolate station elevation during transfer. Completing a passenger task removes that terminal from active observations; resetting the world changes the ID namespace.
+Global cumulative accounting satisfies:
 
-`GET /api/communications` exports one coherent `{layout, observation}` snapshot with model/version, stamp, time, terminal mobility and links. Map 2 returns 404 because it has no radio layout. Settings offer export and optional nominal hexagons; site/UE visibility follows physical metre height slices. A selected terminal shows its serving and neighbour links. Terminal counts are not substituted for transport passenger counts.
+`offered_bits = delivered_bits + dropped_bits + retired_bits + queued_bits`
 
-## Checks
+`conserved` checks this relation with floating-point tolerance. Terminal counters cover their active lifetime. Cell `delivered_bits` covers the current interval; global and terminal `delivered_bits` are cumulative. Interval throughput is actual dequeued bits/interval, while average throughput is total delivered bits/active radio time. Neither is an unconstrained capacity estimate. Unscheduled UEs have null SINR and zero allocated bandwidth/throughput.
 
-Analytic Friis/distance/antenna/penetration/noise fixtures; deterministic selection and terminal accounting; nominal-radius enforcement; honeycomb spacing and map-edge coverage; actual metro car binding; reset/map isolation; shared passenger accounting; packaged React controls and inspector.
+## Visualization and export
 
-## Next stages
+The right-side All / Traffic / Communications icons change presentation only. Every visible admitted UE has a serving-site connection. Heat can show associated users or resource utilization; utilization is the sum of allocated Hz divided by configured Hz across a site's sectors, on a fixed 0–100% scale. Network utilization is likewise bandwidth-weighted across all cells, including idle cells. The radial smoothing is a site-load visualization, not a spatial SINR prediction.
 
-Keep the remaining plan explicit: a pinned, validated reference channel model and terrain/tunnel materials; persistent reference-engine coupling at time barriers; sessions/queues/resource scheduling/handover; then multi-seed calibrated experiments. Do not introduce empty environment, operations or adapter packages before their execution is implemented.
+Charts show received-power and thermal-SNR CDFs, scheduled-link SINR CDF, allocated-bandwidth CDF, cell utilization CDF, actual throughput history, network utilization history, site-user distribution and association history. History samples simulation time and clears on resets/map changes. Site details show cell users, utilization and Mbps; selected terminals show interference, SINR, allocation, queue and cumulative delivery.
 
-## Validation record — 2026-11-15
+`GET /api/communications` exports layout plus the timestamped observation; Map 2 returns 404. All radio values originate in Go. Height slices apply to UE and base-station antennas.
 
-Go regression packages passed, including communications analytic fixtures, all-map road/taxi/metro regressions, real transfer-to-car binding and world accounting. The infrastructure/road package was rerun successfully after replacing its obsolete three-preset/old-ring expectations. `go vet ./...` passed. All eight desktop tests passed, including the coherent communications export and Map 2 radio absence.
+## Validation and remaining fidelity
 
-The packaged React scenario reported two presets, 700 radio sites, 2,100 cells, working settings/interchange/signal inspectors, three transferring passengers, a four-step itinerary, conserved demand and no captured page errors. Radio/honeycomb and passenger-route screenshots were inspected. The packaged resources contain only Map1 and Map2; bundled backend SHA-256 matches the current runtime build:
+Analytic fixtures cover co-channel power sums, partial frequency overlap, disjoint carriers, idle emitters, out-of-association-range interference, fair allocation, carrier budgets, nonoverlapping intra-cell bands, overflow/retirement accounting, reset and read purity. World regression checks advance queues without snapshot reads and preserve transport conservation. Desktop checks exercise resource-heat switching and live radio data.
 
-`46E5D86782F9B9F6FA4317429D9159620D76D4CB072069054283502D89194699`
+Remaining research fidelity includes validated 3GPP channels and tunnel materials, packet/NR slots, HARQ, control-channel power, uplink, protocol handover, backhaul, delay distributions and calibrated multi-seed reference experiments. Current SINR and throughput are operational within the explicit fluid assumptions above.
 
-The unchanged Windows launch path is `desktop/dist/win-unpacked/Meridian Traffic.exe`. macOS runtime verification was not performed on this Windows host.
+## Validation record — 2026-11-15 fluid downlink
 
-## Traffic / communications presentation
+`go test ./...` and `go vet ./...` passed after correcting the analytic partial-overlap fixture to account for the changed carrier frequency's propagation loss. All 10 desktop tests passed. The packaged Electron scenario passed resource-heat switching, live SINR/interference and data conservation/delivery assertions, interchange and signal inspection, metro transfer path inspection and passenger conservation, with no renderer errors. Its final sample contained 328 connected terminals, 642.71 Mbps delivered throughput and 0.72% network resource utilization; these are scenario observations, not benchmark guarantees. The resource heat and SINR chart were visually reviewed in `desktop/runtime/radio-fluid-packaged-radio.png`. The existing `desktop/dist/win-unpacked/Meridian Traffic.exe` was rebuilt in place.
 
-The right-edge icon group selects All, Traffic or Communications without changing simulation state. Communications shows every visible connected UE's serving-site link and a smooth user-count heatmap. Hexagonal border/sector lines and their old checkbox are removed; the 256 m physical deployment and association radius remain unchanged.
 
-Heat is associated users per site, scaled to the current maximum, not radio-resource utilization. The inspector plots serving-link received power and thermal-noise SNR empirical CDFs, a site-load histogram including idle sites, and connected/outage counts over simulation time. Empty populations have an explicit empty state. Network statistics include all heights; map objects and links honor height slices. History uses at most 180 simulation-time samples, clears on run/topology changes and does not accumulate duplicate paused samples. Unsupported metrics (RSRP, SINR, throughput, delay, resource utilization) are not fabricated.
+## Traffic-only execution gate
+
+Selecting Traffic posts `set_communications` with `communications_enabled:false` and waits for the backend acknowledgement before changing the view. All/Communications re-enable it. Requests are serialized; the newest view intent wins. Disabled ticks perform only an O(1) time-anchor update: they do not collect mobility poses, associate UEs, evaluate interference/SINR, allocate spectrum, create offered traffic, or change queues/counters. Disabled snapshots omit communications entirely; `/api/communications` returns `enabled:false` with a null observation and the static layout. Rendering is not the execution control.
+
+The gate persists across transport resets. Resuming skips the disabled duration instead of backfilling traffic. Existing queue data/cumulative counters remain until normal retirement or world reset. `active_time_s` records evaluated radio intervals and defines average throughput; the world clock continues advancing. The frontend clears radio chart history while disabled to avoid drawing a continuous observation history through an unevaluated interval. Initial page loading recognizes a disabled backend; vehicle and passenger tasks are unaffected by view switching.

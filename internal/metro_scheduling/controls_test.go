@@ -65,7 +65,7 @@ func TestDepartureProposalCannotSkipDwellOrGrantTrack(t *testing.T) {
 }
 
 func TestLateSharedMetroPassengersComplete(t *testing.T) {
-	l, e := track.LoadLayout("../../example/Map2/metro.json")
+	l, e := track.LoadLayout("../testdata/legacy_maps/Map2/metro.json")
 	if e != nil {
 		t.Fatal(e)
 	}

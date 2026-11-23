@@ -53,7 +53,7 @@
     {
       "type": "stack",
       "arms": 4,
-      "implemented": false
+      "implemented": true
     },
     {
       "type": "diverging_diamond",

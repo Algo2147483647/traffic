@@ -1,3 +1,4 @@
+import { metroStyle } from "../rendering/metroStyle";
 import { useAppState, scene, emit } from "../state/store";
 import { fitPassenger } from "../rendering/controller";
 export function MetroInspector() {
@@ -29,7 +30,7 @@ export function MetroInspector() {
       <div id="metro-platforms">
         {detail.platforms.map((p) => (
           <section key={p.station}>
-            <h3>
+            <h3 style={{color:metroStyle(p.line).color}} title={metroStyle(p.line).pattern}>
               {lineName(p.line)} · {p.elevation_m} m
             </h3>
             {p.directions.map((d) => (

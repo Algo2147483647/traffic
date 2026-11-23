@@ -23,6 +23,7 @@ export function Inspector() {
         {ui.collapsed ? "‹" : "›"}
       </button>
       <section className="glass inspector-overlay">
+        {scene.mapView === "preview" ? <div className="empty-state"><h3>Traffic infrastructure</h3><p>{scene.selected ? `${scene.selected.type}: ${scene.selected.id}` : "Select a junction or station"}</p><p>Roads, interchanges, tracks and stations. Traffic flow is suspended.</p></div> : <>
         {!type && scene.mapView !== "communications" && (
           <div id="empty-inspector" className="empty-state">
             Select a vehicle or junction
@@ -35,6 +36,7 @@ export function Inspector() {
         {type === "intersection" && <SignalInspector />}
         {type === "interchange" && <InterchangeInspector />}
         {scene.mapView === "communications" && <RadioCharts />}
+        </>}
       </section>
     </aside>
   );

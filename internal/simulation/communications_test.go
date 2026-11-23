@@ -24,7 +24,7 @@ func TestRadioCarrierBinding(t *testing.T) {
 	}
 }
 func TestMap1RadioObservationsAndMapSwitch(t *testing.T) {
-	c, e := model.LoadConfig("../../example/Map1/road.json")
+	c, e := model.LoadConfig("../testdata/legacy_maps/Map1/road.json")
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -45,6 +45,14 @@ func TestMap1RadioObservationsAndMapSwitch(t *testing.T) {
 	if r == nil || len(r.Cells) != 2100 || r.Connected+r.Outage+r.Unsupported != len(r.Terminals) || math.Abs(float64(r.TimeUS)/1e6-v.Time) > 1e-6 || !v.Demand.Conserved {
 		t.Fatal("radio/world boundary")
 	}
+	if !r.Conserved || r.Delivered <= 0 || r.Offered <= 0 || r.Utilization <= 0 {
+		t.Fatal("radio tick execution", r)
+	}
+	for i := 0; i < 10; i++ {
+		if w.Snapshot().Communications != r {
+			t.Fatal("snapshot advanced radio")
+		}
+	}
 	seen := map[string]bool{}
 	for _, u := range r.Terminals {
 		if seen[u.ID] {
@@ -58,13 +66,16 @@ func TestMap1RadioObservationsAndMapSwitch(t *testing.T) {
 	old := r.Terminals[0].ID
 	w.Reset(10)
 	reset := w.Snapshot()
+	if reset.Communications.Delivered != 0 {
+		t.Fatal("reset retained radio counters")
+	}
 	for _, u := range reset.Communications.Terminals {
 		if u.ID == old {
 			t.Fatal("reset reused UE identity")
 		}
 	}
 	presets, e := model.LoadPresetDirectory("../../example")
-	if e != nil || len(presets) != 2 {
+	if e != nil || len(presets) != 1 {
 		t.Fatalf("preset migration: %v / %d", e, len(presets))
 	}
 	for _, p := range presets {
@@ -72,7 +83,7 @@ func TestMap1RadioObservationsAndMapSwitch(t *testing.T) {
 			t.Fatal("old map ID remains")
 		}
 	}
-	c2, e := model.LoadConfig("../../example/Map2/road.json")
+	c2, e := model.LoadConfig("../testdata/legacy_maps/Map2/road.json")
 	if e != nil {
 		t.Fatal(e)
 	}

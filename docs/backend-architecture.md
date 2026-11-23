@@ -133,3 +133,43 @@ Desktop build runs API type generation, TypeScript checking and Vite before comp
 ## Communications stage 1
 
 `infrastructure/communications` owns JSON facilities and validation; `communications_scheduling` evaluates links and association against immutable mobility. `simulation.Snapshot` composes the road/metro boundary with radio observations. The road executor exposes the loaded layout as static infrastructure data and does not import the radio executor. No communications session or protocol placeholder package is added.
+
+## Radio execution gating and building design
+
+World composition owns an atomic communications execution gate. The Traffic view disables radio work at tick boundaries and suppresses radio observations; All/Communications restore it. The transport clock/tasks continue, and skipped radio time is never replayed as offered traffic. Static infrastructure remains available for later resumption. See `communications-baseline.md` for API and accounting semantics.
+
+Buildings are proposed as a separate static infrastructure domain; geometry generation, spatial indexing, entrances and consumers are specified in [building-infrastructure-design.md](building-infrastructure-design.md). This remains a design document, with no empty package or simulated building capability claimed.
+
+
+## Traffic infrastructure preview
+
+The right-side Infrastructure preview view uses `POST /api/control` with
+`{"action":"set_map_view","view":"preview"}`. Supported views are `all`,
+`traffic`, `communications`, and `preview`; unknown values return 400.
+The view gate runs before the world preparation/algorithm phase. Preview freezes
+road motion, demand, taxi dispatch, signals, rail operation and radio computation.
+It preserves existing tasks and the independent user pause state. Explicit Step
+cannot advance preview; leaving preview resumes without catching up elapsed time.
+Snapshots report `infrastructure_preview`. As with pause, this execution policy
+is shared by all clients of the local simulation server.
+
+Read-only static queries (also available while preview is active):
+
+- `GET /api/traffic/infrastructure`: road and metro facilities.
+- `GET /api/traffic/infrastructure/road`: ways, lanes, junction connections,
+  interchange topology, geometry, bounds and physical units.
+- `GET /api/traffic/infrastructure/metro`: track layout, station and transfer definitions.
+
+These queries read graph facilities under the road lock, not the mobility/radio
+observation pipeline. They omit communications facilities and contain no vehicle,
+train or passenger runtime lists. Unknown sections return 404.
+Preview rendering omits vehicles, passengers, trains, live signal indications,
+radio overlays and passenger route highlights; geometry and height slicing remain.
+
+
+## Read-only multimodal queries
+
+Passenger itinerary search now lives in `internal/operations/journey`. See
+[multimodal journey planning](multimodal-journey-planning.md) for implemented
+contracts, lane/rail/transfer states, cost assumptions and the staged path to
+service-calendar routing and operational task execution.

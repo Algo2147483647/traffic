@@ -26,6 +26,7 @@ export interface CommunicationsDeployment {
 }
 
 export interface CommunicationsLayout {
+  "traffic"?: CommunicationsTraffic;
   "deployment"?: CommunicationsDeployment;
   "schema_version": number;
   "coordinate_system": string;
@@ -53,6 +54,11 @@ export interface CommunicationsProfile {
 }
 
 export interface CommunicationsSchedulingCell {
+  "bandwidth_hz": number;
+  "allocated_bandwidth_hz": number;
+  "resource_utilization": number;
+  "throughput_bps": number;
+  "delivered_bits": number;
   "id": string;
   "site_id": string;
   "associated": number;
@@ -82,12 +88,32 @@ export interface CommunicationsSchedulingPose {
 }
 
 export interface CommunicationsSchedulingTerminal extends CommunicationsSchedulingPose {
+  "interference_w": number;
+  "sinr_db": number;
+  "allocated_bandwidth_hz": number;
+  "band_start_hz": number;
+  "throughput_bps": number;
+  "delivered_bits": number;
+  "queued_bits": number;
+  "offered_bits": number;
+  "dropped_bits": number;
   "status": string;
   "serving_cell"?: string;
   "neighbours": Array<CommunicationsSchedulingLink>;
 }
 
 export interface CommunicationsSchedulingView {
+  "active_time_s": number;
+  "interval_s": number;
+  "throughput_bps": number;
+  "average_throughput_bps": number;
+  "resource_utilization": number;
+  "offered_bits": number;
+  "delivered_bits": number;
+  "queued_bits": number;
+  "dropped_bits": number;
+  "retired_bits": number;
+  "conserved": boolean;
   "schema_version": number;
   "model": string;
   "model_version": string;
@@ -121,6 +147,15 @@ export interface CommunicationsSite {
   "mast_height_m": number;
   "coverage_radius_m": number;
   "sectors": Array<CommunicationsSector>;
+}
+
+export interface CommunicationsTraffic {
+  "interval_s": number;
+  "offered_bps_per_terminal": number;
+  "queue_limit_bits": number;
+  "efficiency_factor": number;
+  "max_spectral_efficiency": number;
+  "sinr_gap_linear": number;
 }
 
 export interface DemandConfig {
@@ -745,6 +780,8 @@ export interface RoadWay {
 }
 
 export interface Snapshot extends RoadSchedulingSnapshot {
+  "infrastructure_preview": boolean;
+  "communications_enabled": boolean;
   "communications"?: CommunicationsSchedulingView;
 }
 

@@ -6,7 +6,7 @@ import (
 )
 
 func TestMacroPorts(t *testing.T) {
-	c, e := model.LoadConfig("../../../../example/Map2/road.json")
+	c, e := model.LoadConfig("../../../testdata/legacy_maps/Map2/road.json")
 	if e != nil {
 		t.Fatal(e)
 	}

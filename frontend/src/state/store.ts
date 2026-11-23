@@ -24,7 +24,8 @@ export interface Transform {
 }
 export interface SceneState {
   showRadio: boolean;
-  mapView: "all" | "traffic" | "communications";
+  radioHeat: "users" | "utilization";
+  mapView: "all" | "traffic" | "communications" | "preview";
   radioTerminal: string;
   city: City;
   snapshot: Snapshot;
@@ -60,6 +61,7 @@ const savedCoordinates = () => {
 };
 export const scene: SceneState = {
   showRadio: true,
+  radioHeat: "utilization",
   mapView: "all",
   radioTerminal: "",
   city: null,
@@ -144,6 +146,8 @@ let lastTick = 0,
   lastAt = 0;
 export function receiveSnapshot(snapshot: Snapshot) {
   const prev = scene.snapshot;
+  if (!prev && snapshot.infrastructure_preview) scene.mapView = "preview";
+  else if (!prev && snapshot.communications_enabled === false) scene.mapView = "traffic";
   if (
     prev &&
     (snapshot.kernel.run < prev.kernel.run ||
@@ -200,6 +204,8 @@ export const radioHistory: {
   outage: number;
   meanRx: number;
   meanSNR: number;
+  throughput: number;
+  utilization: number;
 }[] = [];
 let historyRun = "";
 function recordRadio(s: Snapshot) {
@@ -224,6 +230,8 @@ function recordRadio(s: Snapshot) {
     .filter(Boolean);
   radioHistory.push({
     time: v.time_us / 1e6,
+    throughput: (v.throughput_bps || 0) / 1e6,
+    utilization: (v.resource_utilization || 0) * 100,
     connected: v.connected,
     outage: v.outage,
     meanRx: links.length

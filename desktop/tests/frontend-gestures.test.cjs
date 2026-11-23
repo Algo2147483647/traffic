@@ -24,6 +24,8 @@ test('map gestures pan, zoom, select visible stations and detach completely', ()
   listeners.get('wheel')({ clientX: 30, clientY: 45, deltaY: -100, preventDefault() {} });
   assert.ok(zoom[0] > 1);
   assert.equal(zoom[1], 20);
+  listeners.get('pointerdown')({ pointerId: 2, clientX: 30, clientY: 45 });
+  listeners.get('pointerup')({ pointerId: 2 });
   listeners.get('click')({ clientX: 30, clientY: 45 });
   assert.equal(selection.type, 'metro-station');
   assert.equal(selection.id, 'exchange');

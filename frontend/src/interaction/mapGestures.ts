@@ -1,3 +1,5 @@
+import { journey } from "../state/journey";
+import { setEndpoint } from "../api/journey";
 import { scene as state, select, emit } from "../state/store";
 import type { MapRenderer } from "../rendering/renderer";
 export function bindMapGestures(
@@ -13,6 +15,7 @@ export function bindMapGestures(
       y: number;
     }
   >();
+  let moved = 0;
   const cleanup: Array<() => void> = [];
   const on = (
     name: string,
@@ -36,6 +39,7 @@ export function bindMapGestures(
     { passive: false },
   );
   on("pointerdown", (event) => {
+    moved=0;
     if (event.isTrusted) canvas.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId, canvasPoint(event));
     canvas.classList.add("is-panning");
@@ -47,6 +51,7 @@ export function bindMapGestures(
     pointers.set(event.pointerId, next);
     if (pointers.size === 1) {
       const old = before.get(event.pointerId);
+      moved+=Math.hypot(next.x-old.x,next.y-old.y);
       state.camera.panX += next.x - old.x;
       state.camera.panY += next.y - old.y;
       draw();
@@ -82,8 +87,13 @@ export function bindMapGestures(
   on("pointercancel", endPointer);
   on("click", (event) => {
     if (!state.snapshot || !state.transform) return;
+    if(moved>4){moved=0;return;}
     const click = canvasPoint(event);
-    if (state.showRadio && state.mapView !== "traffic") {
+    if(state.mapView === "preview" && journey.picking) {
+      const t=state.transform, scale=t.baseScale*state.camera.zoom;
+      void setEndpoint(journey.picking,{x:(click.x-t.baseOx-state.camera.panX)/scale,y:(click.y-t.baseOy-state.camera.panY)/scale,z:0});draw();return;
+    }
+    if (state.showRadio && state.mapView !== "traffic" && state.mapView !== "preview") {
       const site = state.city.communications?.sites.find(
         (s) =>
           levelVisible(s.position_m.z + s.mast_height_m) &&
@@ -125,7 +135,7 @@ export function bindMapGestures(
       return;
     }
     const t = state.snapshot.taxi;
-    if (t && levelVisible(0)) {
+    if (state.mapView !== "preview" && t && levelVisible(0)) {
       const stop = t.stops.find((st) => {
         const p = screen(st.position);
         return Math.hypot(p.x - click.x, p.y - click.y) < 10;
@@ -178,7 +188,7 @@ export function bindMapGestures(
       let personMatch = null,
         distance = 13;
       state.snapshot.people
-        .filter((p) => levelVisible(personLevel(p)))
+        .filter((p) => state.mapView !== "preview" && levelVisible(personLevel(p)))
         .forEach((person) => {
           const p = screen(person.position),
             d = Math.hypot(p.x - click.x, p.y - click.y);

@@ -7,7 +7,7 @@ import (
 )
 
 func TestRadialMap1RealTransfersAndConservation(t *testing.T) {
-	l, e := track.LoadLayout("../../example/Map1/metro.json")
+	l, e := track.LoadLayout("../testdata/legacy_maps/Map1/metro.json")
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -93,7 +93,7 @@ func TestRadialMap1RealTransfersAndConservation(t *testing.T) {
 	}
 }
 func TestTransferWalkingPauseAndPlanIsolation(t *testing.T) {
-	l, e := track.LoadLayout("../../example/Map1/metro.json")
+	l, e := track.LoadLayout("../testdata/legacy_maps/Map1/metro.json")
 	if e != nil {
 		t.Fatal(e)
 	}

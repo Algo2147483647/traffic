@@ -1,4 +1,4 @@
-import { useAppState, radioHistory } from "../state/store";
+import { useAppState, radioHistory, emit } from "../state/store";
 type Series = {
   name: string;
   color: string;
@@ -135,18 +135,23 @@ export function RadioCharts() {
       <h2>Communications</h2>
       <p className="radio-note">
         Network totals · all heights · {(v.time_us / 1e6).toFixed(1)} s<br />
-        Simplified outdoor model · thermal-noise SNR
+        Fluid downlink · co-channel interference
       </p>
       <p>
         {v.connected} connected · {v.outage} outage · {v.unsupported} outside
         model
       </p>
+      <label className="select-control">Heatmap
+        <select id="radio-heat-metric" value={scene.radioHeat} onChange={e => {scene.radioHeat=e.target.value as "users" | "utilization";emit();}}>
+          <option value="utilization">Resource utilization</option><option value="users">Associated users</option>
+        </select>
+      </label>
       <div className="heat-legend">
-        <i />0 — {peak} users / site
+        <i />{scene.radioHeat === "users" ? `0 — ${peak} users / site` : "0 — 100% bandwidth / site"}
       </div>
       <p className="radio-note">
-        Heat measures associated-user count, not bandwidth utilization. Lines
-        connect each visible admitted user to its serving site.
+        {((v.throughput_bps || 0)/1e6).toFixed(2)} Mbps delivered · {((v.resource_utilization || 0)*100).toFixed(2)}% network resources<br />
+        {((v.delivered_bits || 0)/1e6).toFixed(2)} Mbit delivered · {((v.queued_bits || 0)/1e6).toFixed(2)} Mbit queued · {((v.dropped_bits || 0)/1e6).toFixed(2)} Mbit dropped
       </p>
       <Plot
         kind="cdf"
@@ -174,6 +179,11 @@ export function RadioCharts() {
           },
         ]}
       />
+      <Plot kind="cdf" title="SINR · empirical CDF (%)" unit="dB" series={[{name:"Scheduled links including interference",color:"#ef9f78",points:cdf(v.terminals.filter(u=>u.sinr_db != null).map(u=>u.sinr_db))}]} />
+      <Plot kind="cdf" title="Allocated bandwidth · empirical CDF (%)" unit="MHz" series={[{name:"Connected users",color:"#82cce5",points:cdf(v.terminals.filter(u=>u.status === "connected").map(u=>(u.allocated_bandwidth_hz || 0)/1e6))}]} />
+      <Plot kind="cdf" title="Resource utilization · empirical CDF (%)" unit="%" series={[{name:"All cells including idle",color:"#efc85b",points:cdf(v.cells.map(c=>(c.resource_utilization || 0)*100))}]} />
+      <Plot title="Delivered throughput (Mbps)" unit="s" series={[{name:"Actual dequeued data",color:"#82cce5",points:radioHistory.map(p=>({x:p.time,y:p.throughput}))}]} />
+      <Plot title="Network resource utilization (%)" unit="s" series={[{name:"Bandwidth-weighted including idle cells",color:"#efc85b",points:radioHistory.map(p=>({x:p.time,y:p.utilization}))}]} />
       <Plot
         kind="bar"
         title="Site load distribution (sites)"
@@ -205,9 +215,7 @@ export function RadioCharts() {
         ]}
       />
       <p className="radio-note">
-        Recent simulation samples; resets and map changes clear history. RSRP,
-        SINR, throughput, delay and resource utilization are not produced by the
-        current model.
+        Fixed-interval samples; resets and map changes clear history. Resource heat is bandwidth-weighted per site on a fixed 0–100% scale. Fluid downlink model; no NR slots, HARQ or underground propagation.
       </p>
     </section>
   );

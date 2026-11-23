@@ -155,7 +155,7 @@ export function Field({
   if (id === "map-preset") {
     content = ui.presets.map((p, i) => (
       <option key={p.id} value={p.id}>
-        Preset {i + 1} · {p.name}
+        {p.id.startsWith("preset-") ? `Map ${p.id.slice(7)}` : `Preset ${i + 1}`} · {p.name}
       </option>
     ));
     disabled = ui.presets.length < 2;

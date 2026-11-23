@@ -186,7 +186,7 @@
       ],
       "properties": {
         "pattern": {
-          "const": "hex-pointy"
+          "enum": ["hex-pointy", "circle-close-packed"]
         },
         "radius_m": {
           "type": "number",
@@ -223,6 +223,46 @@
         },
         "max_y_m": {
           "type": "number"
+        }
+      }
+    },
+    "traffic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "interval_s",
+        "offered_bps_per_terminal",
+        "queue_limit_bits",
+        "efficiency_factor",
+        "max_spectral_efficiency",
+        "sinr_gap_linear"
+      ],
+      "properties": {
+        "interval_s": {
+          "type": "number",
+          "minimum": 0.05,
+          "multipleOf": 0.05
+        },
+        "offered_bps_per_terminal": {
+          "type": "number",
+          "minimum": 0
+        },
+        "queue_limit_bits": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "efficiency_factor": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "max_spectral_efficiency": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "sinr_gap_linear": {
+          "type": "number",
+          "minimum": 1
         }
       }
     }

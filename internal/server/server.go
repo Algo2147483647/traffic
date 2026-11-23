@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"io/fs"
@@ -10,6 +11,7 @@ import (
 	"sync"
 	"time"
 	"traffic/frontend"
+	"traffic/internal/operations/journey"
 
 	"traffic/internal/algorithms"
 	"traffic/internal/foundation"
@@ -93,11 +95,11 @@ func newServer(simulation *sim.Simulation, logger *slog.Logger, current string, 
 	mux.HandleFunc("GET /api/communications", func(w http.ResponseWriter, r *http.Request) {
 		snapshot := server.simulation.Snapshot()
 		observation := snapshot.Communications
-		if observation == nil {
+		if snapshot.RadioLayout == nil {
 			server.writeError(w, 404, "This preset has no communications layout")
 			return
 		}
-		server.writeJSON(w, 200, map[string]any{"layout": snapshot.RadioLayout, "observation": observation})
+		server.writeJSON(w, 200, map[string]any{"layout": snapshot.RadioLayout, "observation": observation, "enabled": snapshot.CommunicationsEnabled})
 	})
 	mux.HandleFunc("GET /api/algorithms/workers", func(w http.ResponseWriter, r *http.Request) { server.writeJSON(w, 200, algorithms.List()) })
 	mux.HandleFunc("POST /api/commands", func(w http.ResponseWriter, r *http.Request) {
@@ -120,6 +122,35 @@ func newServer(simulation *sim.Simulation, logger *slog.Logger, current string, 
 		server.writeJSON(w, 200, map[string]any{"road": sim.PolicyCatalog(), "dispatch": dispatch.List()})
 	})
 	mux.HandleFunc("GET /api/dispatch/algorithms", func(w http.ResponseWriter, r *http.Request) { server.writeJSON(w, 200, dispatch.List()) })
+	mux.HandleFunc("GET /api/traffic/infrastructure", func(w http.ResponseWriter, r *http.Request) {
+		server.writeJSON(w, 200, server.simulation.TrafficInfrastructure())
+	})
+	mux.HandleFunc("GET /api/traffic/infrastructure/{section}", func(w http.ResponseWriter, r *http.Request) {
+		data := server.simulation.TrafficInfrastructure()
+		section := r.PathValue("section")
+		if value, ok := data[section]; ok {
+			server.writeJSON(w, 200, value)
+		} else {
+			server.writeError(w, 404, "unknown infrastructure section: use road or metro")
+		}
+	})
+	mux.HandleFunc("POST /api/traffic/route", func(w http.ResponseWriter, r *http.Request) {
+		var request journey.Request
+		decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096))
+		decoder.DisallowUnknownFields()
+		if err := decoder.Decode(&request); err != nil {
+			server.writeError(w, 400, err.Error())
+			return
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+		defer cancel()
+		result, err := journey.Plan(ctx, server.simulation.PlanningGraph(), request)
+		if err != nil {
+			server.writeError(w, 422, err.Error())
+			return
+		}
+		server.writeJSON(w, 200, result)
+	})
 	mux.HandleFunc("GET /api/city", server.city)
 	mux.HandleFunc("GET /api/presets", server.presetOptions)
 	mux.HandleFunc("GET /api/snapshot", server.snapshot)
@@ -239,20 +270,22 @@ func (s *Server) stream(w http.ResponseWriter, r *http.Request) {
 }
 
 type controlRequest struct {
-	Metro      metro.Config        `json:"metro,omitempty"`
-	Demand     demand.Config       `json:"demand,omitempty"`
-	Algorithms sim.AlgorithmConfig `json:"algorithms,omitempty"`
-	WalkSpeed  float64             `json:"walk_speed_mps,omitempty"`
-	Mode       string              `json:"mode,omitempty"`
-	Taxi       sim.TaxiConfig      `json:"taxi,omitempty"`
-	Action     string              `json:"action"`
-	TimeScale  float64             `json:"time_scale,omitempty"`
-	Population int                 `json:"population,omitempty"`
-	SpawnRate  float64             `json:"spawn_rate_per_second,omitempty"`
-	MaxPeople  int                 `json:"max_population,omitempty"`
-	Delta      float64             `json:"delta,omitempty"`
-	SafeGap    float64             `json:"safe_gap,omitempty"`
-	PresetID   string              `json:"preset_id,omitempty"`
+	View                  string              `json:"view,omitempty"`
+	CommunicationsEnabled *bool               `json:"communications_enabled,omitempty"`
+	Metro                 metro.Config        `json:"metro,omitempty"`
+	Demand                demand.Config       `json:"demand,omitempty"`
+	Algorithms            sim.AlgorithmConfig `json:"algorithms,omitempty"`
+	WalkSpeed             float64             `json:"walk_speed_mps,omitempty"`
+	Mode                  string              `json:"mode,omitempty"`
+	Taxi                  sim.TaxiConfig      `json:"taxi,omitempty"`
+	Action                string              `json:"action"`
+	TimeScale             float64             `json:"time_scale,omitempty"`
+	Population            int                 `json:"population,omitempty"`
+	SpawnRate             float64             `json:"spawn_rate_per_second,omitempty"`
+	MaxPeople             int                 `json:"max_population,omitempty"`
+	Delta                 float64             `json:"delta,omitempty"`
+	SafeGap               float64             `json:"safe_gap,omitempty"`
+	PresetID              string              `json:"preset_id,omitempty"`
 }
 
 func (s *Server) control(w http.ResponseWriter, r *http.Request) {
@@ -264,6 +297,18 @@ func (s *Server) control(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch request.Action {
+	case "set_map_view":
+		if err := s.simulation.SetMapView(request.View); err != nil {
+			s.writeError(w, 400, err.Error())
+			return
+		}
+	case "set_communications":
+		if request.CommunicationsEnabled == nil {
+			s.writeError(w, 400, "communications_enabled is required")
+			return
+		}
+		s.simulation.SetCommunicationsEnabled(*request.CommunicationsEnabled)
+
 	case "set_metro":
 		if err := s.simulation.Execute(sim.Command{Kind: "set_metro", Metro: request.Metro}); err != nil {
 			s.writeError(w, 400, err.Error())

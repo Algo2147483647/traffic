@@ -21,8 +21,7 @@ export function RadioSettings() {
         Base stations
       </label>
       <p className="radio-note">
-        256 m nominal range. Heat shows associated users per site, not resource
-        utilization.
+        256 m nominal range. Select resource utilization or user count in the communications view.
       </p>
       <label className="select-control">
         Inspect site

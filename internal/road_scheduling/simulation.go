@@ -358,7 +358,7 @@ func (s *Simulation) advanceLocked(dt float64) { s.clock.AdvanceFixed(dt, s.adva
 // Snapshot readers acquire the same lock and only see a completed boundary.
 func (s *Simulation) advanceSubstep(dt float64) {
 	s.coordinate(dt, TickPhases{
- Observe:s.snapshotLocked,
+		Observe: s.snapshotLocked,
 		Prepare: func() bool {
 			wasPaused, run := s.clock.Paused, s.stamp.Run
 			s.drainCommandsLocked()
@@ -902,13 +902,18 @@ func (s *Simulation) setTimeScaleLocked(scale float64) {
 
 func (s *Simulation) Snapshot() Snapshot {
 	s.mu.RLock()
- defer s.mu.RUnlock()
- return s.snapshotLocked()
+	defer s.mu.RUnlock()
+	return s.snapshotLocked()
 }
+
 // Inspect provides a coherent boundary to world-owned observers under the same lock.
-func(s *Simulation) Inspect(f func(Snapshot)) {s.mu.RLock();defer s.mu.RUnlock();f(s.snapshotLocked())}
-func(s *Simulation) snapshotLocked() Snapshot {
- snapshot := Snapshot{RadioLayout: s.graph.Communications, Metro: s.metro.Snapshot(), Algorithms: s.algorithmView(), WalkSpeed: s.walkSpeed, Kernel: s.stamp, City: s.graph.Name, Time: s.clock.Time, Tick: s.clock.Tick, Paused: s.clock.Paused, TimeScale: s.clock.Rate,
+func (s *Simulation) Inspect(f func(Snapshot)) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	f(s.snapshotLocked())
+}
+func (s *Simulation) snapshotLocked() Snapshot {
+	snapshot := Snapshot{RadioLayout: s.graph.Communications, Metro: s.metro.Snapshot(), Algorithms: s.algorithmView(), WalkSpeed: s.walkSpeed, Kernel: s.stamp, City: s.graph.Name, Time: s.clock.Time, Tick: s.clock.Tick, Paused: s.clock.Paused, TimeScale: s.clock.Rate,
 		Load:    LoadState{Population: len(s.people), SpawnRate: s.spawnRate, MaxPopulation: s.maxPeople},
 		Spacing: SpacingState{SafeGap: s.safeGap, VehicleSize: s.graph.Simulation.VehicleSize},
 		People:  make([]Person, len(s.people)), Signals: s.signalStates()}
@@ -1102,3 +1107,15 @@ func (s *Simulation) Events() []foundation.Event {
 	defer s.mu.RUnlock()
 	return s.journal.Events()
 }
+
+// TrafficInfrastructure exposes immutable facilities only, without a runtime observation.
+func (s *Simulation) TrafficInfrastructure() map[string]any {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	city := s.cityLocked()
+	city.Communications = nil
+	return map[string]any{"road": city, "metro": s.graph.Metro}
+}
+
+// PlanningGraph returns the immutable topology revision. Replacing a preset does not mutate it.
+func (s *Simulation) PlanningGraph() *model.Graph { s.mu.RLock(); defer s.mu.RUnlock(); return s.graph }

@@ -56,15 +56,15 @@ type Deployment struct {
 	MaxY    float64  `json:"max_y_m"`
 }
 type Traffic struct {
- Interval float64 `json:"interval_s"`
- OfferedRate float64 `json:"offered_bps_per_terminal"`
- QueueLimit float64 `json:"queue_limit_bits"`
- Efficiency float64 `json:"efficiency_factor"`
- MaxEfficiency float64 `json:"max_spectral_efficiency"`
- Gap float64 `json:"sinr_gap_linear"`
+	Interval      float64 `json:"interval_s"`
+	OfferedRate   float64 `json:"offered_bps_per_terminal"`
+	QueueLimit    float64 `json:"queue_limit_bits"`
+	Efficiency    float64 `json:"efficiency_factor"`
+	MaxEfficiency float64 `json:"max_spectral_efficiency"`
+	Gap           float64 `json:"sinr_gap_linear"`
 }
 type Layout struct {
- Traffic *Traffic `json:"traffic,omitempty"`
+	Traffic          *Traffic    `json:"traffic,omitempty"`
 	Deployment       *Deployment `json:"deployment,omitempty"`
 	Schema           int         `json:"schema_version"`
 	CoordinateSystem string      `json:"coordinate_system"`
@@ -93,11 +93,17 @@ func (l *Layout) Validate() error {
 	if l.Schema != 1 || l.CoordinateSystem != "local-meters-x-east-y-south-z-up" {
 		return fmt.Errorf("unsupported radio schema or coordinate system")
 	}
-	if t:=l.Traffic;t!=nil {
- for _,v:=range []float64{t.Interval,t.QueueLimit,t.Efficiency,t.MaxEfficiency,t.Gap}{if !finite(v)||v<=0{return fmt.Errorf("invalid radio traffic parameter")}}
- if !finite(t.OfferedRate)||t.OfferedRate<0||t.Interval<.05||math.Abs(t.Interval/.05-math.Round(t.Interval/.05))>1e-7||t.Efficiency>1||t.Gap<1{return fmt.Errorf("invalid traffic rate, slot interval or efficiency")}
- }
- p := l.Profile
+	if t := l.Traffic; t != nil {
+		for _, v := range []float64{t.Interval, t.QueueLimit, t.Efficiency, t.MaxEfficiency, t.Gap} {
+			if !finite(v) || v <= 0 {
+				return fmt.Errorf("invalid radio traffic parameter")
+			}
+		}
+		if !finite(t.OfferedRate) || t.OfferedRate < 0 || t.Interval < .05 || math.Abs(t.Interval/.05-math.Round(t.Interval/.05)) > 1e-7 || t.Efficiency > 1 || t.Gap < 1 {
+			return fmt.Errorf("invalid traffic rate, slot interval or efficiency")
+		}
+	}
+	p := l.Profile
 	if p.Model != "log-distance" || p.Version != "1" {
 		return fmt.Errorf("unsupported radio model/version")
 	}
@@ -115,7 +121,7 @@ func (l *Layout) Validate() error {
 		return fmt.Errorf("radio losses cannot be negative")
 	}
 	if d := l.Deployment; d != nil {
-		if d.Pattern != "hex-pointy" || !finite(d.Radius) || d.Radius <= 0 || d.MaxX <= d.MinX || d.MaxY <= d.MinY {
+		if (d.Pattern != "hex-pointy" && d.Pattern != "circle-close-packed") || !finite(d.Radius) || d.Radius <= 0 || d.MaxX <= d.MinX || d.MaxY <= d.MinY {
 			return fmt.Errorf("invalid hex deployment")
 		}
 		for _, v := range []float64{d.Origin.X, d.Origin.Y, d.Origin.Z, d.MinX, d.MinY, d.MaxX, d.MaxY} {
@@ -131,8 +137,12 @@ func (l *Layout) Validate() error {
 		}
 		sites[s.ID] = true
 		if d := l.Deployment; d != nil {
-			row := (s.Position.Y - d.Origin.Y) / (1.5 * d.Radius)
-			col := (s.Position.X-d.Origin.X)/(math.Sqrt(3)*d.Radius) - row/2
+			rowPitch, spacing := 1.5*d.Radius, math.Sqrt(3)*d.Radius
+			if d.Pattern == "circle-close-packed" {
+				rowPitch, spacing = math.Sqrt(3)*d.Radius, 2*d.Radius
+			}
+			row := (s.Position.Y - d.Origin.Y) / rowPitch
+			col := (s.Position.X-d.Origin.X)/spacing - row/2
 			if math.Abs(s.CoverageRadius-d.Radius) > 1e-6 || math.Abs(row-math.Round(row)) > 1e-6 || math.Abs(col-math.Round(col)) > 1e-6 {
 				return fmt.Errorf("site %s is outside the declared hex lattice", s.ID)
 			}

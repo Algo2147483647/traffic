@@ -23,7 +23,7 @@ import (
 )
 
 func Run() error {
-	config := flag.String("config", "example/Map1/road.json", "City JSON file")
+	config := flag.String("config", "example/Map3/road.json", "City JSON file")
 	presetDir := flag.String("preset-dir", "example", "Additional city presets (empty disables discovery)")
 	addr := flag.String("addr", "127.0.0.1:8080", "HTTP listen address")
 	desktop := flag.Bool("desktop", false, "Private desktop service; exit when parent stdin closes")
@@ -57,7 +57,7 @@ func Run() error {
 	if err != nil {
 		return err
 	}
-	presets := []server.Preset{{ID: "preset-1", Graph: graph}}
+	presets := []server.Preset{{ID: "preset-3", Graph: graph}}
 	if *presetDir != "" {
 		entries, err := model.LoadPresetDirectory(*presetDir)
 		if os.IsNotExist(err) {
@@ -67,7 +67,7 @@ func Run() error {
 			return err
 		}
 		for _, entry := range entries {
-			if entry.ID == "preset-1" {
+			if entry.ID == "preset-3" {
 				a, _ := filepath.Abs(entry.Path)
 				b, _ := filepath.Abs(*config)
 				if a == b {
@@ -92,7 +92,7 @@ func Run() error {
 		return err
 	}
 	defer simulation.Close()
-	api := server.NewWithPresets(simulation, slog.Default(), "preset-1", presets)
+	api := server.NewWithPresets(simulation, slog.Default(), "preset-3", presets)
 	defer api.Close()
 	handler := api.Handler()
 	if *desktop {

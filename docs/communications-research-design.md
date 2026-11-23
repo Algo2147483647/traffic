@@ -1,6 +1,6 @@
 # Base stations and research communications simulation — proposed design
 
-Status: stage 1 implemented on Map 1. See [baseline implementation](communications-baseline.md). Stages 2–4 remain planned; no full NR radio fidelity is claimed.
+Status: stage 1 and the fluid load portion of stage 3 are implemented on Map 1: queues, co-channel interference, SINR, fair bandwidth and delivered throughput. See [implementation and exact assumptions](communications-baseline.md). Stage 2, NR packet/protocol portions of stage 3, and calibrated stage 4 experiments remain planned.
 
 ## Domain boundaries
 
@@ -49,4 +49,4 @@ Use the same metre-based height slices for site antenna positions and moving UEs
 - `internal/algorithms/experiments`: injected communications or coupled-world experiment sessions.
 - `internal/simulation`: coupling barriers and stable person/vehicle/train-to-UE binding.
 
-Stage 1 now has a real infrastructure loader and deterministic communications observer. Environment/materials, application sessions and external-engine adapters remain future work, with no empty packages.
+The infrastructure loader and tick-driven radio runtime are operational. Finite per-terminal fluid downlink queues are implemented; general application sessions, environment/materials and external-engine adapters remain future work, with no empty packages.

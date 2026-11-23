@@ -11,7 +11,7 @@ export function drawRadio(
 ) {
   const layout = state.city?.communications,
     view = state.snapshot?.communications;
-  if (state.mapView === "traffic" || !state.showRadio || !layout) return;
+  if (state.mapView === "preview" || state.mapView === "traffic" || !state.showRadio || !layout) return;
   ctx.save();
   for (const r of exclusions) {
     ctx.beginPath();
@@ -20,10 +20,13 @@ export function drawRadio(
     ctx.clip("evenodd");
   }
   ctx.font = "12px Times New Roman";
-  const counts = new Map<string, number>();
-  for (const cell of view?.cells || [])
-    counts.set(cell.site_id, (counts.get(cell.site_id) || 0) + cell.associated);
-  const peak = Math.max(1, ...counts.values());
+  const counts = new Map<string, number>(), bandwidth = new Map<string, number>();
+  for (const cell of view?.cells || []) {
+    counts.set(cell.site_id, (counts.get(cell.site_id) || 0) + (state.radioHeat === "utilization" ? (cell.allocated_bandwidth_hz || 0) : cell.associated));
+    bandwidth.set(cell.site_id, (bandwidth.get(cell.site_id) || 0) + (cell.bandwidth_hz || 0));
+  }
+  if (state.radioHeat === "utilization") counts.forEach((n, id) => counts.set(id, n / (bandwidth.get(id) || 1)));
+  const peak = state.radioHeat === "utilization" ? 1 : Math.max(1, ...counts.values());
   for (const site of layout.sites) {
     const n = counts.get(site.id) || 0;
     if (!n || !visible(site.position_m.z + site.mast_height_m)) continue;

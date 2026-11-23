@@ -11,14 +11,23 @@ import (
 // Snapshot extends one locked world observation. Radio evaluation only consumes
 // immutable mobility data: it cannot move entities or change passenger tasks.
 type Snapshot struct {
+	InfrastructurePreview bool `json:"infrastructure_preview"`
+	CommunicationsEnabled bool `json:"communications_enabled"`
 	road.Snapshot
 	Communications *radio.View `json:"communications,omitempty"`
 }
 
 func (w *Simulation) Snapshot() Snapshot {
- var result Snapshot
- w.Simulation.Inspect(func(s road.Snapshot){result.Snapshot=s;if w.radio!=nil {result.Communications=w.radio.Snapshot(s.Kernel,s.Time,mobility(s))}})
- return result
+	var result Snapshot
+	w.Simulation.Inspect(func(s road.Snapshot) {
+		result.Snapshot = s
+		result.InfrastructurePreview = w.preview.Load()
+		result.CommunicationsEnabled = w.radio != nil && !w.radioDisabled.Load() && !w.preview.Load()
+		if result.CommunicationsEnabled {
+			result.Communications = w.radio.Snapshot(s.Kernel, s.Time, mobility(s))
+		}
+	})
+	return result
 }
 func mobility(s road.Snapshot) []radio.Pose {
 	if s.RadioLayout == nil {
@@ -75,4 +84,20 @@ func mobility(s road.Snapshot) []radio.Pose {
 		poses = append(poses, u)
 	}
 	return poses
+}
+
+// This execution gate is independent of transport tasks and persists across reset.
+// The HTTP acknowledgement reads a boundary snapshot, waiting for any active tick.
+func (w *Simulation) SetCommunicationsEnabled(enabled bool) { w.radioDisabled.Store(!enabled) }
+
+// SetMapView changes execution policy without resetting tasks or the user's pause state.
+func (w *Simulation) SetMapView(view string) error {
+	switch view {
+	case "all", "traffic", "communications", "preview":
+	default:
+		return fmt.Errorf("unknown map view %q", view)
+	}
+	w.radioDisabled.Store(view == "traffic" || view == "preview")
+	w.preview.Store(view == "preview")
+	return nil
 }

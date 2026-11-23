@@ -1,38 +1,53 @@
 {
-  "source": "../Map1",
   "center": [
     0,
     0
   ],
-  "road_inner_radius_m": 2000,
-  "road_outer_radius_m": 4000,
-  "outer_lanes_per_direction": 4,
-  "inner_lanes_per_direction": 2,
-  "axis_lanes_per_direction": 4,
-  "grid_spacing_m": 500,
-  "grid_radius_m": 2000,
-  "grid_clearance_radius_m": 900,
-  "grid_lanes_per_direction": 1,
+  "road_extent_m": 6000,
+  "grid_step_m": 500,
+  "road_tiers": [
+    {
+      "spacing_m": 2000,
+      "lanes_per_direction": 4
+    },
+    {
+      "spacing_m": 1000,
+      "lanes_per_direction": 2
+    },
+    {
+      "spacing_m": 500,
+      "lanes_per_direction": 1
+    }
+  ],
+  "axis_elevation_m": 5,
   "lane_width_m": 3.5,
   "speed_limit_kmh": 60,
-  "metro_station_spacing_m": 2048,
-  "metro_axis_radius_m": 4096,
-  "metro_ring_radius_m": 4096,
-  "sample_spacing_m": 5,
-  "interchange_profile": "../Map2/interchange-design.json",
-  "bounds": {
-    "min_x": -5200,
-    "min_y": -5200,
-    "max_x": 5200,
-    "max_y": 5200
+  "stack": {
+    "portal_m": 850,
+    "turn_station_m": 350,
+    "right_station_m": 550,
+    "carriageway_offset_m": 9,
+    "deck_spacing_m": 5,
+    "sample_spacing_m": 10
   },
-  "transfer_walk_seconds": 60,
-  "central_grid_half_width_m": 500,
-  "tunnel_depth_m": 5,
-  "tunnel_half_length_m": 50,
-  "tunnel_ramp_outer_m": 250,
-  "corner_ring_access": true,
-  "metro_first_elevation_m": -50,
-  "metro_ring_elevation_m": -65,
-  "metro_elevation_spacing_m": 5
+  "metro_radius_m": 1024,
+  "metro_hex_rings": 5,
+  "metro_elevations_m": [
+    -50,
+    -60,
+    -70
+  ],
+  "transfer_seconds": 60,
+  "radio_radius_m": 256,
+  "radio_extent_m": 6500,
+  "road_material": "materials/road.json",
+  "metro_material": "materials/metro.json",
+  "radio_material": "materials/communications.json",
+  "diamond": {
+    "portal_m": 400,
+    "split_m": 280,
+    "carriageway_offset_m": 9,
+    "terminal_offset_m": 100,
+    "elevation_m": 5
+  }
 }

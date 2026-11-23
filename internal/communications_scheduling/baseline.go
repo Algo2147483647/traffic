@@ -31,52 +31,53 @@ type Link struct {
 	SNR         float64 `json:"snr_db"` // Thermal-noise-only SNR, never SINR or capacity.
 }
 type Terminal struct {
- Interference float64 `json:"interference_w"`
- SINR *float64 `json:"sinr_db"`
- Allocated float64 `json:"allocated_bandwidth_hz"`
- BandStart float64 `json:"band_start_hz"`
- Throughput float64 `json:"throughput_bps"`
- Delivered float64 `json:"delivered_bits"`
- Queued float64 `json:"queued_bits"`
- Offered float64 `json:"offered_bits"`
- Dropped float64 `json:"dropped_bits"`
+	Interference float64  `json:"interference_w"`
+	SINR         *float64 `json:"sinr_db"`
+	Allocated    float64  `json:"allocated_bandwidth_hz"`
+	BandStart    float64  `json:"band_start_hz"`
+	Throughput   float64  `json:"throughput_bps"`
+	Delivered    float64  `json:"delivered_bits"`
+	Queued       float64  `json:"queued_bits"`
+	Offered      float64  `json:"offered_bits"`
+	Dropped      float64  `json:"dropped_bits"`
 	Pose
 	Status     string `json:"status"`
 	Serving    string `json:"serving_cell,omitempty"`
 	Neighbours []Link `json:"neighbours"`
 }
 type Cell struct {
- Bandwidth float64 `json:"bandwidth_hz"`
- Allocated float64 `json:"allocated_bandwidth_hz"`
- Utilization float64 `json:"resource_utilization"`
- Throughput float64 `json:"throughput_bps"`
- Delivered float64 `json:"delivered_bits"`
-	ID         string `json:"id"`
-	Site       string `json:"site_id"`
-	Associated int    `json:"associated"`
+	Bandwidth   float64 `json:"bandwidth_hz"`
+	Allocated   float64 `json:"allocated_bandwidth_hz"`
+	Utilization float64 `json:"resource_utilization"`
+	Throughput  float64 `json:"throughput_bps"`
+	Delivered   float64 `json:"delivered_bits"`
+	ID          string  `json:"id"`
+	Site        string  `json:"site_id"`
+	Associated  int     `json:"associated"`
 }
 type View struct {
- Interval float64 `json:"interval_s"`
- Throughput float64 `json:"throughput_bps"`
- AverageThroughput float64 `json:"average_throughput_bps"`
- Utilization float64 `json:"resource_utilization"`
- Offered float64 `json:"offered_bits"`
- Delivered float64 `json:"delivered_bits"`
- Queued float64 `json:"queued_bits"`
- Dropped float64 `json:"dropped_bits"`
- Retired float64 `json:"retired_bits"`
- Conserved bool `json:"conserved"`
-	Schema      int              `json:"schema_version"`
-	Model       string           `json:"model"`
-	Version     string           `json:"model_version"`
-	Fidelity    string           `json:"fidelity"`
-	Stamp       foundation.Stamp `json:"stamp"`
-	TimeUS      int64            `json:"time_us"`
-	Connected   int              `json:"connected"`
-	Outage      int              `json:"outage"`
-	Unsupported int              `json:"unsupported"`
-	Cells       []Cell           `json:"cells"`
-	Terminals   []Terminal       `json:"terminals"`
+	ActiveTime        float64          `json:"active_time_s"`
+	Interval          float64          `json:"interval_s"`
+	Throughput        float64          `json:"throughput_bps"`
+	AverageThroughput float64          `json:"average_throughput_bps"`
+	Utilization       float64          `json:"resource_utilization"`
+	Offered           float64          `json:"offered_bits"`
+	Delivered         float64          `json:"delivered_bits"`
+	Queued            float64          `json:"queued_bits"`
+	Dropped           float64          `json:"dropped_bits"`
+	Retired           float64          `json:"retired_bits"`
+	Conserved         bool             `json:"conserved"`
+	Schema            int              `json:"schema_version"`
+	Model             string           `json:"model"`
+	Version           string           `json:"model_version"`
+	Fidelity          string           `json:"fidelity"`
+	Stamp             foundation.Stamp `json:"stamp"`
+	TimeUS            int64            `json:"time_us"`
+	Connected         int              `json:"connected"`
+	Outage            int              `json:"outage"`
+	Unsupported       int              `json:"unsupported"`
+	Cells             []Cell           `json:"cells"`
+	Terminals         []Terminal       `json:"terminals"`
 }
 
 func DBm(w float64) float64     { return 10*math.Log10(w) + 30 }
@@ -85,13 +86,16 @@ func angular(a float64) float64 { return math.Remainder(a, 360) }
 // LinkBudget uses Friis at d0 followed by the configured log-distance exponent.
 // The separable parabolic pattern is a baseline assumption, not a 3GPP implementation.
 func LinkBudget(p infra.Profile, s infra.Site, c infra.Sector, u Pose) (Link, bool) {
-	if math.Hypot(u.Position.X-s.Position.X,u.Position.Y-s.Position.Y)>s.CoverageRadius{return Link{},false}
- return Propagation(p,s,c,u)
+	if math.Hypot(u.Position.X-s.Position.X, u.Position.Y-s.Position.Y) > s.CoverageRadius {
+		return Link{}, false
+	}
+	return Propagation(p, s, c, u)
 }
+
 // Propagation deliberately ignores association radius: distant co-channel emitters
 // still interfere. All configured active sites participate, without distance truncation.
-func Propagation(p infra.Profile,s infra.Site,c infra.Sector,u Pose)(Link,bool){
- dx, dy, dz := u.Position.X-s.Position.X, u.Position.Y-s.Position.Y, u.Position.Z-(s.Position.Z+s.MastHeight)
+func Propagation(p infra.Profile, s infra.Site, c infra.Sector, u Pose) (Link, bool) {
+	dx, dy, dz := u.Position.X-s.Position.X, u.Position.Y-s.Position.Y, u.Position.Z-(s.Position.Z+s.MastHeight)
 	horizontal := math.Hypot(dx, dy)
 	d := math.Hypot(horizontal, dz)
 	if d < p.ReferenceDistance || u.Underground {
@@ -122,7 +126,7 @@ func Observe(l *infra.Layout, stamp foundation.Stamp, time float64, poses []Pose
 	for _, s := range l.Sites {
 		for _, c := range s.Sectors {
 			index[c.ID] = len(v.Cells)
-			v.Cells = append(v.Cells, Cell{ID: c.ID, Site: s.ID, Bandwidth:c.Bandwidth})
+			v.Cells = append(v.Cells, Cell{ID: c.ID, Site: s.ID, Bandwidth: c.Bandwidth})
 		}
 	}
 	// Buckets bound the search to nearby sites; costs do not grow as UE x all sites.

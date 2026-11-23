@@ -88,3 +88,23 @@ Map 1 now loads the former Map 3 geometry. `rendering/radio.ts` draws the JSON-d
 `MapViewButtons` switches the presentation state among All, Traffic and Communications. `RadioCharts` renders backend observations as received-power/SNR ECDFs, a site-user-count histogram and a bounded simulation-time history. `rendering/radio.ts` draws all serving links and smooth site-load heat, with no hexagonal boundary paths. Visibility does not send backend commands or reset tasks.
 
 Validation: TypeScript/build, server assets and all 10 desktop tests passed. Packaged UI regression and screenshot review confirmed the view buttons, communications charts/heat/links, existing route inspectors and passenger conservation with no captured page errors.
+
+## Communications resource views
+
+Radio physics runs at committed backend ticks. Snapshot reads return the last radio interval without advancing traffic. React owns the user-count/resource-utilization selector; Canvas aggregates allocated and configured bandwidth per site on a fixed utilization scale. Charts display backend SINR, bandwidth, delivered throughput and utilization alongside power/SNR and associations. Radio history uses observation timestamps, not wall-clock refresh. The inspector exposes per-cell and per-terminal allocations and queues.
+
+## Map 3 directional stack
+
+The `stack` compiler in `scripts/interchanges/stack.py` emits four through carriageways and eight independent turn paths, with explicit route catalogues and lane connectors. Map 3's real JSON preset exercises this through the same infrastructure loader, macro routing, detailed motion, metro transfer and radio runtimes. See [Map 3 geometry and verification](map3-metropolitan-lattice.md).
+
+
+### Infrastructure preview
+
+The right-side map controls include Infrastructure preview. View changes await
+`set_map_view` backend acknowledgement before committing interaction state.
+Preview hides moving entities, radio, live signals and journey overlays, displays
+static facility counts, and retains pan, zoom, height slicing and facility selection.
+It uses the existing geometry renderer, while the backend freezes the complete
+world before algorithm preparation. This is independent of the user's pause
+setting. External consumers can query `/api/traffic/infrastructure`, `/road`, and
+`/metro` through the server routes documented in backend-architecture.md.
