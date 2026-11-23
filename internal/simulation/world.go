@@ -1,7 +1,10 @@
 package simulation
 
 import (
+	"context"
+	"sync"
 	"sync/atomic"
+	"time"
 	radio "traffic/internal/communications_scheduling"
 	"traffic/internal/foundation"
 	model "traffic/internal/infrastructure/road"
@@ -13,8 +16,10 @@ import (
 // Simulation owns the shared physical clock and the lifetime of both executors.
 // The embedded road API retains the existing wire/command contract.
 type Simulation struct {
-	radioDisabled atomic.Bool
-	preview       atomic.Bool
+	executionMu      sync.Mutex
+	executionChanged chan struct{}
+	radioDisabled    atomic.Bool
+	preview          atomic.Bool
 	*road.Simulation
 	clock  *foundation.Clock
 	metro  *rail.Runtime
@@ -23,7 +28,7 @@ type Simulation struct {
 }
 
 func newWorld(g *model.Graph, adaptive bool) *Simulation {
-	w := &Simulation{clock: &foundation.Clock{Rate: 1}, ledger: &demand.Context{}}
+	w := &Simulation{executionChanged: make(chan struct{}), clock: &foundation.Clock{Rate: 1}, ledger: &demand.Context{}}
 	w.Simulation = road.NewRuntime(g, adaptive, w.clock, w.resetMetro, w.advanceSubstep, w.ledger)
 	return w
 }
@@ -63,3 +68,40 @@ var DefaultTaxiConfig = road.DefaultTaxiConfig
 var PolicyCatalog = road.PolicyCatalog
 
 type CityView = road.CityView
+
+func (w *Simulation) IsPreview() bool { return w.preview.Load() }
+func (w *Simulation) executionSignal() <-chan struct{} {
+	w.executionMu.Lock()
+	defer w.executionMu.Unlock()
+	return w.executionChanged
+}
+func (w *Simulation) wakeExecution() {
+	w.executionMu.Lock()
+	close(w.executionChanged)
+	w.executionChanged = make(chan struct{})
+	w.executionMu.Unlock()
+}
+
+// Preview blocks the driver itself: no periodic Tick/command/snapshot work.
+func (w *Simulation) Run(ctx context.Context) {
+	dt := time.Duration(w.City().Simulation.TickMS) * time.Millisecond
+	timer := time.NewTicker(dt)
+	defer timer.Stop()
+	for {
+		changed := w.executionSignal()
+		var ticks <-chan time.Time
+		if !w.IsPreview() {
+			ticks = timer.C
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-changed:
+			continue
+		case <-ticks:
+			if !w.IsPreview() {
+				w.Tick(dt.Seconds())
+			}
+		}
+	}
+}

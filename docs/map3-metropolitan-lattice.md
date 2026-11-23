@@ -6,11 +6,11 @@
 
 ## Roads
 
-The ground core spans -6,000 to +6,000 m on both axes. Nested streets use 500 m spacing. Streets at multiples of 2,000 m have four lanes per direction; remaining multiples of 1,000 m have two; remaining streets have one. Coincident streets are emitted once at their highest tier. Ground streets cross below the raised axes, without graph connections at those crossings. There are no ground longitudinal duplicates directly under the principal axes.
+The ground core spans -6,000 to +6,000 m on both axes. Streets use 1,000 m spacing. Streets at multiples of 2,000 m have four lanes per direction; the remaining streets have two. The 500 m tier and its two-way two-lane roads have been removed. Coincident streets are emitted once at their highest tier. Ground streets cross below the raised axes, without graph connections at those crossings. There are no ground longitudinal duplicates directly under the principal axes.
 
 The four principal axes have four lanes per direction at +5 m. Their crossings with the 2 km grid at 2, 4 and 6 km now contain twelve complete conventional diamond interchanges. Each has two continuous directional mainlines, four one-way ramps and two signalized terminals on the actual ground crossroad. The crossroad passes continuously under the mainline at 0 m; highway traffic never passes through a signal. Both directions of the crossroad can enter and leave both highway directions, represented by twelve route records per interchange.
 
-Each diamond has 400 m approach limits on either side of its crossing, ramp split/merge stations at 280 m, and crossroad terminals 200 m apart. Mainlines retain 60 km/h and ramps use 40 km/h. At the outer 6 km crossings, the last 400 m of mainline provide interchange termination, so the actual mainline ends are at 6.4 km. The ground grid remains 12 x 12 km. The 500 m and 1 km streets have no highway access. Elevated roads and ramps exclude pedestrian trip entry/exit.
+Each diamond has 400 m approach limits on either side of its crossing, ramp split/merge stations at 280 m, and crossroad terminals 200 m apart. Mainlines retain 60 km/h and ramps use 40 km/h. At the outer 6 km crossings, the last 400 m of mainline provide interchange termination, so the actual mainline ends are at 6.4 km. The ground grid remains 12 x 12 km. The 1 km streets have no highway access. Elevated roads and ramps exclude pedestrian trip entry/exit.
 
 The selected type follows the [TxDOT description of conventional diamond interchanges](https://www.txdot.gov/manuals/des/rdw/chapter-15-grade-separations-and-interchanges-/15-3-types-of-interchanges/15-3-2-four-leg-interchanges.html): continuous freeway with turning conflicts controlled at the minor-road terminals. This differs from the fully directional central system interchange.
 
@@ -51,4 +51,7 @@ The compact revision is a scenario design choice for the 60 km/h road network an
 
 All 33 lines receive deterministic individual hues and varied brightness. Three line-family patterns (solid, dashed and dotted identity ribbons) supplement colour. Physical tunnel boundaries remain continuous and retain metre-based widths; trains and station inspector headings use the same line identity.
 
-Final validation (2026-11-22): full Go suite, go vet, ten desktop tests and packaged Electron smoke passed. The package contains only Map3. Central and diamond advertised movements were driven to completion; all twelve diamond catalogues passed connector checks. The current map has 764 road nodes and 2,508 directed ways. Overview labels are suppressed until zoomed in to avoid overlapping line/train/interchange names.
+Final validation (2026-11-22): full Go suite, go vet, ten desktop tests and packaged Electron smoke passed. The package contains only Map3. Central and diamond advertised movements were driven to completion; all twelve diamond catalogues passed connector checks. That revision had 764 road nodes and 2,508 directed ways. Overview labels are suppressed until zoomed in to avoid overlapping line/train/interchange names.
+
+
+2026-11-24: Removing the 500 m grid tier leaves 308 nodes and 780 directed ways. Diamond crossroad connections now use the configured grid step (1,000 m); their internal ramp geometry and mainline portals are unchanged. Metro and communications JSON hashes are unchanged.

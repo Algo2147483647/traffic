@@ -16,6 +16,8 @@ export function createRenderer(
   },
 ) {
   let state = source;
+  let indexedCity = null, indexedWays = {};
+  function wayIndex() {if(indexedCity!==state.city){indexedCity=state.city;indexedWays=Object.fromEntries(state.city.ways.map(w=>[w.id,w]));}return indexedWays;}
   let ctx = canvas.getContext("2d")!;
   let renderStructure: string = null;
   let renderLevel: number = null;
@@ -261,7 +263,7 @@ export function createRenderer(
     if(state.mapView === "preview") drawPlannedJourney();
   }
   function drawAllConnections() {
-    const ways=Object.fromEntries(state.city.ways.map(w=>[w.id,w]));
+    const ways=wayIndex();
     const radius=state.city.simulation.intersection_radius || 22, scale=currentTransform().scale;
     ctx.save();ctx.strokeStyle="#ffdc45";ctx.lineWidth=.65;
     for(const node of state.city.intersections) {
@@ -750,7 +752,7 @@ export function createRenderer(
     state.city.intersections.forEach((intersection) => {
       if (!nodeVisible(intersection)) return;
       if (intersection.traffic_control.mode === "flow") {
-        const ways = Object.fromEntries(state.city.ways.map((w) => [w.id, w]));
+        const ways = wayIndex();
         for (const m of intersection.traffic_control.phases[0]
           .allowed_movements || []) {
           const a = ways[m.from_way_id],

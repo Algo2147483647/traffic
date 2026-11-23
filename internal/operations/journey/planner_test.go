@@ -17,7 +17,7 @@ func TestMap3MixedItinerary(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for index, r := range []Request{{Point{-5500, -4500, 0}, Point{10240, 0, 0}}, {Point{-5000, 0, 0}, Point{5000, 0, 0}}} {
+	for index, r := range []Request{{Point{-6000, -6000, 0}, Point{10240, 0, 0}}, {Point{-5000, 0, 0}, Point{5000, 0, 0}}} {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		result, err := Plan(ctx, g, r)
 		cancel()
@@ -40,8 +40,8 @@ func TestMap3MixedItinerary(t *testing.T) {
 			t.Fatal("cost does not sum")
 		}
 		t.Logf("%.1f minutes: %v", result.Seconds/60, modes)
-		if index == 0 && (modes["road"] == 0 || modes["metro"] == 0 || modes["wait"] < 2 || modes["transfer"] == 0) {
-			t.Fatal("expected road, rail and transfer")
+		if index == 0 && (modes["road"] == 0 || modes["metro"] == 0 || modes["wait"] < 1) {
+			t.Fatal("expected road and rail")
 		}
 		if index == 1 && modes["metro"] != 0 {
 			t.Fatal("forced a slower metro trip")

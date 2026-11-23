@@ -1,7 +1,7 @@
 """Conventional diamond: continuous grade-separated mainline and signalized ramp terminals."""
 from .geometry import cubic
 
-def build_diamond(city,nodes,node,way,pair,arm,direction,r,p):
+def build_diamond(city,nodes,node,way,pair,arm,direction,r,p,grid_step=500):
     dx,dy=direction;gid=f'D{arm}{r}';end=p['portal_m'];split=p['split_m'];offset=p['carriageway_offset_m'];terminal=p['terminal_offset_m'];height=p['elevation_m']
     def xy(u,v):return (dx*(r+u)-dy*v,dy*(r+u)+dx*v)
     def n(tag,u,v,z,flow=True):
@@ -28,7 +28,7 @@ def build_diamond(city,nodes,node,way,pair,arm,direction,r,p):
     # Replace the ground crossroad exactly at its axis crossing; terminals lie on it.
     center=f'G{dx*r}_{dy*r}'
     for sign in [1,-1]:
-        x,y=xy(0,sign*500);ground=f'G{x}_{y}'
+        x,y=xy(0,sign*grid_step);ground=f'G{x}_{y}'
         city['ways'][:]=[w for w in city['ways'] if {w['from'],w['to']}!={center,ground}]
         pair(ground,terminals[sign],4)
     pair(terminals[-1],terminals[1],4)
@@ -36,9 +36,9 @@ def build_diamond(city,nodes,node,way,pair,arm,direction,r,p):
     city['intersections'][:]=[n for n in city['intersections'] if n['id']!=center]
     def edge(a,b):return a+'__'+b
     for side in [1,-1]:
-        x,y=xy(0,side*500);ground=f'G{x}_{y}';label='crossroad '+str(side)
+        x,y=xy(0,side*grid_step);ground=f'G{x}_{y}';label='crossroad '+str(side)
         other=terminals[-side];own=terminals[side]
-        x2,y2=xy(0,-side*500);opposite=f'G{x2}_{y2}'
+        x2,y2=xy(0,-side*grid_step);opposite=f'G{x2}_{y2}'
         routes.append(dict(origin=label,destination='crossroad '+str(-side),turn='through',way_ids=[edge(ground,own),edge(own,other),edge(other,opposite)]))
         for sign in [1,-1]:
             t=terminals[sign];across=[] if side==sign else [edge(t,own)]

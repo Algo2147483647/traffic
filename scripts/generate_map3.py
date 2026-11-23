@@ -34,7 +34,7 @@ for x in range(-E,E+1,step):
 for arm,direction in dict(E=(1,0),S=(0,1),W=(-1,0),N=(0,-1)).items():
  previous=(ports[arm][0],ports[arm][1])
  for r in range(2000,E+1,2000):
-  diamond=build_diamond(city,nodes,node,way,pair,arm,direction,r,p['diamond'])
+  diamond=build_diamond(city,nodes,node,way,pair,arm,direction,r,p['diamond'],step)
   way(previous[1],diamond['outbound'][0],4)
   way(diamond['inbound'][1],previous[0],4)
   for w in city['ways'][-2:]:w.update(role='mainline',trip_access=False)

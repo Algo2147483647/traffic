@@ -99,5 +99,6 @@ func (w *Simulation) SetMapView(view string) error {
 	}
 	w.radioDisabled.Store(view == "traffic" || view == "preview")
 	w.preview.Store(view == "preview")
+	w.wakeExecution()
 	return nil
 }

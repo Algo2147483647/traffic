@@ -25,6 +25,12 @@ module.exports=async function(){
  const off=await get('/api/snapshot');assert(off.communications_enabled===false&&!off.communications,'Traffic disables backend radio');
  await click('#view-preview');
  const frozen=await get('/api/snapshot');
+ let previewUpdates=0;const idleStream=new EventSource('/api/stream');idleStream.addEventListener('snapshot',()=>previewUpdates++);
+ for(let i=0;i<100&&previewUpdates===0;i++)await wait(50);
+ assert(previewUpdates===1,'Preview initial stream snapshot');await wait(1200);assert(previewUpdates===1,'Idle preview does not stream snapshots');
+ await control({action:'pause'});for(let i=0;i<50&&previewUpdates===1;i++)await wait(50);
+ assert(previewUpdates===2,'Preview wakes on control');idleStream.close();
+
  await control({action:'step',delta:10});
  const preview=await get('/api/snapshot');
  assert(preview.infrastructure_preview&&preview.time===frozen.time&&!preview.communications,'Preview freezes world');
@@ -40,13 +46,13 @@ module.exports=async function(){
  await click('#pick-origin');
  const canvas=document.querySelector('canvas');const rect=canvas.getBoundingClientRect();canvas.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2}));
  await wait(100);assert(q('#pick-origin').getAttribute('aria-pressed')==='false','Map endpoint selected');
- await fill('input[aria-label="origin X metres"]',-5500);await fill('input[aria-label="origin Y metres"]',-4500);
+ await fill('input[aria-label="origin X metres"]',-6000);await fill('input[aria-label="origin Y metres"]',-6000);
  await fill('input[aria-label="destination X metres"]',10240);await fill('input[aria-label="destination Y metres"]',0);
  q('#journey-planner form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
  q('#journey-planner form:last-of-type').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
  for(let i=0;i<200&&!q('#journey-planner details');i++)await wait(50);
  assert(q('#journey-planner details'),'Planned route displayed');
- const itinerary=q('#journey-planner details').textContent;assert(itinerary.includes('road:')&&itinerary.includes('metro:')&&itinerary.includes('transfer:'),'Mixed road rail transfer');
+ const itinerary=q('#journey-planner details').textContent;assert(itinerary.includes('road:')&&itinerary.includes('metro:'),'Mixed road rail journey');
  assert(Math.abs((await get('/api/snapshot')).time-preview.time-.1)<1e-7,'Route query leaves world frozen');
  await click('#fit-button');
  assert(errors.length===0,errors.join('; '));

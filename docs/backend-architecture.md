@@ -173,3 +173,12 @@ Passenger itinerary search now lives in `internal/operations/journey`. See
 [multimodal journey planning](multimodal-journey-planning.md) for implemented
 contracts, lane/rail/transfer states, cost assumptions and the staged path to
 service-calendar routing and operational task execution.
+
+
+### Idle preview execution
+
+Preview now blocks the world driver before periodic Tick work. SSE publishes one
+initial snapshot, then waits for control notifications rather than producing
+12 snapshots per second. Leaving preview resumes normal stream cadence. Canvas
+redraw remains event-driven; the road lookup index is reused for a city revision.
+Static route queries still execute on demand without advancing the world.

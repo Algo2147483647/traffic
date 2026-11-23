@@ -4,7 +4,7 @@
     0
   ],
   "road_extent_m": 6000,
-  "grid_step_m": 500,
+  "grid_step_m": 1000,
   "road_tiers": [
     {
       "spacing_m": 2000,
@@ -13,10 +13,6 @@
     {
       "spacing_m": 1000,
       "lanes_per_direction": 2
-    },
-    {
-      "spacing_m": 500,
-      "lanes_per_direction": 1
     }
   ],
   "axis_elevation_m": 5,

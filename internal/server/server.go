@@ -25,6 +25,8 @@ import (
 var webFiles = frontend.Files
 
 type Server struct {
+	changeMu   sync.Mutex
+	changed    chan struct{}
 	simulation *sim.Simulation
 	logger     *slog.Logger
 	handler    http.Handler
@@ -89,7 +91,7 @@ func newServer(simulation *sim.Simulation, logger *slog.Logger, current string, 
 	if logger == nil {
 		logger = slog.Default()
 	}
-	server := &Server{simulation: simulation, logger: logger, shutdown: make(chan struct{}), presets: presets, presetList: presetList, current: current}
+	server := &Server{changed: make(chan struct{}), simulation: simulation, logger: logger, shutdown: make(chan struct{}), presets: presets, presetList: presetList, current: current}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/health", server.health)
 	mux.HandleFunc("GET /api/communications", func(w http.ResponseWriter, r *http.Request) {
@@ -240,6 +242,7 @@ func (s *Server) stream(w http.ResponseWriter, r *http.Request) {
 	s.presetMu.RLock()
 	revision := s.revision
 	s.presetMu.RUnlock()
+	pending := s.changeSignal()
 	if err := writeEvent("city", s.simulation.City()); err != nil {
 		return
 	}
@@ -247,26 +250,33 @@ func (s *Server) stream(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	for {
+		var ticks <-chan time.Time
+		if !s.simulation.IsPreview() {
+			ticks = ticker.C
+		}
 		select {
 		case <-r.Context().Done():
 			return
 		case <-s.shutdown:
 			return
-		case <-ticker.C:
-			s.presetMu.RLock()
-			currentRevision := s.revision
-			s.presetMu.RUnlock()
-			if currentRevision != revision {
-				if err := writeEvent("city", s.simulation.City()); err != nil {
-					return
-				}
-				revision = currentRevision
-			}
-			if err := writeEvent("snapshot", s.simulation.Snapshot()); err != nil {
+		case <-pending:
+		case <-ticks:
+		}
+		pending = s.changeSignal()
+		s.presetMu.RLock()
+		currentRevision := s.revision
+		s.presetMu.RUnlock()
+		if currentRevision != revision {
+			if err := writeEvent("city", s.simulation.City()); err != nil {
 				return
 			}
+			revision = currentRevision
+		}
+		if err := writeEvent("snapshot", s.simulation.Snapshot()); err != nil {
+			return
 		}
 	}
+
 }
 
 type controlRequest struct {
@@ -289,6 +299,7 @@ type controlRequest struct {
 }
 
 func (s *Server) control(w http.ResponseWriter, r *http.Request) {
+	defer s.notifyChanged()
 	var request controlRequest
 	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10))
 	decoder.DisallowUnknownFields()
@@ -395,4 +406,16 @@ func (s *Server) writeJSON(w http.ResponseWriter, status int, payload any) {
 	if err := json.NewEncoder(w).Encode(payload); err != nil {
 		s.logger.Error("write JSON response", "error", err)
 	}
+}
+
+func (s *Server) changeSignal() <-chan struct{} {
+	s.changeMu.Lock()
+	defer s.changeMu.Unlock()
+	return s.changed
+}
+func (s *Server) notifyChanged() {
+	s.changeMu.Lock()
+	close(s.changed)
+	s.changed = make(chan struct{})
+	s.changeMu.Unlock()
 }

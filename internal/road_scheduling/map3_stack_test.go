@@ -35,7 +35,7 @@ func driveMap3Group(t *testing.T, target string) {
 	}
 	keptNodes := c.Intersections[:0]
 	for _, n := range c.Intersections {
-		if ids[n.ID] || n.ID == "G500_500" || n.ID == "G1000_500" {
+		if ids[n.ID] || n.ID == "G1000_1000" || n.ID == "G2000_1000" {
 			if n.Interchange != target {
 				n.Interchange = ""
 				n.Traffic = model.TrafficControlConfig{}
