@@ -45,5 +45,6 @@
     "carriageway_offset_m": 9,
     "terminal_offset_m": 100,
     "elevation_m": 5
-  }
+  },
+  "runtime_interchanges": true
 }

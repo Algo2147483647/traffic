@@ -80,8 +80,52 @@ func Plan(ctx context.Context, g *road.Graph, r Request) (Result, error) {
 			return Result{}, fmt.Errorf("endpoint outside map bounds")
 		}
 	}
+	base, err := road.Derived(ctx, g, "static-journey-v1", func(ctx context.Context) (*prepared, error) { return prepare(ctx, g) })
+	if err != nil {
+		return Result{}, err
+	}
+	// Copy adjacency slices before adding endpoint edges. Edge geometry stays shared
+	// and read-only; result geometry is detached by shortest().
+	n := network{nodes: append([]Point(nil), base.n.nodes...), adj: make([][]edge, len(base.n.adj))}
+	for i, edges := range base.n.adj {
+		n.adj[i] = append([]edge(nil), edges...)
+	}
+	source, target := 0, 1
+	n.nodes[source] = r.Origin
+	n.nodes[target] = r.Destination
+	connectAccess(&n, []int{source, target}, base.accesses)
+	for _, a := range []int{source, target} {
+		for _, b := range base.ground {
+			d := distance(n.nodes[a], n.nodes[b])
+			if d <= 1500 {
+				n.link(a, b, "walk", "Estimated walking access", d/1.4, nil)
+				n.link(b, a, "walk", "Estimated walking access", d/1.4, nil)
+			}
+		}
+	}
+	if d := distance(r.Origin, r.Destination); d <= 1500 {
+		n.link(source, target, "walk", "Estimated walking access", d/1.4, nil)
+		n.link(target, source, "walk", "Estimated walking access", d/1.4, nil)
+	}
+	result, err := n.shortest(ctx, source, target)
+	if err != nil {
+		return result, err
+	}
+	result.Algorithm = "static-multimodal-dijkstra-v1"
+	result.Assumptions = []string{"Minimum estimated time on the bounded access graph; not live traffic or capacity routing.", "Road = taxi; 120 s pickup, free-flow speed, 15 s per signal; no taxi availability guarantee.", "Walking = straight-line estimate at 1.4 m/s; 1500 m access radius, nearest 8 road lane endpoints per direction.", "Metro = preset speed/headway; half-headway boarding wait, dwell and 1 m/s² acceleration; explicit station transfers."}
+	return result, nil
+}
+
+type prepared struct {
+	n        network
+	ground   []int
+	accesses []access
+}
+
+func prepare(ctx context.Context, g *road.Graph) (*prepared, error) {
 	n := network{}
-	source, target := n.node(r.Origin), n.node(r.Destination)
+	n.node(Point{})
+	n.node(Point{}) // reserved request endpoint IDs
 	starts, ends := map[laneKey]int{}, map[laneKey]int{}
 	accesses := []access{}
 	ways := g.SortedWays()
@@ -97,7 +141,7 @@ func Plan(ctx context.Context, g *road.Graph, r Request) (Result, error) {
 	}
 	for _, w := range ways {
 		if err := ctx.Err(); err != nil {
-			return Result{}, err
+			return nil, err
 		}
 		for entry := 0; entry < w.Lanes; entry++ {
 			for exit := 0; exit < w.Lanes; exit++ {
@@ -131,7 +175,7 @@ func Plan(ctx context.Context, g *road.Graph, r Request) (Result, error) {
 		}
 	}
 	// A bounded ground-access model; the bound and waiting assumptions are published.
-	ground := []int{source, target}
+	ground := []int{}
 	if l := g.Metro; l != nil {
 		platforms := map[[2]int]int{}
 		grounds := map[[2]int]int{}
@@ -210,6 +254,23 @@ func Plan(ctx context.Context, g *road.Graph, r Request) (Result, error) {
 			}
 		}
 	}
+	connectAccess(&n, ground, accesses)
+	// Walk links do not imply roads/rails crossing at the same coordinate connect.
+	for i, a := range ground {
+		for _, b := range ground[i+1:] {
+			d := distance(n.nodes[a], n.nodes[b])
+			if d <= 1500 {
+				n.link(a, b, "walk", "Estimated walking access", d/1.4, nil)
+				n.link(b, a, "walk", "Estimated walking access", d/1.4, nil)
+			}
+		}
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	return &prepared{n: n, ground: ground, accesses: accesses}, nil
+}
+func connectAccess(n *network, ground []int, accesses []access) {
 	for _, anchor := range ground {
 		for _, board := range []bool{false, true} {
 			candidates := []access{}
@@ -234,24 +295,8 @@ func Plan(ctx context.Context, g *road.Graph, r Request) (Result, error) {
 			}
 		}
 	}
-	// Walk links do not imply roads/rails crossing at the same coordinate connect.
-	for i, a := range ground {
-		for _, b := range ground[i+1:] {
-			d := distance(n.nodes[a], n.nodes[b])
-			if d <= 1500 {
-				n.link(a, b, "walk", "Estimated walking access", d/1.4, nil)
-				n.link(b, a, "walk", "Estimated walking access", d/1.4, nil)
-			}
-		}
-	}
-	result, err := n.shortest(ctx, source, target)
-	if err != nil {
-		return result, err
-	}
-	result.Algorithm = "static-multimodal-dijkstra-v1"
-	result.Assumptions = []string{"Minimum estimated time on the bounded access graph; not live traffic or capacity routing.", "Road = taxi; 120 s pickup, free-flow speed, 15 s per signal; no taxi availability guarantee.", "Walking = straight-line estimate at 1.4 m/s; 1500 m access radius, nearest 8 road lane endpoints per direction.", "Metro = preset speed/headway; half-headway boarding wait, dwell and 1 m/s² acceleration; explicit station transfers."}
-	return result, nil
 }
+
 func abs(x int) int {
 	if x < 0 {
 		return -x
@@ -312,7 +357,9 @@ func (n *network) shortest(ctx context.Context, s, t int) (Result, error) {
 	}
 	r := Result{Seconds: dist[t], Legs: []Leg{}}
 	for at := t; at != s; at = prev[at] {
-		r.Legs = append(r.Legs, edges[at].leg)
+		leg := edges[at].leg
+		leg.Points = append([]Point(nil), leg.Points...)
+		r.Legs = append(r.Legs, leg)
 	}
 	for i, j := 0, len(r.Legs)-1; i < j; i, j = i+1, j-1 {
 		r.Legs[i], r.Legs[j] = r.Legs[j], r.Legs[i]

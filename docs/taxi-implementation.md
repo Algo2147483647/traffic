@@ -49,8 +49,8 @@ greedy global ETA, Hungarian rectangular assignment, batch Hungarian (at least
 five seconds), and a parameterized ETA/wait/idle/income score. No geographic balance
 term is claimed by the current score policy.
 
-Add local worker manifests under `experiments/dispatch`; packaged desktop discovery
-uses `resources/experiments/dispatch`. The shipped wait-balanced Python example
+Add local worker manifests under `experiments/taxi/dispatch`; packaged desktop discovery
+uses `resources/experiments/taxi/dispatch`. The shipped wait-balanced Python example
 uses the standard library and an available Python interpreter. Native policies need
 no Python installation. See the guide in that directory for exact protocol fields,
 manifest format, seed behavior and registration instructions.

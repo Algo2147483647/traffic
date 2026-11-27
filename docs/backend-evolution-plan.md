@@ -183,7 +183,7 @@ remain in charge of phase transitions. Flow nodes do not receive signal clearanc
 
 Taxi matching retains its existing external-protocol adapter for compatibility;
 the new generic host does not silently change old dispatch manifests. Working Python
-route/signal examples are installed under `experiments/algorithms` and selectable in
+route/signal examples are installed under `experiments` and selectable in
 Settings. Full contract: [external algorithms and shared demand](algorithms-and-demand.md).
 
 ### Stage 3: common demand and simultaneous car/taxi operation

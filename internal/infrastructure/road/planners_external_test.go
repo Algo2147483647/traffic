@@ -12,7 +12,7 @@ func TestExternalScenarioPlanners(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	dir, _ := filepath.Abs("../../../experiments/algorithms")
+	dir, _ := filepath.Abs("../../../experiments")
 	for _, cap := range []string{"geometry", "phases"} {
 		t.Run(cap, func(t *testing.T) {
 			c, e := LoadConfig("../../testdata/signal-network/road.json")
@@ -21,7 +21,7 @@ func TestExternalScenarioPlanners(t *testing.T) {
 			}
 			x := c.Intersections[1].Position.X
 			id := t.Name()
-			if e = algorithms.Register(algorithms.Manifest{ID: id, Capability: cap, AlgorithmVersion: "1", ContractVersion: 1, Command: []string{python, "extensions.py"}, Directory: dir, Timeout: 1500}); e != nil {
+			if e = algorithms.Register(algorithms.Manifest{ID: id, Capability: cap, AlgorithmVersion: "1", ContractVersion: 1, Command: []string{python, filepath.Join(workerFolder(cap), cap+".py")}, Directory: dir, Timeout: 1500}); e != nil {
 				t.Fatal(e)
 			}
 			if cap == "geometry" {
@@ -43,5 +43,16 @@ func TestExternalScenarioPlanners(t *testing.T) {
 				t.Fatal("input mutated")
 			}
 		})
+	}
+}
+
+func workerFolder(cap string) string {
+	switch cap {
+	case "phases":
+		return "signals"
+	case "supply":
+		return "taxi/supply"
+	default:
+		return cap
 	}
 }

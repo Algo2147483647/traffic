@@ -69,6 +69,7 @@
       "target": "dmg",
       "category": "public.app-category.education",
       "artifactName": "Meridian-Traffic-${version}-macOS-${arch}.${ext}"
-    }
+    },
+    "afterPack": "scripts/after-pack.cjs"
   }
 }

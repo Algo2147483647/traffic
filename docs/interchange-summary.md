@@ -29,10 +29,10 @@
 |---|---|
 | Design / references / limitations | `docs/interchange-system.md` |
 | Profile and common-type catalogue | `example/Map2/interchange-design.json` |
-| Curve sampling and envelope checks | `scripts/interchanges/geometry.py` |
-| Cloverleaf template and explicit lane wiring | `scripts/interchanges/cloverleaf.py` |
+| Curve sampling and envelope checks | `experiments/interchange/cloverleaf.go` |
+| Cloverleaf template and explicit lane wiring | `experiments/interchange/cloverleaf.go` |
 | Map composition | `scripts/generate_interchange_map.py` |
-| Rotatable trumpet template | `scripts/interchanges/trumpet.py` |
+| Rotatable trumpet template | `experiments/interchange/trumpet.go` |
 | Generated runnable map | `example/Map2/road.json` |
 | Model contract and validation | `internal/infrastructure/road/types.go`, `graph.go`, `signal_plan.go` |
 | Elevation / access / vehicle execution | `internal/infrastructure/road/traffic.go`, `internal/road_scheduling/simulation.go` |

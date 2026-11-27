@@ -9,6 +9,14 @@ module.exports=async function(){
  await control({action:'pause'});
  const click=async s=>{assert(q(s),'Missing '+s);q(s).click();await wait(100);if(s.startsWith('#view-')){for(let i=0;i<150&&q(s).getAttribute('aria-pressed')!=='true';i++)await wait(50);assert(q(s).getAttribute('aria-pressed')==='true','View acknowledgement '+s)}};
  const fill=async(s,v)=>{const e=q(s);assert(e,s);const p=e.tagName==='SELECT'?HTMLSelectElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(p,'value').set.call(e,String(v));e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));await wait(120)};
+ const settingsRect=q('#settings-toggle').getBoundingClientRect(),railRect=q('#rail-service-toggle').getBoundingClientRect();
+ assert(settingsRect.top===railRect.top&&settingsRect.height===railRect.height,'Top-left toolbar alignment');
+ await click('#stats-toggle');assert(q('#stats-content').hidden,'Statistics collapse');
+ await click('#view-preview');assert(q('#stats-content').hidden,'Statistics stays collapsed across views');
+ await click('#inspector-toggle');assert(q('.right-stack').classList.contains('collapsed'),'Details collapse');
+ await click('#view-communications');assert(q('.right-stack').classList.contains('collapsed'),'Details stays collapsed across views');
+ await click('#inspector-toggle');await click('#stats-toggle');assert(!q('#stats-content').hidden,'Statistics expand');
+ await click('#view-all');
  await click('#settings-toggle');assert(!q('#settings-panel').hidden,'Settings');
  await fill('#layer-filter','slice');await fill('#height-min',-75);await fill('#height-max',-45);await fill('#layer-filter','all');
  await click('#rail-service-toggle');assert(q('#rail-service-summary table'),'Timetable');await click('#rail-service-close');

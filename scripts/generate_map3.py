@@ -1,13 +1,15 @@
 """Generate Map 3 facilities from JSON scenario parameters and existing materials."""
 import copy,json,math,itertools
 from pathlib import Path
-from interchanges.stack import build_stack
-from interchanges.diamond import build_diamond
-from interchanges.geometry import cubic
-from interchanges.cloverleaf import compile_flow_connections
+import os
+from interchange_bridge import build_stack
+from interchange_bridge import build_diamond
+from interchange_bridge import compile_flow_connections
 ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'example/Map3'
+DEST=Path(os.environ.get('TRAFFIC_GENERATED_OUTPUT',str(OUT)));DEST.mkdir(parents=True,exist_ok=True)
+
 def read(path):return json.loads(path.read_text(encoding='utf-8-sig'))
-def write(name,value):(OUT/name).write_text(json.dumps(value,indent=2)+'\n',encoding='utf-8')
+def write(name,value):(DEST/name).write_text(json.dumps(value,indent=2)+'\n',encoding='utf-8')
 p=read(OUT/'generation.json');E=p['road_extent_m'];step=p['grid_step_m'];nodes={}
 city=read(OUT/p['road_material']);city.update(name='Metropolitan Lattice and Directional Stack',description='Elevated directional stack, hierarchical road grid and triangular metro interchange lattice.',intersections=[],ways=[],interchanges=[],bounds=dict(min_x=-11000,min_y=-9500,max_x=11000,max_y=9500))
 def node(id,x,y,z=0,group=''):

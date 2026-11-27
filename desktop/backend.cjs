@@ -6,7 +6,7 @@ const readline = require('node:readline');
 async function startBackend({ runtime, configs, onExit = () => {} }) {
   const token = randomBytes(32).toString('hex');
   const child = spawn(path.join(runtime, process.platform === 'win32' ? 'traffic.exe' : 'traffic'), [
-    '-desktop','-algorithm-dir',path.join(configs,'../experiments/algorithms'), '-dispatch-dir', path.join(configs, '../experiments/dispatch'), '-config', path.join(configs, 'Map3/road.json'), '-preset-dir', configs
+    '-desktop','-algorithm-dir',path.join(configs,'../experiments'), '-dispatch-dir', path.join(configs, '../experiments/taxi/dispatch'), '-config', path.join(configs, 'Map3/road.json'), '-preset-dir', configs
   ], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, TRAFFIC_DESKTOP_TOKEN: token } });
   let stopping = false;
   let diagnostics = '';

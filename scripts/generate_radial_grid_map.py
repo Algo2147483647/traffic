@@ -1,9 +1,11 @@
 """Build Map 1 from its JSON materials; all distances are metres."""
 import copy, json, math
 from pathlib import Path
-from interchanges.cloverleaf import build_cloverleaf, compile_flow_connections
+import os
+from interchange_bridge import build_cloverleaf, compile_flow_connections
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'internal/testdata/legacy_maps/Map1'
+DEST=Path(os.environ.get('TRAFFIC_GENERATED_OUTPUT',str(OUT)));DEST.mkdir(parents=True,exist_ok=True)
 p=json.loads((OUT/'generation.json').read_text())
 base=json.loads((OUT/p['source']/'road.json').read_text())
 city={k:copy.deepcopy(v) for k,v in base.items() if k not in ('intersections','ways','interchanges')}
@@ -99,7 +101,7 @@ if p['corner_ring_access']:
         pair(a,ring[(i+1)%8],p['inner_lanes_per_direction'],pts)
 compile_flow_connections(city)
 for w in city['ways']:w['speed_limit']=min(w['speed_limit'],p['speed_limit_kmh']/3.6)
-(OUT/'road.json').write_text(json.dumps(city,indent=2)+'\n')
+(DEST/'road.json').write_text(json.dumps(city,indent=2)+'\n')
 # Preserve the linear circuits but scale their longitudinal dimension and relocate origin.
 metro=json.loads((OUT/p['source']/'metro.json').read_text())
 def chain(points):
@@ -142,5 +144,5 @@ for i,station in enumerate(ring['stations']):
         for j,other in enumerate(line['stations']):
             if math.hypot(station['x']-other['x'],station['y']-other['y'])<.001:
                 metro['transfers'].append(dict(id=f'X{i+1}',name=f'Exchange {i+1}',a=[line['id'],j],b=[ring['id'],i],seconds=p['transfer_walk_seconds']))
-(OUT/'metro.json').write_text(json.dumps(metro,indent=2)+'\n')
+(DEST/'metro.json').write_text(json.dumps(metro,indent=2)+'\n')
 print(f'Map 1: {len(nodes)} nodes, {len(city["ways"])} directed roads, {len(metro["lines"])} metro lines')

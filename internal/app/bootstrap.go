@@ -27,10 +27,10 @@ func Run() error {
 	presetDir := flag.String("preset-dir", "example", "Additional city presets (empty disables discovery)")
 	addr := flag.String("addr", "127.0.0.1:8080", "HTTP listen address")
 	desktop := flag.Bool("desktop", false, "Private desktop service; exit when parent stdin closes")
-	policyDir := flag.String("dispatch-dir", "experiments/dispatch", "Local experimental policy manifest directory")
+	policyDir := flag.String("dispatch-dir", "experiments/taxi/dispatch", "Local experimental policy manifest directory")
 	roadPolicy := flag.String("road-policy", "baseline", "Registered road policy profile")
 	roadParameters := flag.String("road-parameters", "{}", "Numeric policy parameters as JSON")
-	algorithmDir := flag.String("algorithm-dir", "experiments/algorithms", "Route and signal worker manifests")
+	algorithmDir := flag.String("algorithm-dir", "experiments", "Route and signal worker manifests")
 	flag.Parse()
 	if err := algorithms.LoadDirectory(*algorithmDir); err != nil {
 		return err
@@ -49,17 +49,14 @@ func Run() error {
 		}
 		*addr = "127.0.0.1:0"
 	}
-	city, err := model.LoadConfig(*config)
-	if err != nil {
-		return err
-	}
-	graph, err := model.BuildGraph(city)
+	loader := NewFacilityLoader()
+	graph, err := loader.Load(*config)
 	if err != nil {
 		return err
 	}
 	presets := []server.Preset{{ID: "preset-3", Graph: graph}}
 	if *presetDir != "" {
-		entries, err := model.LoadPresetDirectory(*presetDir)
+		entries, err := model.LoadPresetDirectoryUsing(*presetDir, loader.Config)
 		if os.IsNotExist(err) {
 			err = nil
 		}
@@ -75,7 +72,7 @@ func Run() error {
 				}
 				return fmt.Errorf("reserved preset ID: %s", entry.ID)
 			}
-			g, err := model.BuildGraph(entry.Config)
+			g, err := loader.Load(entry.Path)
 			if err != nil {
 				return fmt.Errorf("preset %s: %w", entry.ID, err)
 			}

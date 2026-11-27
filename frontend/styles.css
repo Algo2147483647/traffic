@@ -109,3 +109,10 @@
 #journey-planner p { margin: 10px 0; }
 #journey-planner details { margin: 10px 0; }
 #journey-planner details p { color: #bbb; font-size: 12px; }
+
+/* Keep the upper-left toolbar on one shared baseline. */
+#settings-toggle,#rail-service-toggle{position:fixed;top:14px;width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;line-height:1}
+#settings-toggle{left:14px}#rail-service-toggle{left:68px}
+#stats-toggle{display:flex;align-items:center;justify-content:flex-end;gap:8px;width:100%;min-height:26px;padding:0 2px;border:0;background:transparent;color:var(--muted);font-size:14px}
+.stats-overlay.collapsed{width:auto;max-width:calc(100vw - 28px);padding:8px 12px}
+.stats-overlay.collapsed #stats-toggle{justify-content:flex-start}

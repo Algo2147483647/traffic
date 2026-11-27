@@ -1,5 +1,17 @@
 import { JourneyPlanner } from "./JourneyPlanner";
-import { useAppState } from "../state/store";
+import type { ReactNode } from "react";
+import { emit, ui, useAppState } from "../state/store";
+function StatisticsPanel({ children, label }: { children: ReactNode; label: string }) {
+  return <section className={"glass stats-overlay" + (ui.statsCollapsed ? " collapsed" : "")} aria-label={label}>
+    <button id="stats-toggle" className="quiet" aria-expanded={!ui.statsCollapsed} aria-controls="stats-content"
+      aria-label={ui.statsCollapsed ? "Expand statistics" : "Collapse statistics"}
+      title={ui.statsCollapsed ? "Expand statistics" : "Collapse statistics"}
+      onClick={() => { ui.statsCollapsed = !ui.statsCollapsed; emit(); }}>
+      {ui.statsCollapsed ? "▴" : "▾"}<span>{ui.statsCollapsed ? label : ""}</span>
+    </button>
+    <div id="stats-content" hidden={ui.statsCollapsed}>{children}</div>
+  </section>;
+}
 export function Statistics() {
   const { scene } = useAppState(),
     s = scene.snapshot,
@@ -8,14 +20,11 @@ export function Statistics() {
     p = s?.control_performance;
   const time = s?.time || 0;
   const fmt = (v = 0) => v.toFixed(1);
-  if (scene.mapView === "preview") return <section className="glass stats-overlay" aria-label="Infrastructure preview"><JourneyPlanner /><p>{c?.ways.length || 0} ways · {c?.intersections.length || 0} junctions · {s?.metro.lines.length || 0} metro lines</p></section>;
+  if (scene.mapView === "preview") return <StatisticsPanel label="Infrastructure preview"><JourneyPlanner /><p>{c?.ways.length || 0} ways · {c?.intersections.length || 0} junctions · {s?.metro.lines.length || 0} metro lines</p></StatisticsPanel>;
   if (scene.mapView === "communications") {
     const r = s?.communications;
     return (
-      <section
-        className="glass stats-overlay"
-        aria-label="Communications statistics"
-      >
+      <StatisticsPanel label="Communications statistics">
         <div className="stat-primary">
           <div>
             <strong>{r?.connected || 0}</strong>
@@ -30,14 +39,11 @@ export function Statistics() {
         <p className="radio-note">
           {((r?.throughput_bps || 0)/1e6).toFixed(2)} Mbps · {((r?.resource_utilization || 0)*100).toFixed(2)}% resources
         </p>
-      </section>
+      </StatisticsPanel>
     );
   }
   return (
-    <section
-      className="glass stats-overlay"
-      aria-label="Live traffic statistics"
-    >
+    <StatisticsPanel label="Live traffic statistics">
       <div className="stat-primary">
         <div>
           <strong id="people-count">{s?.people.length ?? "—"}</strong>
@@ -111,6 +117,6 @@ export function Statistics() {
             </div>
           ))}
       </div>
-    </section>
+    </StatisticsPanel>
   );
 }

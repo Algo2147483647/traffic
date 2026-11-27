@@ -95,7 +95,7 @@ Radio physics runs at committed backend ticks. Snapshot reads return the last ra
 
 ## Map 3 directional stack
 
-The `stack` compiler in `scripts/interchanges/stack.py` emits four through carriageways and eight independent turn paths, with explicit route catalogues and lane connectors. Map 3's real JSON preset exercises this through the same infrastructure loader, macro routing, detailed motion, metro transfer and radio runtimes. See [Map 3 geometry and verification](map3-metropolitan-lattice.md).
+The `stack` compiler in `experiments/interchange/generator.go` emits four through carriageways and eight independent turn paths, with explicit route catalogues and lane connectors. Map 3's real JSON preset exercises this through the same infrastructure loader, macro routing, detailed motion, metro transfer and radio runtimes. See [Map 3 geometry and verification](map3-metropolitan-lattice.md).
 
 
 ### Infrastructure preview

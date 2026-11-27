@@ -16,7 +16,7 @@ The selected type follows the [TxDOT description of conventional diamond interch
 
 ## Central full directional stack
 
-`scripts/interchanges/stack.py` implements a reusable four-arm directional stack compiler. The catalogue now marks `stack` implemented. Twelve route records cover each incoming arm to the other three outgoing arms. Eight directional boundary ports preserve macro routing, and all routes expand to actual roads and lane connectors.
+`experiments/interchange/generator.go` implements a reusable four-arm directional stack compiler. The catalogue now marks `stack` implemented. Twelve route records cover each incoming arm to the other three outgoing arms. Eight directional boundary ports preserve macro routing, and all routes expand to actual roads and lane connectors.
 
 The east-west through carriageways occupy +5 m, north-south +10 m. The two pairs of opposing left-turn ramps occupy +15 and +20 m. Right turns remain at +5 m. All approaches return to +5 m at the external ports. Left turns use direct curved ramps, with no 270-degree loops or cloverleaf weaving segment. Sampling uses tangent cubic curves and the runtime's smooth elevation interpolation. The portal station is 850 m from the origin; right-turn curve station 550 m; left-turn curve station 350 m. The total entry-to-entry footprint is therefore 1.7 km, reduced from 2.8 km. Mainlines use 60 km/h and ramps 40 km/h. The sampled central ramps have a minimum centreline radius of approximately 260 m and maximum smooth longitudinal grade of 4.45%.
 

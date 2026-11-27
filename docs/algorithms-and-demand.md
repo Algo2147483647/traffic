@@ -27,7 +27,7 @@ Reset and map replacement still intentionally create a new run.
 
 ## Worker installation
 
-Put a manifest and code in `experiments/algorithms` before starting the backend:
+Put a manifest and code in `experiments` before starting the backend:
 
 ```json
 {
@@ -50,9 +50,9 @@ terminates its process group/tree; Windows workers do not open console windows.
 Python must be installed for the supplied Python examples. Native requires none.
 
 The host discovers manifests with `-algorithm-dir` (default
-`experiments/algorithms`); the desktop passes the packaged resource directory.
+`experiments`); the desktop passes the packaged resource directory.
 `GET /api/algorithms/workers` lists them. Existing taxi dispatch manifests remain in
-`experiments/dispatch` with their existing protocol.
+`experiments/taxi/dispatch` with their existing protocol.
 
 ## Shared envelope
 

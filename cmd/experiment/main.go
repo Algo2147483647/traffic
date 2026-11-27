@@ -28,13 +28,13 @@ func main() {
 	fleet := flag.Int("fleet", 16, "Fleet size")
 	demand := flag.Float64("demand", 8, "Orders per minute")
 	output := flag.String("output", "taxi-experiment", "Output prefix")
-	dir := flag.String("dispatch-dir", "experiments/dispatch", "Worker directory")
+	dir := flag.String("dispatch-dir", "experiments/taxi/dispatch", "Worker directory")
 	flag.Parse()
 	fail := func(e error) { fmt.Fprintln(os.Stderr, e); os.Exit(1) }
 	if e := dispatch.LoadDirectory(*dir); e != nil {
 		fail(e)
 	}
-	c, e := model.LoadConfig(*config)
+	c, e := app.LoadCityConfig(*config)
 	if e != nil {
 		fail(e)
 	}

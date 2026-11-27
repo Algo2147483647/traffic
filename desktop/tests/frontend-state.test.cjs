@@ -13,3 +13,13 @@ test('view changes preserve the world and radio history deduplicates paused samp
  for(const v of ['all','traffic','communications']){s.setMapView(v);assert.equal(s.scene.snapshot,snapshot);assert.equal(s.radioHistory.length,1)}
  s.receiveSnapshot({...snapshot,kernel:{run:2,topology:1,world:1},communications:{...snapshot.communications,time_us:0}});assert.equal(s.radioHistory.length,1);assert.equal(s.radioHistory[0].time,0);
 });
+
+test('manual collapse survives selection, view changes and world updates',()=>{
+ const s=load(path.resolve(__dirname,'../../frontend/src/state/store.ts'),{require:()=>({useSyncExternalStore(){}}),localStorage:{getItem:()=>null},performance:{now:()=>1}});
+ s.ui.collapsed=true;s.ui.statsCollapsed=true;
+ s.select({type:'intersection',id:'A'});s.select(null);
+ for(const view of ['all','traffic','preview','communications'])s.setMapView(view);
+ s.receiveCity({name:'Map 3'});
+ s.receiveSnapshot({kernel:{run:1,topology:1,world:1},tick:1,mode:'traffic'});
+ assert.equal(s.ui.collapsed,true);assert.equal(s.ui.statsCollapsed,true);
+});

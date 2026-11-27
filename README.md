@@ -431,7 +431,7 @@ app/                         publishable visualization surface
 
 ## Taxi mode and experimental dispatch
 
-Settings > MODE switches between Traffic and Taxi. Taxi supports persistent vehicles, pickup/dropoff, six native assignment policies and local experimental Python/executable workers. See [implementation and operation](docs/taxi-implementation.md), [experimental extension guide](experiments/dispatch/README.md), and the [architecture target](docs/taxi-integration-design.md).
+Settings > MODE switches between Traffic and Taxi. Taxi supports persistent vehicles, pickup/dropoff, six native assignment policies and local experimental Python/executable workers. See [implementation and operation](docs/taxi-implementation.md), [experimental extension guide](experiments/taxi/dispatch/README.md), and the [architecture target](docs/taxi-integration-design.md).
 
 ## Backend architecture
 
@@ -468,3 +468,17 @@ The active desktop UI is `frontend/src` (React + TypeScript + Canvas). Run `npm 
 ## Active maps and radio baseline
 
 Map 1 is the radial grid and cloverleaf (replacing the former Map 3); Map 2 remains available. Map 1 includes a JSON-defined 256 m honeycomb with 700 base-station sites and 2,100 directional cells. See [communications scope, units, model limitations and export](docs/communications-baseline.md).
+
+
+### Update the local Windows desktop build
+
+Run `npm run desktop:update` with Node.js 22.13 or newer after closing the desktop app. This rebuilds the frontend and Go engine, replaces `desktop/dist/win-unpacked`, refreshes the project-root `Traffic.lnk` launcher, and replaces the legacy root `traffic.exe` engine. Double-click `Traffic.lnk` to open the desktop UI. Windows installer builds (`npm run desktop:win`) refresh the launcher and engine as well.
+
+The details panel and bottom-left statistics panel keep their manual collapsed state while selecting map objects, receiving simulation updates, and switching views. Use each panel's arrow to expand it.
+
+Map 3 interchange generation starts in `scripts/generate_map3.py`, with dimensions from `example/Map3/generation.json`. `experiments/interchange/generator.go` builds the central four-level stack (12 directional movements), the native diamond closure builds the 12 surrounding diamond interchanges, and `experiments/interchange/connections.go` supplies explicit lane connections. Curves are sampled by the Go interchange package. Offline Python scripts invoke `cmd/interchange` through `scripts/interchange_bridge.py`. The generated `example/Map3/road.json` is loaded by `internal/infrastructure/road/graph.go`; `internal/infrastructure/road/interchange/graph.go` projects each interchange into boundary ports for routing.
+
+
+### Runtime interchange capabilities
+
+Map3 now regenerates its central stack and twelve diamonds through native Go closures at startup. The interface is in `internal/infrastructure/road/interchange`; implementations and executable adapters are in `experiments/interchange`. `example/Map3/generation.json` enables this with `runtime_interchanges: true`. Parameters are read at startup; the surrounding road grid, metro and communications remain JSON-backed. See [business algorithm layout and contracts](experiments/README.md).

@@ -1,6 +1,7 @@
 package model
 
 import (
+	"context"
 	"fmt"
 	"math"
 	"sort"
@@ -241,6 +242,7 @@ func BuildGraph(cfg CityConfig) (*Graph, error) {
 		}
 	}
 	sort.Slice(graph.Edges, func(i, j int) bool { return graph.Edges[i].WayID < graph.Edges[j].WayID })
+	graph.version = nextTopology.Add(1)
 	return graph, nil
 }
 
@@ -352,6 +354,13 @@ func lanePositionOffset(lane float64, lanes int, width float64) float64 {
 func distance(a, b Vec2) float64 { return a.Sub(b).Length() }
 
 func (g *Graph) SortedWays() []*Way {
+	if g.version == 0 {
+		return g.sortedWays()
+	}
+	ways, _ := Derived(context.Background(), g, "sorted-ways", func(context.Context) ([]*Way, error) { return g.sortedWays(), nil })
+	return append([]*Way(nil), ways...)
+}
+func (g *Graph) sortedWays() []*Way {
 	ways := make([]*Way, 0, len(g.Ways))
 	for _, way := range g.Ways {
 		ways = append(ways, way)
@@ -361,6 +370,13 @@ func (g *Graph) SortedWays() []*Way {
 }
 
 func (g *Graph) SortedIntersections() []*Intersection {
+	if g.version == 0 {
+		return g.sortedIntersections()
+	}
+	items, _ := Derived(context.Background(), g, "sorted-intersections", func(context.Context) ([]*Intersection, error) { return g.sortedIntersections(), nil })
+	return append([]*Intersection(nil), items...)
+}
+func (g *Graph) sortedIntersections() []*Intersection {
 	items := make([]*Intersection, 0, len(g.Intersections))
 	for _, intersection := range g.Intersections {
 		items = append(items, intersection)

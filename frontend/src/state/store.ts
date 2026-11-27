@@ -81,6 +81,7 @@ export const ui = {
   settings: false,
   rail: false,
   collapsed: false,
+  statsCollapsed: false,
   connection: "connecting",
   connectionLabel: "Connecting",
   error: "",
@@ -122,7 +123,6 @@ export function select(value: Selection) {
     scene.metroPassenger = null;
     scene.radioTerminal = "";
   }
-  ui.collapsed = false;
   reconcilePassenger();
   emit();
 }
@@ -252,6 +252,5 @@ export function setMapView(view: SceneState["mapView"]) {
   scene.selected = null;
   scene.radioTerminal = "";
   scene.metroPassenger = null;
-  ui.collapsed = false;
   emit();
 }

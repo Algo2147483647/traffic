@@ -70,7 +70,7 @@ internal/operations/taxi/dispatch/             versioned contract, registry, pro
 internal/operations/taxi/dispatch/builtin/     deterministic native baselines
 internal/operations/taxi/dispatch/worker/      framed protocol, deadlines, process lifecycle
 internal/algorithms/experiments/           isolated runs, replay, metrics, exports
-experiments/dispatch/           trusted local experimental policy source
+experiments/taxi/dispatch/           trusted local experimental policy source
 configs/taxi/                  scenarios, stop/zone definitions, worker manifests
 ```
 
@@ -234,7 +234,7 @@ Two supported extension paths:
 - Native Go: add a package under internal/operations/taxi/dispatch/builtin or an experimental Go
   package, implement the value contract, and register its factory in one bootstrap
   file. Rebuild the same executable. No policy-specific branches in simulation.
-- External worker: add a manifest and executable/script under experiments/dispatch;
+- External worker: add a manifest and executable/script under experiments/taxi/dispatch;
   the desktop lists registered manifests without rebuilding its runtime. The host
   starts the selected command with an argument array (no command-shell expansion).
   Python dependencies belong to that worker environment, not the base application.

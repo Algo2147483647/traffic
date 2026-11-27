@@ -1,6 +1,7 @@
 package interchange
 
 import (
+	"context"
 	"sort"
 	model "traffic/internal/infrastructure/road"
 )
@@ -18,6 +19,20 @@ type Node struct {
 
 // Build is the macro-node projection. It retains the micrograph for exact execution.
 func Build(g *model.Graph) []Node {
+	nodes, _ := model.Derived(context.Background(), g, "interchange-projection", func(context.Context) ([]Node, error) { return project(g), nil })
+	// Preserve the former detached-output contract.
+	out := make([]Node, len(nodes))
+	for i, n := range nodes {
+		out[i] = n
+		out[i].InternalWays = append([]string(nil), n.InternalWays...)
+		out[i].Ports = make([]Port, len(n.Ports))
+		for j, p := range n.Ports {
+			out[i].Ports[j] = Port{NodeID: p.NodeID, Incoming: append([]string(nil), p.Incoming...), Outgoing: append([]string(nil), p.Outgoing...)}
+		}
+	}
+	return out
+}
+func project(g *model.Graph) []Node {
 	out := []Node{}
 	for _, group := range g.Interchanges {
 		n := Node{ID: group.ID, Ports: []Port{}, InternalWays: []string{}}

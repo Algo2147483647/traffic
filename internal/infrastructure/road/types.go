@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"traffic/internal/infrastructure/communications"
 	"traffic/internal/infrastructure/metro"
 )
@@ -194,8 +195,11 @@ type CityConfig struct {
 	Ways               []WayConfig            `json:"ways"`
 }
 
-func LoadConfig(path string) (CityConfig, error) {
-	data, err := os.ReadFile(path)
+func LoadConfig(path string) (CityConfig, error) { return LoadConfigWithReader(path, os.ReadFile) }
+
+// LoadConfigWithReader decodes one consistent source snapshot supplied by the owner.
+func LoadConfigWithReader(path string, readFile func(string) ([]byte, error)) (CityConfig, error) {
+	data, err := readFile(path)
 	if err != nil {
 		return CityConfig{}, fmt.Errorf("read city config: %w", err)
 	}
@@ -207,7 +211,11 @@ func LoadConfig(path string) (CityConfig, error) {
 		if filepath.IsAbs(cfg.MetroFile) || strings.Contains(cfg.MetroFile, "..") {
 			return CityConfig{}, fmt.Errorf("metro file must be local to the example")
 		}
-		cfg.Metro, err = metro.LoadLayout(filepath.Join(filepath.Dir(path), cfg.MetroFile))
+		raw, e := readFile(filepath.Join(filepath.Dir(path), cfg.MetroFile))
+		if e != nil {
+			return CityConfig{}, e
+		}
+		cfg.Metro, err = metro.DecodeLayout(raw)
 		if err != nil {
 			return CityConfig{}, fmt.Errorf("metro layout: %w", err)
 		}
@@ -216,7 +224,11 @@ func LoadConfig(path string) (CityConfig, error) {
 		if filepath.Base(cfg.CommunicationsFile) != cfg.CommunicationsFile {
 			return CityConfig{}, fmt.Errorf("communications file must be local to the example")
 		}
-		cfg.Communications, err = communications.Load(filepath.Join(filepath.Dir(path), cfg.CommunicationsFile))
+		raw, e := readFile(filepath.Join(filepath.Dir(path), cfg.CommunicationsFile))
+		if e != nil {
+			return CityConfig{}, e
+		}
+		cfg.Communications, err = communications.DecodeLayout(raw)
 		if err != nil {
 			return CityConfig{}, fmt.Errorf("communications: %w", err)
 		}
@@ -316,7 +328,10 @@ type Edge struct {
 	Weight int    `json:"weight"`
 }
 
+// Graph is an immutable compiled topology. Changes require a new BuildGraph.
 type Graph struct {
+	version         uint64
+	derived         sync.Map
 	Communications  *communications.Layout
 	Metro           *metro.Layout            `json:"-"`
 	WorldUnitsPerKM float64                  `json:"world_units_per_km"`

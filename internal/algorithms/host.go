@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"sort"
@@ -48,13 +49,25 @@ type Response struct {
 	Payload          json.RawMessage  `json:"payload"`
 }
 
+// Capability adapts a native Go closure to the same request/response contract
+// used by executable workers. Native code must honor context cancellation.
+type Capability func(context.Context, Request) (Response, error)
+
 var registry = struct {
 	sync.RWMutex
-	items map[string]Manifest
-}{items: map[string]Manifest{}}
+	items  map[string]Manifest
+	native map[string]Capability
+}{items: map[string]Manifest{}, native: map[string]Capability{}}
 
-func Register(m Manifest) error {
-	if m.ID == "" || m.AlgorithmVersion == "" || m.ContractVersion != 1 || !validCapability(m.Capability) || len(m.Command) == 0 || m.Timeout < 50 || m.Timeout > 10000 {
+func Register(m Manifest) error { return register(m, nil) }
+func RegisterNative(m Manifest, capability Capability) error {
+	if capability == nil {
+		return fmt.Errorf("missing native capability")
+	}
+	return register(m, capability)
+}
+func register(m Manifest, capability Capability) error {
+	if m.ID == "" || m.AlgorithmVersion == "" || m.ContractVersion != 1 || !validCapability(m.Capability) || (len(m.Command) == 0 && capability == nil) || m.Timeout < 50 || m.Timeout > 10000 {
 		return fmt.Errorf("invalid algorithm manifest")
 	}
 	registry.Lock()
@@ -62,7 +75,11 @@ func Register(m Manifest) error {
 	if _, ok := registry.items[m.ID]; ok {
 		return fmt.Errorf("duplicate algorithm %s", m.ID)
 	}
+	m.Command = append([]string(nil), m.Command...)
 	registry.items[m.ID] = m
+	if capability != nil {
+		registry.native[m.ID] = capability
+	}
 	return nil
 }
 func Lookup(id string) (Manifest, bool) {
@@ -82,7 +99,25 @@ func List() []Manifest {
 	return out
 }
 func LoadDirectory(dir string) error {
-	files, e := filepath.Glob(filepath.Join(dir, "*.json"))
+	files := []string{}
+	e := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			if os.IsNotExist(err) && path == dir {
+				return nil
+			}
+			return err
+		}
+		if d.IsDir() {
+			if d.Name() == "dispatch" || d.Name() == "__pycache__" {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if filepath.Ext(path) == ".json" {
+			files = append(files, path)
+		}
+		return nil
+	})
 	if e != nil {
 		return e
 	}
@@ -129,13 +164,35 @@ func Invoke(parent context.Context, in Request) (Response, error) {
 	if e != nil {
 		return Response{}, e
 	}
-	output, e := executor.Run(parent, executor.Process{Command: m.Command, Directory: m.Directory, Timeout: time.Duration(m.Timeout) * time.Millisecond, OutputLimit: 4 << 20}, data)
-	if e != nil {
-		return Response{}, e
-	}
+	registry.RLock()
+	capability := registry.native[in.Algorithm]
+	registry.RUnlock()
 	var r Response
-	if e = Decode(output, &r); e != nil {
-		return r, e
+	if capability != nil {
+		var detached Request
+		if e = json.Unmarshal(data, &detached); e != nil {
+			return r, e
+		}
+		ctx, cancel := context.WithTimeout(parent, time.Duration(m.Timeout)*time.Millisecond)
+		defer cancel()
+		if e = ctx.Err(); e != nil {
+			return r, e
+		}
+		r, e = capability(ctx, detached)
+		if e != nil {
+			return r, e
+		}
+		if e = ctx.Err(); e != nil {
+			return r, e
+		}
+	} else {
+		output, err := executor.Run(parent, executor.Process{Command: m.Command, Directory: m.Directory, Timeout: time.Duration(m.Timeout) * time.Millisecond, OutputLimit: 4 << 20}, data)
+		if err != nil {
+			return r, err
+		}
+		if e = Decode(output, &r); e != nil {
+			return r, e
+		}
 	}
 	if r.Version != in.Version || r.Algorithm != in.Algorithm || r.AlgorithmVersion != in.AlgorithmVersion || r.Capability != in.Capability || r.Stamp != in.Stamp || r.Tick != in.Tick || r.Request != in.Request {
 		return r, fmt.Errorf("mismatched result envelope")

@@ -1,0 +1,14 @@
+"""Runnable alternatives. The host validates every output before commit."""
+import json, sys
+r = json.load(sys.stdin)
+p, cap = r["payload"], r["capability"]
+result = {k: r[k] for k in ("contract_version", "algorithm", "algorithm_version", "capability", "stamp", "request", "input_tick")}
+# Mirror the complete road geometry about the vertical city centre.
+axis = p["bounds"]["min_x"] + p["bounds"]["max_x"]
+for node in p["intersections"]: node["position"]["x"] = axis - node["position"]["x"]
+for way in p["ways"]:
+    for point in way.get("points", []): point["x"] = axis - point["x"]
+for interchange in p.get("interchanges", []): interchange["center"]["x"] = axis - interchange["center"]["x"]
+out = p
+result["payload"] = out
+print(json.dumps(result))

@@ -1,0 +1,144 @@
+package interchange
+
+import (
+	"context"
+	"encoding/json"
+	"math"
+	"os"
+	"reflect"
+	"testing"
+	road "traffic/internal/infrastructure/road"
+	contract "traffic/internal/infrastructure/road/interchange"
+)
+
+func legacyInputs(t *testing.T) []contract.Input {
+	t.Helper()
+	data, e := os.ReadFile("../../internal/testdata/legacy_maps/Map2/interchange-design.json")
+	if e != nil {
+		t.Fatal(e)
+	}
+	var profiles struct {
+		Cloverleaf map[string]float64 `json:"cloverleaf"`
+		Trumpet    map[string]float64 `json:"trumpet"`
+	}
+	if e = json.Unmarshal(data, &profiles); e != nil {
+		t.Fatal(e)
+	}
+	out := []contract.Input{{ID: "C", Type: "cloverleaf", Center: road.Vec2{X: 3000, Y: 3000}, Parameters: profiles.Cloverleaf}}
+	for _, item := range []struct {
+		id          string
+		x, y, angle float64
+	}{{"N", 3000, 600, 0}, {"S", 3000, 5400, math.Pi}, {"W", 600, 3000, -math.Pi / 2}, {"E", 5400, 3000, math.Pi / 2}} {
+		p := map[string]float64{}
+		for k, v := range profiles.Trumpet {
+			p[k] = v
+		}
+		p["rotation_radians"] = item.angle
+		p["lane_width"] = profiles.Cloverleaf["lane_width"]
+		p["deck_height"] = profiles.Cloverleaf["deck_height"]
+		out = append(out, contract.Input{ID: item.id, Type: "trumpet", Center: road.Vec2{X: item.x, Y: item.y}, Parameters: p})
+	}
+	return out
+}
+func TestLegacyMigrationParity(t *testing.T) {
+	city, e := road.LoadConfig("../../internal/testdata/legacy_maps/Map2/road.json")
+	if e != nil {
+		t.Fatal(e)
+	}
+	nodes := map[string]road.IntersectionConfig{}
+	ways := map[string]road.WayConfig{}
+	groups := map[string]road.Interchange{}
+	for _, n := range city.Intersections {
+		nodes[n.ID] = n
+	}
+	for _, w := range city.Ways {
+		ways[w.ID] = w
+	}
+	for _, g := range city.Interchanges {
+		groups[g.ID] = g
+	}
+	for _, in := range legacyInputs(t) {
+		t.Run(in.ID, func(t *testing.T) {
+			for _, w := range city.Ways {
+				a, b := nodes[w.From].Interchange == in.ID, nodes[w.To].Interchange == in.ID
+				if a != b {
+					in.BoundaryWays = append(in.BoundaryWays, w)
+				}
+			}
+			out, err := contract.Generate(context.Background(), New(), in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(out.Interchange.Routes, groups[in.ID].Routes) {
+				t.Fatal("routes differ from Python fixture")
+			}
+			wantNodes, wantWays := 0, 0
+			for _, n := range nodes {
+				if n.Interchange == in.ID {
+					wantNodes++
+				}
+			}
+			for _, w := range ways {
+				if nodes[w.From].Interchange == in.ID && nodes[w.To].Interchange == in.ID {
+					wantWays++
+				}
+			}
+			if len(out.Nodes) != wantNodes || len(out.Ways) != wantWays {
+				t.Fatal("facility count mismatch")
+			}
+			for _, n := range out.Nodes {
+				o := nodes[n.ID]
+				if n.Position.Sub(o.Position).Length() > 1e-5 || n.Elevation != o.Elevation || n.Layer != o.Layer {
+					t.Fatalf("node mismatch %s", n.ID)
+				}
+				movements := func(cs []road.TrafficMovementConfig) map[string][]road.LaneConnectionConfig {
+					m := map[string][]road.LaneConnectionConfig{}
+					for _, c := range cs {
+						m[c.FromWayID+"/"+c.ToWayID] = c.LaneConnections
+					}
+					return m
+				}
+				if !reflect.DeepEqual(movements(n.Traffic.Connections), movements(o.Traffic.Connections)) {
+					t.Fatalf("lane connection mismatch %s", n.ID)
+				}
+			}
+			for _, w := range out.Ways {
+				o := ways[w.ID]
+				if w.From != o.From || w.To != o.To || w.Lanes != o.Lanes || w.LaneWidth != o.LaneWidth || w.Structure != o.Structure || w.Role != o.Role || math.Abs(math.Min(w.SpeedLimit, 60/3.6)-o.SpeedLimit) > 1e-6 || len(w.Points) != len(o.Points) {
+					t.Fatalf("way mismatch %s", w.ID)
+				}
+				for i, p := range w.Points {
+					if p.Sub(o.Points[i]).Length() > 1e-5 {
+						t.Fatalf("curve mismatch %s", w.ID)
+					}
+				}
+			}
+		})
+	}
+}
+func TestLegacyConstraints(t *testing.T) {
+	inputs := legacyInputs(t)
+	inputs[0].Parameters["right_radius"] = 200
+	if _, e := contract.Generate(context.Background(), New(), inputs[0]); e == nil {
+		t.Fatal("accepted overlapping ramps")
+	}
+	inputs = legacyInputs(t)
+	inputs[1].Parameters["branch_station"] = 1
+	if _, e := contract.Generate(context.Background(), New(), inputs[1]); e == nil {
+		t.Fatal("accepted invalid branch stations")
+	}
+	inputs = legacyInputs(t)
+	inputs[0].Parameters["sample_spacing"] = 1e-12
+	if _, e := contract.Generate(context.Background(), New(), inputs[0]); e == nil {
+		t.Fatal("accepted unbounded sampling")
+	}
+}
+func TestArcSampling(t *testing.T) {
+	pts := append([]road.Vec2{v(210, 70)}, arc(v(210, 210), 140, -math.Pi/2, 1.5*math.Pi, 6)...)
+	pts = append(pts, v(70, 210))
+	for i := 1; i < len(pts); i++ {
+		if pts[i].Sub(pts[i-1]).Length() > 6.001 {
+			t.Fatal("arc sample spacing")
+		}
+	}
+}

@@ -63,7 +63,7 @@ movements fail graph validation. Scenario errors reject the candidate rather tha
 silently loading a different map. These workers never edit a live graph.
 
 Runnable Python alternatives for all new capabilities are in
-`experiments/algorithms/extensions.py`; individual JSON manifests are bundled in
+the business worker files listed in `experiments/README.md`; individual JSON manifests are bundled in
 the desktop. Geometry mirrors a road layout; phases changes offsets/reorders
 explicit plans; demand reverses valid OD and defers admission by one second; supply targets waiting pickups; motion
 uses 90% desired speed and a deterministic merge preference; metro regulates empty
