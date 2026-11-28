@@ -21,6 +21,12 @@ type PresetConfig struct {
 // order. Adding another JSON file is therefore enough to expose a new preset
 // without changing Go source code.
 func LoadPresetDirectory(directory string) ([]PresetConfig, error) {
+	return LoadPresetDirectoryUsing(directory, LoadConfig)
+}
+
+// LoadPresetDirectoryUsing permits the owning application to reuse already
+// compiled sources rather than decoding the current preset for a second time.
+func LoadPresetDirectoryUsing(directory string, load func(string) (CityConfig, error)) ([]PresetConfig, error) {
 	entries, err := os.ReadDir(directory)
 	if err != nil {
 		return nil, fmt.Errorf("read preset directory: %w", err)
@@ -50,7 +56,7 @@ func LoadPresetDirectory(directory string) ([]PresetConfig, error) {
 				return nil, fmt.Errorf("invalid example manifest")
 			}
 			path := filepath.Join(directory, entry.Name(), manifest.Road)
-			cfg, e := LoadConfig(path)
+			cfg, e := load(path)
 			if e != nil {
 				return nil, e
 			}
@@ -69,7 +75,7 @@ func LoadPresetDirectory(directory string) ([]PresetConfig, error) {
 
 	for _, name := range jsonFiles {
 		path := filepath.Join(directory, name)
-		config, err := LoadConfig(path)
+		config, err := load(path)
 		if err != nil {
 			return nil, fmt.Errorf("load preset %q: %w", name, err)
 		}

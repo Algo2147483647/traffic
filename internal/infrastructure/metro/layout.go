@@ -47,6 +47,11 @@ func LoadLayout(path string) (*Layout, error) {
 	if e != nil {
 		return nil, e
 	}
+	return DecodeLayout(b)
+}
+
+func DecodeLayout(b []byte) (*Layout, error) {
+	var e error
 	var l Layout
 	if e = json.Unmarshal(b, &l); e != nil {
 		return nil, e

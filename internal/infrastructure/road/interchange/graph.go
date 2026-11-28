@@ -24,10 +24,10 @@ func Build(g *model.Graph) []Node {
 	out := make([]Node, len(nodes))
 	for i, n := range nodes {
 		out[i] = n
-		out[i].InternalWays = append([]string(nil), n.InternalWays...)
+		out[i].InternalWays = append([]string{}, n.InternalWays...)
 		out[i].Ports = make([]Port, len(n.Ports))
 		for j, p := range n.Ports {
-			out[i].Ports[j] = Port{NodeID: p.NodeID, Incoming: append([]string(nil), p.Incoming...), Outgoing: append([]string(nil), p.Outgoing...)}
+			out[i].Ports[j] = Port{NodeID: p.NodeID, Incoming: append([]string{}, p.Incoming...), Outgoing: append([]string{}, p.Outgoing...)}
 		}
 	}
 	return out

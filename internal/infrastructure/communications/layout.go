@@ -77,6 +77,11 @@ func Load(path string) (*Layout, error) {
 	if e != nil {
 		return nil, e
 	}
+	return DecodeLayout(b)
+}
+
+func DecodeLayout(b []byte) (*Layout, error) {
+	var e error
 	var l Layout
 	d := json.NewDecoder(bytes.NewReader(b))
 	d.DisallowUnknownFields()

@@ -36,6 +36,7 @@ type edge struct {
 	leg Leg
 }
 type network struct {
+	owned map[int]bool // non-nil for copy-on-write request overlays
 	nodes []Point
 	adj   [][]edge
 }
@@ -46,6 +47,10 @@ func (n *network) node(p Point) int {
 	return len(n.nodes) - 1
 }
 func (n *network) link(a, b int, mode, label string, seconds float64, points []Point) {
+	if n.owned != nil && !n.owned[a] {
+		n.adj[a] = append([]edge(nil), n.adj[a]...)
+		n.owned[a] = true
+	}
 	if points == nil {
 		points = []Point{n.nodes[a], n.nodes[b]}
 	}
@@ -84,12 +89,9 @@ func Plan(ctx context.Context, g *road.Graph, r Request) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
-	// Copy adjacency slices before adding endpoint edges. Edge geometry stays shared
+	// Copy adjacency headers; link detaches only modified lists. Geometry stays shared
 	// and read-only; result geometry is detached by shortest().
-	n := network{nodes: append([]Point(nil), base.n.nodes...), adj: make([][]edge, len(base.n.adj))}
-	for i, edges := range base.n.adj {
-		n.adj[i] = append([]edge(nil), edges...)
-	}
+	n := network{nodes: append([]Point(nil), base.n.nodes...), adj: append([][]edge(nil), base.n.adj...), owned: map[int]bool{}}
 	source, target := 0, 1
 	n.nodes[source] = r.Origin
 	n.nodes[target] = r.Destination

@@ -73,9 +73,7 @@ func applyPlanner(id string, c CityConfig) (CityConfig, error) {
 		}
 		candidate.GeometryAlgorithm = ""
 		candidate.PhaseAlgorithm = ""
-		if _, e = BuildGraph(candidate); e != nil {
-			return c, e
-		}
+		// The owning BuildGraph call validates/compiles this candidate once.
 		return candidate, nil
 	}
 	data, err := json.Marshal(c)
