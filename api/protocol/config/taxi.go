@@ -8,9 +8,7 @@ import (
 
 type TaxiConfig = domain.TaxiConfig
 
-func DefaultTaxiConfig() TaxiConfig {
-	return TaxiConfig{Fleet: 32, Demand: 2, Algorithm: "nearest", Seed: 71429, MaxWait: 600, Dwell: 20, Interval: 2}
-}
+func DefaultTaxiConfig() TaxiConfig { return domain.DefaultTaxiConfig() }
 func NormalizeTaxiConfig(c TaxiConfig) (TaxiConfig, error) {
 	if c.Algorithm == "" {
 		c.Algorithm = "nearest"

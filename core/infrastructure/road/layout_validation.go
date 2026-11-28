@@ -1,5 +1,7 @@
 package model
 
+import "traffic/core/utils"
+
 // AssessFacility builds only static geometry. It deliberately omits signals,
 // demand, routing and simulation while testing a candidate layout's pavement.
 func AssessFacility(nodes []IntersectionConfig, ways []WayConfig, constraints SpatialConstraints, region RegionGenerator, radius float64) error {
@@ -9,9 +11,9 @@ func AssessFacility(nodes []IntersectionConfig, ways []WayConfig, constraints Sp
 	if _, err := compileGraphNodes(g, cfg); err != nil {
 		return err
 	}
-	pairs := map[DirectedPair]bool{}
+	pairs := map[utils.DirectedPair]bool{}
 	for _, w := range ways {
-		pairs[DirectedPair{w.From, w.To}] = true
+		pairs[utils.DirectedPair{From: w.From, To: w.To}] = true
 	}
 	for _, input := range ways {
 		w, err := compileGraphWay(g, cfg, input, pairs)

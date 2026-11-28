@@ -115,18 +115,7 @@ export function createRenderer(
     traceBezier(points.map(screen));
   }
   function wayLength(way) {
-    if (way.length) return way.length;
-    return way.points
-      .slice(1)
-      .reduce(
-        (sum, point, index) =>
-          sum +
-          Math.hypot(
-            point.x - way.points[index].x,
-            point.y - way.points[index].y,
-          ),
-        0,
-      );
+    return way.spatial.length;
   }
   function sampleWay(way, along, lane = 0, extraOffset = 0) {
     const p = spatialSample(way.spatial, along), q = lanePoint(way, along, lane);
@@ -374,7 +363,7 @@ export function createRenderer(
       points.push({ x: b.min_x, y: b.min_y }, { x: b.max_x, y: b.max_y });
     } else
       for (const w of state.city.ways)
-        if (wayInterval(w)) points.push(...w.points);
+        if (wayInterval(w)) points.push(...w.spatial.samples.map(s => s.position));
     if (!points.length) return state.city.bounds;
     const xs = points.map((p) => p.x),
       ys = points.map((p) => p.y),
@@ -1207,7 +1196,7 @@ export function createRenderer(
       state.city = { ...state.city, ways, intersections: nodes };
       state.snapshot = null;
       state.layerFilter = "all";
-      const points = ways.flatMap((w) => w.points),
+      const points = ways.flatMap((w) => w.spatial.samples.map(s => s.position)),
         minX = Math.min(...points.map((p) => p.x)),
         maxX = Math.max(...points.map((p) => p.x)),
         minY = Math.min(...points.map((p) => p.y)),

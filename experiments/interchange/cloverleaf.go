@@ -45,7 +45,7 @@ func (b *builder) profileNode(id string, p road.Vec3, layer int) string {
 	return name
 }
 func (b *builder) profileWay(a, c string, lanes int, role, structure string, speed float64, curves []road.Curve3D) string {
-	id := b.way(a, c, lanes, role, nil)
+	id := b.way(a, c, lanes, role)
 	w := &b.out.Ways[len(b.out.Ways)-1]
 	w.Alignment = curves
 	w.LaneWidth = b.in.Parameters["lane_width"]

@@ -63,7 +63,7 @@ func TestStaticCacheConcurrentRequestIsolation(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	if g2.TopologyVersion() == g.TopologyVersion() {
+	if g2 == g {
 		t.Fatal("new graph reused version")
 	}
 	fresh, e := road.Derived(ctx, g2, "static-journey-v1", func(ctx context.Context) (*prepared, error) { return prepare(ctx, g2, nil) })

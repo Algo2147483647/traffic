@@ -67,7 +67,7 @@ func TestFacilityCacheRevisionAndLoadDedup(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	if changed == first || changed.TopologyVersion() == first.TopologyVersion() {
+	if changed == first {
 		t.Fatal("parameter change did not invalidate")
 	}
 	if changed.Intersections["S0_through_in"].Position.X != -360 {

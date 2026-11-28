@@ -378,11 +378,11 @@ func radialLaneAllocationWays(incomingLanes int) (*Way, []*Way) {
 }
 
 func straightLaneAllocationWay(id, from, to string, start, end Vec3, lanes int) *Way {
-	length := end.Sub(start).Length()
-	return &Way{
-		ID: id, From: from, To: to, Lanes: lanes, LaneWidth: 4,
-		Length: length, Points: []Vec3{start, end}, cumulative: []float64{0, length},
+	w := &Way{ID: id, From: from, To: to, Lanes: lanes, LaneWidth: 4}
+	if err := compileWaySpatial(w, []Curve3D{{Controls: []Vec3{start, end}}}); err != nil {
+		panic(err)
 	}
+	return w
 }
 
 func TestFourWayPlanPairsOpposingFlowsAndKeepsEveryPhaseMaximal(t *testing.T) {
@@ -652,7 +652,7 @@ func wayIDs(ways []*Way) []string {
 
 func TestMovementClassificationUsesScreenCoordinatesAndConfiguredTolerance(t *testing.T) {
 	makeWay := func(id string, dx, dy float64) *Way {
-		return &Way{ID: id, Lanes: 1, LaneWidth: 4, Length: 10, Points: []Vec3{{}, {X: dx * 10, Y: dy * 10}}, cumulative: []float64{0, 10}}
+		return straightLaneAllocationWay(id, "", "", Vec3{}, Vec3{X: dx * 10, Y: dy * 10}, 1)
 	}
 	rules := MovementRulesConfig{ThroughToleranceDegrees: 40, UTurnToleranceDegrees: 35}
 	east := makeWay("east", 1, 0)

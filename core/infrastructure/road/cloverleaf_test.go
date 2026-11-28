@@ -21,7 +21,7 @@ func TestCloverleafMovements(t *testing.T) {
 		}
 		if w.Role == "loop_ramp" {
 			loops++
-			if len(w.Points) < 80 || w.Lanes != 1 {
+			if len(w.Spatial.Samples) < 80 || w.Lanes != 1 {
 				t.Fatal("loop geometry missing")
 			}
 		}

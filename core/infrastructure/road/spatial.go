@@ -167,35 +167,12 @@ func (w *Way) LaneAdvance(s, lane, distance float64) float64 {
 }
 func compileWaySpatial(w *Way, curves []Curve3D) error {
 	w.connectorCache = map[connectorKey]Path3D{}
-	w.Native3D = len(curves) > 0
-	if !w.Native3D {
-		for i := 1; i < len(w.Points); i++ {
-			curves = append(curves, Curve3D{Controls: []Vec3{w.Points[i-1], w.Points[i]}})
-		}
+	if len(curves) == 0 {
+		return fmt.Errorf("alignment_3d is required")
 	}
-	// Legacy polylines intentionally have corners. Native alignments are validated as one path.
-	var path Path3D
-	if w.Native3D {
-		var err error
-		path, err = CompilePath3D(curves, 2)
-		if err != nil {
-			return err
-		}
-	} else {
-		for _, c := range curves {
-			p, err := CompilePath3D([]Curve3D{c}, 100000)
-			if err != nil {
-				return err
-			}
-			for i, v := range p.Samples {
-				if len(path.Samples) > 0 && i == 0 {
-					continue
-				}
-				v.S += path.Length
-				path.Samples = append(path.Samples, v)
-			}
-			path.Length += p.Length
-		}
+	path, err := CompilePath3D(curves, 2)
+	if err != nil {
+		return err
 	}
 	w.Spatial = path
 	w.Length = path.Length
@@ -204,10 +181,8 @@ func compileWaySpatial(w *Way, curves []Curve3D) error {
 	}
 	w.compileSurface()
 	path = w.Spatial
-	w.Points = nil
 	w.cumulative = nil
 	for _, p := range path.Samples {
-		w.Points = append(w.Points, p.Position)
 		w.cumulative = append(w.cumulative, p.S)
 	}
 	w.laneCumulative = make([][]float64, w.Lanes)

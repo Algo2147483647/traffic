@@ -54,7 +54,7 @@ func TestNativeCloverleafTrumpetNetwork(t *testing.T) {
 	}
 	t.Logf("audit: %+v", g.SpatialAudit)
 	for _, w := range g.Ways {
-		if g.Intersections[w.From].Interchange != "" && g.Intersections[w.From].Interchange == g.Intersections[w.To].Interchange && !w.Native3D {
+		if g.Intersections[w.From].Interchange != "" && g.Intersections[w.From].Interchange == g.Intersections[w.To].Interchange && len(w.Spatial.Samples) < 2 {
 			t.Fatal("legacy fallback", w.ID)
 		}
 	}

@@ -68,11 +68,9 @@ func (p RegionPort) Edges(s float64) []Vec3 {
 	return out
 }
 func compileRegions(g *Graph, generate RegionGenerator) error {
-	if generate == nil {
-		return nil
-	}
 	requests := map[string]RegionRequest{}
 	regions := map[string]JunctionRegion{}
+
 	for _, n := range g.SortedIntersections() {
 		r := RegionRequest{ClassifyOnly: true, ID: n.ID, Position: Vec3{X: n.Position.X, Y: n.Position.Y, Z: n.Position.Z}, Radius: g.Simulation.Intersection}
 		for _, w := range g.Incoming[n.ID] {
@@ -81,12 +79,15 @@ func compileRegions(g *Graph, generate RegionGenerator) error {
 		for _, w := range g.Outgoing[n.ID] {
 			r.Ports = append(r.Ports, RegionPort{WayID: w.ID, Length: w.Length, Path: w.Spatial, Surface: w.Surface})
 		}
+
 		region, err := generate(context.Background(), r)
 		if err != nil {
 			return err
 		}
+
 		requests[n.ID], regions[n.ID] = r, region
 	}
+
 	// Resolve shared road ownership before cutting. A continuous neighbouring
 	// node needs no pavement region, so a short ramp can be consumed beyond its
 	// midpoint without leaving overlapping independently owned regions.

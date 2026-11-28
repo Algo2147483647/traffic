@@ -73,7 +73,6 @@ func BuildGraph(c domain.CityConfig) (*domain.Graph, error) {
 			}
 		}
 	}
-	c.TaxiDefaults = config.DefaultTaxiConfig()
 	c.RegionGenerator = GuardRegions(c.RegionGenerator)
 	g, e := domain.CompileGeometry(c)
 	if e != nil {

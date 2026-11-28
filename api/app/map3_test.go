@@ -55,17 +55,10 @@ func TestMap3RuntimeGeneration(t *testing.T) {
 	}
 	for _, w := range city.Ways {
 		o, ok := ways[w.ID]
-		if !ok || w.From != o.From || w.To != o.To || w.Lanes != o.Lanes || (len(w.Alignment) == 0 && len(w.Points) != len(o.Points)) {
+		if !ok || w.From != o.From || w.To != o.To || w.Lanes != o.Lanes || len(w.Alignment) == 0 {
 			t.Fatalf("way drift %s", w.ID)
 		}
-		if len(w.Alignment) > 0 {
-			continue
-		} // Spatial stack geometry intentionally replaces the legacy XY oracle.
-		for i, p := range w.Points {
-			if p.Sub(o.Points[i]).Length() > 1e-4 {
-				t.Fatalf("curve drift %s", w.ID)
-			}
-		}
+
 	}
 	// Runtime generation repairs deliberately corrupted legacy geometry.
 	for i := range old.Intersections {

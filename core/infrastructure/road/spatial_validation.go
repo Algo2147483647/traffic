@@ -33,13 +33,12 @@ func AuditSpatial(g *Graph, minClearance, deckThickness float64) (SpatialAudit, 
 	bins := map[[2]int][]segment{}
 	count := 0
 	for _, w := range g.Ways {
-		if w.Native3D {
-			report.Ways++
-			for _, p := range w.Spatial.Samples {
-				report.MaxGrade = math.Max(report.MaxGrade, math.Abs(p.Grade))
-				if p.Curvature > 1e-9 {
-					report.MinRadius = math.Min(report.MinRadius, 1/p.Curvature)
-				}
+
+		report.Ways++
+		for _, p := range w.Spatial.Samples {
+			report.MaxGrade = math.Max(report.MaxGrade, math.Abs(p.Grade))
+			if p.Curvature > 1e-9 {
+				report.MinRadius = math.Min(report.MinRadius, 1/p.Curvature)
 			}
 		}
 		for i := 1; i < len(w.Spatial.Samples); i++ {
@@ -64,7 +63,7 @@ func AuditSpatial(g *Graph, minClearance, deckThickness float64) (SpatialAudit, 
 				for y := int(math.Floor((math.Min(a.Position.Y, b.Position.Y) - pad) / 25)); y <= int(math.Floor((math.Max(a.Position.Y, b.Position.Y)+pad)/25)); y++ {
 					key := [2]int{x, y}
 					for _, other := range bins[key] {
-						if checked[other.index] || (!w.Native3D && !other.w.Native3D) || (other.w == w && math.Abs(a.S-other.a.S) < 2*float64(w.Lanes)*w.LaneWidth+5) {
+						if checked[other.index] || (other.w == w && math.Abs(a.S-other.a.S) < 2*float64(w.Lanes)*w.LaneWidth+5) {
 							continue
 						}
 						checked[other.index] = true

@@ -129,7 +129,7 @@ func (b *builder) node(id string, p road.Vec3, z float64, flow bool) string {
 	b.out.Nodes = append(b.out.Nodes, n)
 	return id
 }
-func (b *builder) way(a, c string, lanes int, role string, points []road.Vec3) string {
+func (b *builder) way(a, c string, lanes int, role string) string {
 	id := a + "__" + c
 	no := false
 	structure := "ground"
@@ -147,10 +147,6 @@ func (b *builder) way(a, c string, lanes int, role string, points []road.Vec3) s
 		class = "arterial"
 	}
 	w := road.WayConfig{ID: id, Name: a + " to " + c, From: a, To: c, Lanes: lanes, LaneWidth: b.in.Parameters["lane_width_m"], SpeedLimit: speed, Role: role, Geometry: "sampled", Structure: structure, RoadClass: class, TripAccess: &no}
-	if len(points) > 0 {
-		w.Points = append([]road.Vec3{b.nodes[a].Position}, points...)
-		w.Points = append(w.Points, b.nodes[c].Position)
-	}
 	b.out.Ways = append(b.out.Ways, w)
 	return id
 }
@@ -195,10 +191,10 @@ func (b *builder) stack() {
 		if split < portal {
 			entrance = n("split", -split, o, deck)
 			departure = n("merge", split, o, deck)
-			prefix = b.way(a, entrance, lanes, "mainline", nil)
-			suffix = b.way(departure, c, lanes, "mainline", nil)
+			prefix = b.way(a, entrance, lanes, "mainline")
+			suffix = b.way(departure, c, lanes, "mainline")
 		}
-		path := []string{b.way(entrance, u, lanes, "mainline", nil), b.way(u, w, lanes, "mainline", nil), b.way(w, departure, lanes, "mainline", nil)}
+		path := []string{b.way(entrance, u, lanes, "mainline"), b.way(u, w, lanes, "mainline"), b.way(w, departure, lanes, "mainline")}
 		if prefix != "" {
 			path = append([]string{prefix}, path...)
 			path = append(path, suffix)
@@ -221,9 +217,9 @@ func (b *builder) stack() {
 			w := b.node(fmt.Sprintf("S%d_%s_out", k, turn), b.axis(target).point(sign*end.Y, -sign*end.X), z, true)
 			forward := axis.t
 			onward := b.axis(target).t
-			entry := b.way(d.a, u, 1, "semi_direct_ramp", nil)
-			turnWay := b.way(u, w, 1, "semi_direct_ramp", nil)
-			exit := b.way(w, dirs[target].c, 1, "semi_direct_ramp", nil)
+			entry := b.way(d.a, u, 1, "semi_direct_ramp")
+			turnWay := b.way(u, w, 1, "semi_direct_ramp")
+			exit := b.way(w, dirs[target].c, 1, "semi_direct_ramp")
 			b.spatialDirections[entry] = [2]road.Vec3{forward, forward}
 			b.spatialDirections[turnWay] = [2]road.Vec3{forward, onward}
 			b.spatialDirections[exit] = [2]road.Vec3{onward, onward}
@@ -262,11 +258,11 @@ func (b *builder) diamond() {
 			return b.node(b.in.ID+"_"+label+"_"+tag, xy(u, w), z, flow)
 		}
 		a, u, w, c := n("in", -sign*end, sign*offset, height, true), n("split", -sign*split, sign*offset, height, true), n("merge", sign*split, sign*offset, height, true), n("out", sign*end, sign*offset, height, true)
-		main := []string{b.way(a, u, lanes, "mainline", nil), b.way(u, w, lanes, "mainline", nil), b.way(w, c, lanes, "mainline", nil)}
+		main := []string{b.way(a, u, lanes, "mainline"), b.way(u, w, lanes, "mainline"), b.way(w, c, lanes, "mainline")}
 		b.route(label, label, "through", main)
 		t := n("terminal", 0, sign*terminal, 0, false)
-		off := b.way(u, t, 1, "exit_ramp", nil)
-		on := b.way(t, w, 1, "entry_ramp", nil)
+		off := b.way(u, t, 1, "exit_ramp")
+		on := b.way(t, w, 1, "entry_ramp")
 		transform := func(p road.Vec3) road.Vec3 { return xy(p.X, p.Y) }
 		b.out.Ways[len(b.out.Ways)-2].Alignment = spatialBend(v(-sign*split, sign*offset), v(-sign*(split-100), sign*offset), v(-sign*80, sign*terminal), v(0, sign*terminal), height, 0, transform)
 		b.out.Ways[len(b.out.Ways)-1].Alignment = spatialBend(v(0, sign*terminal), v(sign*80, sign*terminal), v(sign*(split-100), sign*offset), v(sign*split, sign*offset), 0, height, transform)

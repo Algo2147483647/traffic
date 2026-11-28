@@ -3,6 +3,7 @@ package model
 import (
 	"math"
 	"testing"
+	"traffic/core/utils"
 )
 
 func TestFourCellInterchanges(t *testing.T) {
@@ -64,7 +65,7 @@ func TestVec3LayerDoesNotControlGeometry(t *testing.T) {
 	graph := &Graph{Ways: map[string]*Way{}, Intersections: map[string]*Intersection{
 		"a": {ID: "a", Position: a, Layer: -99}, "b": {ID: "b", Position: b, Layer: 77},
 	}}
-	way, err := compileGraphWay(graph, cfg, WayConfig{ID: "ab", From: "a", To: "b", Lanes: 1, LaneWidth: 3.5, Structure: "ground"}, map[DirectedPair]bool{})
+	way, err := compileGraphWay(graph, cfg, WayConfig{ID: "ab", From: "a", To: "b", Alignment: []Curve3D{{Controls: []Vec3{a, b}}}, Lanes: 1, LaneWidth: 3.5, Structure: "ground"}, map[utils.DirectedPair]bool{})
 	if err != nil {
 		t.Fatal(err)
 	}

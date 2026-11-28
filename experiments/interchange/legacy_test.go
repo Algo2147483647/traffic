@@ -108,7 +108,7 @@ func TestNativeTopologyParity(t *testing.T) {
 				if w.From != o.From || w.To != o.To || w.Lanes != o.Lanes || w.LaneWidth != o.LaneWidth || w.Structure != o.Structure || w.Role != o.Role || math.Abs(math.Min(w.SpeedLimit, 60/3.6)-o.SpeedLimit) > 1e-6 {
 					t.Fatalf("way mismatch %s", w.ID)
 				}
-				if len(w.Points) != 0 || len(w.Alignment) == 0 {
+				if len(w.Alignment) == 0 {
 					t.Fatalf("not native spatial geometry: %s", w.ID)
 				}
 				if _, e := road.CompilePath3D(w.Alignment, 2); e != nil {

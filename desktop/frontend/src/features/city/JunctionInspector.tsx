@@ -98,7 +98,7 @@ export function InterchangeInspector() {
   }, [g, index]);
   if (!g) return null;
   const members=new Set(scene.city.intersections.filter(n=>n.interchange===g.id).map(n=>n.id));
- const nativeWays=scene.city.ways.filter(w=>members.has(w.from)&&members.has(w.to)&&w.native_3d);
+ const nativeWays=scene.city.ways.filter(w=>members.has(w.from)&&members.has(w.to));
  const route = g.routes[index] || g.routes[0],
     ways = scene.city.ways.filter((w) => route.way_ids.includes(w.id));
   return (

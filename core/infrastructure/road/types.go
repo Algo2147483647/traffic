@@ -45,7 +45,6 @@ type WayConfig struct {
 	SpeedLimit    float64        `json:"speed_limit"`
 	RoadClass     string         `json:"road_class,omitempty"`
 	Demand        float64        `json:"demand_weight,omitempty"`
-	Points        []Vec3         `json:"points,omitempty"`
 }
 
 const (
@@ -82,8 +81,8 @@ type Interchange struct {
 }
 
 type CityConfig struct {
-	ConnectorLimits    ConnectorLimits      `json:"connector_constraints"`
-	TaxiDefaults       config.TaxiConfig    `json:"-"`
+	ConnectorLimits ConnectorLimits `json:"connector_constraints"`
+
 	RegionGenerator    RegionGenerator      `json:"-"`
 	SchemaVersion      string               `json:"schema_version,omitempty"`
 	SpatialConstraints SpatialConstraints   `json:"spatial_constraints"`
@@ -153,35 +152,35 @@ type Way struct {
 	exitRegion      *JunctionRegion
 	geometrySealed  bool
 	laneCumulative  [][]float64
-	Native3D        bool    `json:"native_3d"`
-	Spatial         Path3D  `json:"spatial"`
-	StartTrim       float64 `json:"start_trim"`
-	EndTrim         float64 `json:"end_trim"`
-	TripAccess      bool    `json:"trip_access"`
-	Role            string  `json:"role,omitempty"`
-	Geometry        string  `json:"geometry,omitempty"`
-	Structure       string  `json:"structure"`
-	StartLayer      int     `json:"start_layer"`
-	EndLayer        int     `json:"end_layer"`
-	StartPosition   Vec3    `json:"start_position"`
-	EndPosition     Vec3    `json:"end_position"`
-	ID              string  `json:"id"`
-	Name            string  `json:"name"`
-	From            string  `json:"from"`
-	To              string  `json:"to"`
-	Lanes           int     `json:"lanes"`
-	LaneWidth       float64 `json:"lane_width"`
+
+	Spatial       Path3D  `json:"spatial"`
+	StartTrim     float64 `json:"start_trim"`
+	EndTrim       float64 `json:"end_trim"`
+	TripAccess    bool    `json:"trip_access"`
+	Role          string  `json:"role,omitempty"`
+	Geometry      string  `json:"geometry,omitempty"`
+	Structure     string  `json:"structure"`
+	StartLayer    int     `json:"start_layer"`
+	EndLayer      int     `json:"end_layer"`
+	StartPosition Vec3    `json:"start_position"`
+	EndPosition   Vec3    `json:"end_position"`
+	ID            string  `json:"id"`
+	Name          string  `json:"name"`
+	From          string  `json:"from"`
+	To            string  `json:"to"`
+	Lanes         int     `json:"lanes"`
+	LaneWidth     float64 `json:"lane_width"`
 	// CarriagewayOffset separates opposite directed ways while keeping every
 	// lane transform relative to the configured road centre line.
-	CarriagewayOffset float64   `json:"carriageway_offset"`
-	SpeedLimit        float64   `json:"speed_limit"`
-	RoadClass         string    `json:"road_class"`
-	Demand            float64   `json:"demand_weight"`
-	Weight            int       `json:"weight"`
-	Length            float64   `json:"length"`
-	Points            []Vec3    `json:"points"`
-	Segments          []Segment `json:"segments"`
-	cumulative        []float64
+	CarriagewayOffset float64 `json:"carriageway_offset"`
+	SpeedLimit        float64 `json:"speed_limit"`
+	RoadClass         string  `json:"road_class"`
+	Demand            float64 `json:"demand_weight"`
+	Weight            int     `json:"weight"`
+	Length            float64 `json:"length"`
+
+	Segments   []Segment `json:"segments"`
+	cumulative []float64
 }
 
 type Edge struct {
@@ -193,9 +192,10 @@ type Edge struct {
 
 // Graph is an immutable compiled topology. Changes require a new BuildGraph.
 type Graph struct {
-	TaxiDefaults    config.TaxiConfig `json:"-"`
-	SpatialAudit    SpatialAudit      `json:"spatial_audit"`
-	version         uint64
+	finalized bool
+
+	SpatialAudit SpatialAudit `json:"spatial_audit"`
+
 	derived         sync.Map
 	WorldUnitsPerKM float64                  `json:"world_units_per_km"`
 	Interchanges    []Interchange            `json:"interchanges,omitempty"`

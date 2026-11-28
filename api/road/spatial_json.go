@@ -15,10 +15,8 @@ func (c *CityDocument) UnmarshalJSON(data []byte) error {
 		return e
 	}
 	*c = CityDocument(raw)
-	if c.SchemaVersion == "" {
-		return nil
-	} // Explicit legacy importer/test compatibility.
-	if c.SchemaVersion != domain.SpatialSchema {
+
+	if c.SchemaVersion != "" && c.SchemaVersion != domain.SpatialSchema {
 		return fmt.Errorf("unsupported road schema %q", c.SchemaVersion)
 	}
 	var doc struct {
@@ -30,6 +28,7 @@ func (c *CityDocument) UnmarshalJSON(data []byte) error {
 			Elevation *float64            `json:"elevation"`
 		}
 		Ways []struct {
+			Points    json.RawMessage `json:"points"`
 			Alignment []struct {
 				Controls []map[string]*float64 `json:"controls"`
 			} `json:"alignment_3d"`
@@ -67,8 +66,8 @@ func (c *CityDocument) UnmarshalJSON(data []byte) error {
 			}
 		}
 	}
-	for _, w := range c.Ways {
-		if len(w.Points) > 0 || len(w.Alignment) == 0 {
+	for i, w := range c.Ways {
+		if doc.Ways[i].Points != nil || len(w.Alignment) == 0 {
 			return fmt.Errorf("way %s: spatial schema requires alignment_3d and forbids points", w.ID)
 		}
 	}

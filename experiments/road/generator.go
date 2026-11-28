@@ -21,16 +21,12 @@ func New() model.NetworkGenerator {
 			}
 			w := &c.Ways[i]
 			if len(w.Alignment) > 0 {
-				w.Points = nil
 				continue
 			}
 			a, ok := nodes[w.From]
 			b, ok2 := nodes[w.To]
 			if !ok || !ok2 {
 				return c, fmt.Errorf("%s: unknown endpoint", w.ID)
-			}
-			if len(w.Points) > 2 {
-				return c, fmt.Errorf("%s: legacy bend needs a native curve generator", w.ID)
 			}
 			p, q := model.Vec3{X: a.Position.X, Y: a.Position.Y, Z: a.Position.Z}, model.Vec3{X: b.Position.X, Y: b.Position.Y, Z: b.Position.Z}
 			if p.Z == q.Z {
@@ -39,7 +35,6 @@ func New() model.NetworkGenerator {
 				tangent := model.Vec3{X: q.X - p.X, Y: q.Y - p.Y}.Unit()
 				w.Alignment = []model.Curve3D{model.QuinticHermite(p, q, tangent, tangent, p.Sub(q).Length()/5)}
 			}
-			w.Points = nil
 		}
 		pairs := map[string]bool{}
 		for _, w := range c.Ways {

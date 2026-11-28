@@ -7,7 +7,15 @@ result = {k: r[k] for k in ("contract_version", "algorithm", "algorithm_version"
 axis = p["bounds"]["min_x"] + p["bounds"]["max_x"]
 for node in p["intersections"]: node["position"]["x"] = axis - node["position"]["x"]
 for way in p["ways"]:
-    for point in way.get("points", []): point["x"] = axis - point["x"]
+    for curve in way["alignment_3d"]:
+        for control in curve["controls"]:
+            control["x"] = axis - control["x"]
+        for key in ("bank_start", "bank_end"):
+            if key in curve:
+                curve[key] = -curve[key]
+    for section in way.get("cross_sections", []):
+        if "offset" in section:
+            section["offset"] = -section["offset"]
 for interchange in p.get("interchanges", []): interchange["center"]["x"] = axis - interchange["center"]["x"]
 out = p
 result["payload"] = out

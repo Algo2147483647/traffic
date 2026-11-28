@@ -8,6 +8,9 @@ import (
 )
 
 func ValidateAlignment(curves []domain.Curve3D) error {
+	if len(curves) == 0 {
+		return fmt.Errorf("alignment_3d is required")
+	}
 	for _, c := range curves {
 		if len(c.Controls) < 2 || len(c.Controls) > 6 || !maths.Finite(c.BankStart) || !maths.Finite(c.BankEnd) {
 			return fmt.Errorf("invalid spatial curve contract")
@@ -21,25 +24,11 @@ func ValidateAlignment(curves []domain.Curve3D) error {
 	return nil
 }
 func validateGeometryInput(c domain.CityConfig) error {
-	nodes := map[string]domain.Vec3{}
 	ways := map[string]domain.WayConfig{}
-	for _, n := range c.Intersections {
-		nodes[n.ID] = n.Position
-	}
 	for _, w := range c.Ways {
 		ways[w.ID] = w
 		if e := ValidateAlignment(w.Alignment); e != nil {
 			return fmt.Errorf("way %s: %w", w.ID, e)
-		}
-		if len(w.Points) > 0 {
-			if len(w.Points) < 2 || w.Points[0].Sub(nodes[w.From]).Length() > .001 || w.Points[len(w.Points)-1].Sub(nodes[w.To]).Length() > .001 {
-				return fmt.Errorf("way %s points do not match endpoints", w.ID)
-			}
-			for _, p := range w.Points {
-				if !p.Finite() {
-					return fmt.Errorf("nonfinite road point")
-				}
-			}
 		}
 		if len(w.CrossSections) == 1 {
 			return fmt.Errorf("cross sections require at least two stations")

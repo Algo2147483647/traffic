@@ -23,7 +23,7 @@ func TestSpatialArcAndLaneDistance(t *testing.T) {
 			t.Fatal("invalid frame")
 		}
 	}
-	w := Way{Lanes: 3, LaneWidth: 3.5, Points: []Vec3{{}, {X: 100, Y: 100}}}
+	w := Way{Lanes: 3, LaneWidth: 3.5}
 	curve := QuinticHermite(Vec3{}, Vec3{X: 100, Y: 100, Z: 10}, Vec3{X: 1}, Vec3{Y: 1}, 30)
 	if e := compileWaySpatial(&w, []Curve3D{curve}); e != nil {
 		t.Fatal(e)

@@ -16,8 +16,8 @@ type Projection struct {
 // Project returns the closest point on the directed way.
 func (way *Way) Project(point Vec3) Projection {
 	best := Projection{Distance: math.Inf(1), Tangent: Vec3{X: 1}}
-	for i := 0; i < len(way.Points)-1; i++ {
-		start, end := way.Points[i], way.Points[i+1]
+	for i := 0; i < len(way.Spatial.Samples)-1; i++ {
+		start, end := way.Spatial.Samples[i].Position, way.Spatial.Samples[i+1].Position
 		line := end.Sub(start)
 		lengthSquared := line.Dot(line)
 		t := point.Sub(start).Dot(line) / lengthSquared

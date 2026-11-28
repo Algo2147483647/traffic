@@ -14,11 +14,8 @@ func (b *builder) stackSpatial() error {
 	for i := range b.out.Ways {
 		w := &b.out.Ways[i]
 		a, c := b.nodes[w.From], b.nodes[w.To]
-		points := w.Points
-		if len(points) < 2 {
-			points = []road.Vec3{a.Position, c.Position}
-		}
-		ta, tb := points[1].Sub(points[0]).XY().Unit(), points[len(points)-1].Sub(points[len(points)-2]).XY().Unit()
+		ta := c.Position.Sub(a.Position).XY().Unit()
+		tb := ta
 		if directions, ok := b.spatialDirections[w.ID]; ok {
 			ta, tb = directions[0], directions[1]
 		}

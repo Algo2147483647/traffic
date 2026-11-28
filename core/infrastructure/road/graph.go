@@ -10,7 +10,7 @@ import (
 
 func newGraph(cfg CityConfig) *Graph {
 	return &Graph{
-		TaxiDefaults:    cfg.TaxiDefaults,
+
 		WorldUnitsPerKM: cfg.WorldUnitsPerKM,
 		Interchanges:    cfg.Interchanges,
 		Name:            cfg.Name,
@@ -27,8 +27,7 @@ func newGraph(cfg CityConfig) *Graph {
 
 }
 
-// BuildGraph compiles a private candidate. A topology version is assigned only
-// after all geometry and traffic validations succeed.
+// BuildGraph publishes the graph after geometry and traffic validation.
 func BuildGraph(cfg CityConfig) (*Graph, error) {
 	g, e := CompileGeometry(cfg)
 	if e != nil {
@@ -93,7 +92,7 @@ func FinishGraph(g *Graph, constraints SpatialConstraints) error {
 	if e := auditGraphGeometry(g, constraints); e != nil {
 		return e
 	}
-	g.version = nextTopology.Add(1)
+	g.finalized = true
 	return nil
 }
 
@@ -127,7 +126,7 @@ func lanePositionOffset(lane float64, lanes int, width float64) float64 {
 }
 
 func (g *Graph) SortedWays() []*Way {
-	if g.version == 0 {
+	if !g.finalized {
 		return g.sortedWays()
 	}
 	ways, _ := Derived(context.Background(), g, "sorted-ways", func(context.Context) ([]*Way, error) { return g.sortedWays(), nil })
@@ -143,7 +142,7 @@ func (g *Graph) sortedWays() []*Way {
 }
 
 func (g *Graph) SortedIntersections() []*Intersection {
-	if g.version == 0 {
+	if !g.finalized {
 		return g.sortedIntersections()
 	}
 	items, _ := Derived(context.Background(), g, "sorted-intersections", func(context.Context) ([]*Intersection, error) { return g.sortedIntersections(), nil })

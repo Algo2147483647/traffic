@@ -782,7 +782,6 @@ export interface RoadSurfaceSection {
 export interface RoadWay {
   "cross_sections": Array<RoadCrossSection>;
   "surface": Array<RoadSurfaceSection>;
-  "native_3d": boolean;
   "spatial": RoadPath3D;
   "start_trim": number;
   "end_trim": number;
@@ -806,7 +805,6 @@ export interface RoadWay {
   "demand_weight": number;
   "weight": number;
   "length": number;
-  "points": Array<MathsVec3>;
   "segments": Array<RoadSegment>;
 }
 

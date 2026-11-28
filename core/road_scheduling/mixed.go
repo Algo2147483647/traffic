@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"math/rand"
+	"traffic/core/config"
 	"traffic/core/operations/demand"
 	"traffic/core/operations/taxi/dispatch"
 )
@@ -21,7 +22,7 @@ func (s *Simulation) setDemand(c demand.Config) error {
 		s.demandContext.Stream.Update(c, s.clock.Time)
 	}
 	if s.taxi == nil && c.TaxiShare > 0 {
-		s.startTaxiLive(s.graph.TaxiDefaults)
+		s.startTaxiLive(config.DefaultTaxiConfig())
 	}
 	s.metro.UseSharedDemand()
 	s.mode = "mixed"

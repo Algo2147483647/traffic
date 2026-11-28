@@ -37,11 +37,6 @@ func Guard(generate Generator) Generator {
 			if w.ID == "" || ways[w.ID].ID != "" || !nodes[w.From] || !nodes[w.To] || w.Lanes < 1 {
 				return Result{}, fmt.Errorf("invalid interchange way %s", w.ID)
 			}
-			for _, p := range w.Points {
-				if !finite(p.X) || !finite(p.Y) {
-					return Result{}, fmt.Errorf("invalid way geometry %s", w.ID)
-				}
-			}
 			if len(w.Alignment) == 0 {
 				return Result{}, fmt.Errorf("way %s must provide native alignment_3d", w.ID)
 			}

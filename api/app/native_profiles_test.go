@@ -68,7 +68,7 @@ func TestNativeProfilesRuntime(t *testing.T) {
 	}
 	count := 0
 	for _, w := range graph.Ways {
-		if w.Native3D {
+		if graph.Intersections[w.From].Interchange != "" && graph.Intersections[w.From].Interchange == graph.Intersections[w.To].Interchange && len(w.Spatial.Samples) >= 2 {
 			count++
 		}
 	}

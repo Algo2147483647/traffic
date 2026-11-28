@@ -2,13 +2,7 @@ package model
 
 import (
 	"context"
-	"sync/atomic"
 )
-
-var nextTopology atomic.Uint64
-
-// TopologyVersion identifies this immutable compiled revision for its lifetime.
-func (g *Graph) TopologyVersion() uint64 { return g.version }
 
 type derivedKey[T any] struct{ name string }
 type derivedValue[T any] struct {
