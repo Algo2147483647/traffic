@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 	roadapi "traffic/api/road"
-	model "traffic/core/infrastructure/road"
+	roadcompile "traffic/core/infrastructure/road/compile"
 )
 
 func TestTrafficViewSuspendsAllRadioWork(t *testing.T) {
@@ -13,7 +13,7 @@ func TestTrafficViewSuspendsAllRadioWork(t *testing.T) {
 		t.Fatal(e)
 	}
 	c.Simulation.People = 8
-	g, e := model.BuildGraph(c)
+	g, e := roadcompile.BuildGraph(c)
 	if e != nil {
 		t.Fatal(e)
 	}

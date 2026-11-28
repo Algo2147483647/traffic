@@ -1,7 +1,6 @@
 package signals
 
 import (
-	"traffic/core/config"
 	"traffic/core/utils/maths"
 )
 
@@ -65,8 +64,8 @@ type TrafficControl struct {
 	// already provides the red-time bound.
 	MaxRedSeconds float64 `json:"max_red_seconds"`
 }
-type Vec3 = maths.Vec3
-type MovementRulesConfig = config.MovementRulesConfig
+
+// todo del
 
 const DrivingSideLeft = "left"
 
@@ -75,8 +74,8 @@ type Way struct {
 	ID, From, To, RoadClass                       string
 	Lanes                                         int
 	Length, StartTrim, EndTrim, Demand, LaneWidth float64
-	Sample                                        func(float64, int) (Vec3, Vec3)
+	Sample                                        func(float64, int) (maths.Vec3, maths.Vec3)
 	LaneOpen                                      func(float64, int) bool
-	PathTo                                        func(string, int, int, float64) []Vec3
+	PathTo                                        func(string, int, int, float64) []maths.Vec3
 }
 type Intersection struct{ ID, Kind string }

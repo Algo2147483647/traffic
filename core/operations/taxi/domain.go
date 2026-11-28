@@ -1,14 +1,16 @@
 package taxi
 
-import "traffic/core/config"
-import model "traffic/core/infrastructure/road"
+import (
+	"traffic/core/config"
+	"traffic/core/utils/maths"
+)
 
 type Config = config.TaxiConfig
 type Stop struct {
 	ID       string     `json:"id"`
 	WayID    string     `json:"way_id"`
 	Along    float64    `json:"along"`
-	Position model.Vec3 `json:"position"`
+	Position maths.Vec3 `json:"position"`
 }
 type Order struct {
 	JourneyID   int     `json:"journey_id,omitempty"`

@@ -7,6 +7,7 @@ import (
 	"traffic/core/road_scheduling/motion"
 
 	model "traffic/core/infrastructure/road"
+	"traffic/core/infrastructure/road/signals"
 )
 
 const (
@@ -193,7 +194,7 @@ func (s *Simulation) routeLaneTarget(person *personState, way *model.Way) (lane 
 	return best, math.Max(0, s.stopLine(way)-person.along), true
 }
 
-func movementLanes(control model.TrafficControl, fromWayID, toWayID string) []int {
+func movementLanes(control signals.TrafficControl, fromWayID, toWayID string) []int {
 	seen := make(map[int]bool)
 	var lanes []int
 	for _, phase := range control.Phases {

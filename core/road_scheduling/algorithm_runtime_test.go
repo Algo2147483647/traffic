@@ -12,6 +12,7 @@ import (
 	roadapi "traffic/api/road"
 	"traffic/core/algorithms"
 	model "traffic/core/infrastructure/road"
+	roadcompile "traffic/core/infrastructure/road/compile"
 	interchange "traffic/core/road_scheduling/routing"
 )
 
@@ -100,7 +101,7 @@ func workerGraph(t *testing.T) *model.Graph {
 		t.Fatal(e)
 	}
 	c.Simulation.People = 30
-	g, e := model.BuildGraph(c)
+	g, e := roadcompile.BuildGraph(c)
 	if e != nil {
 		t.Fatal(e)
 	}

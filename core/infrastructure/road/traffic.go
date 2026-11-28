@@ -3,7 +3,7 @@ package model
 import (
 	"math"
 	"sort"
-	"traffic/core/infrastructure/road/signals"
+	"traffic/core/utils/maths"
 )
 
 type wayRouteState struct {
@@ -11,18 +11,16 @@ type wayRouteState struct {
 	departed bool
 }
 
-type ActivePhase = signals.ActivePhase
-
 type LaneProjection struct {
 	Way      *Way
 	Lane     int
-	Position Vec3
+	Position maths.Vec3
 	Distance float64
 	Along    float64
-	Tangent  Vec3
+	Tangent  maths.Vec3
 }
 
-func (graph *Graph) NearestLane(point Vec3) LaneProjection {
+func (graph *Graph) NearestLane(point maths.Vec3) LaneProjection {
 	best := LaneProjection{Distance: math.Inf(1)}
 	for _, way := range graph.SortedWays() {
 		if !way.TripAccess || way.Structure == "bridge" || way.Structure == "ramp" {

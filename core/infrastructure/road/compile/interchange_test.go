@@ -1,13 +1,17 @@
-package model
+package compile
 
 import (
 	"math"
 	"testing"
+	. "traffic/core/infrastructure/road"
+	"traffic/core/infrastructure/road/geometry"
+	"traffic/core/infrastructure/road/junction"
 	"traffic/core/utils"
+	"traffic/core/utils/maths"
 )
 
 func TestFourCellInterchanges(t *testing.T) {
-	c, err := LoadConfig("../../testdata/legacy_maps/Map2/road.json")
+	c, err := LoadConfig("../../../testdata/legacy_maps/Map2/road.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -55,31 +59,31 @@ func TestFourCellInterchanges(t *testing.T) {
 		}
 	}
 	// Pedestrian access cannot originate on the bridge above the ground road.
-	if p := g.NearestLane(Vec3{X: 3000, Y: 3020}); p.Way == nil || p.Way.Structure != "ground" {
+	if p := g.NearestLane(maths.Vec3{X: 3000, Y: 3020}); p.Way == nil || p.Way.Structure != "ground" {
 		t.Fatal("pedestrian access uses elevated road")
 	}
 }
 func TestVec3DefinesRoadGeometry(t *testing.T) {
-	a, b := Vec3{Z: 7}, Vec3{X: 100, Z: 12}
+	a, b := maths.Vec3{Z: 7}, maths.Vec3{X: 100, Z: 12}
 	cfg := CityConfig{DrivingSide: DrivingSideRight}
-	graph := &Graph{Ways: map[string]*Way{}, Intersections: map[string]*Intersection{
-		"a": {ID: "a", Position: a}, "b": {ID: "b", Position: b},
+	graph := &Graph{Ways: map[string]*Way{}, Intersections: map[string]*junction.Intersection{
+		"a": {IntersectionConfig: junction.IntersectionConfig{ID: "a", Position: a}}, "b": {IntersectionConfig: junction.IntersectionConfig{ID: "b", Position: b}},
 	}}
-	way, err := compileGraphWay(graph, cfg, WayConfig{ID: "ab", From: "a", To: "b", Alignment: []Curve3D{{Controls: []Vec3{a, b}}}, Lanes: 1, LaneWidth: 3.5, Structure: "ground"}, map[utils.DirectedPair]bool{})
+	way, err := compileGraphWay(graph, cfg, WayConfig{ID: "ab", From: "a", To: "b", Alignment: []geometry.Curve{{Controls: []maths.Vec3{a, b}}}, Lanes: 1, LaneWidth: 3.5, Structure: "ground"}, map[utils.DirectedPair]bool{})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if way.Spatial.Samples[0].Position != a || way.Spatial.Samples[len(way.Spatial.Samples)-1].Position != b {
 		t.Fatal("XYZ changed by metadata")
 	}
-	q := way.Project(Vec3{X: 50, Z: 9.5})
+	q := way.Project(maths.Vec3{X: 50, Z: 9.5})
 	if q.Distance > 1e-8 {
 		t.Fatal("projection lost Z")
 	}
 }
 
 func TestTrumpetTopology(t *testing.T) {
-	c, e := LoadConfig("../../testdata/legacy_maps/Map2/road.json")
+	c, e := LoadConfig("../../../testdata/legacy_maps/Map2/road.json")
 	if e != nil {
 		t.Fatal(e)
 	}

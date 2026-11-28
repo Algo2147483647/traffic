@@ -20,14 +20,9 @@ func (c *CityDocument) UnmarshalJSON(data []byte) error {
 		return fmt.Errorf("unsupported road schema %q", c.SchemaVersion)
 	}
 	var doc struct {
-		Interchanges []struct {
-			Center map[string]*float64 `json:"center"`
-		} `json:"interchanges"`
-		Intersections []struct {
-			Position  map[string]*float64 `json:"position"`
-			Elevation *float64            `json:"elevation"`
-		}
-		Ways []struct {
+		Interchanges  spatialFields
+		Intersections spatialFields
+		Ways          []struct {
 			Points    json.RawMessage `json:"points"`
 			Alignment []struct {
 				Controls []map[string]*float64 `json:"controls"`
@@ -37,20 +32,20 @@ func (c *CityDocument) UnmarshalJSON(data []byte) error {
 	if e := json.Unmarshal(data, &doc); e != nil {
 		return e
 	}
-	for i, g := range doc.Interchanges {
+	for id, g := range doc.Interchanges {
 		for _, k := range []string{"x", "y", "z"} {
 			if g.Center[k] == nil {
-				return fmt.Errorf("interchange %s: missing center.%s", c.Interchanges[i].ID, k)
+				return fmt.Errorf("interchange %s: missing center.%s", id, k)
 			}
 		}
 	}
-	for i, n := range doc.Intersections {
+	for id, n := range doc.Intersections {
 		if n.Elevation != nil {
-			return fmt.Errorf("node %s: separate elevation is forbidden in spatial JSON", c.Intersections[i].ID)
+			return fmt.Errorf("node %s: separate elevation is forbidden in spatial JSON", id)
 		}
 		for _, k := range []string{"x", "y", "z"} {
 			if n.Position[k] == nil {
-				return fmt.Errorf("node %s: missing position.%s", c.Intersections[i].ID, k)
+				return fmt.Errorf("node %s: missing position.%s", id, k)
 			}
 		}
 
@@ -73,3 +68,10 @@ func (c *CityDocument) UnmarshalJSON(data []byte) error {
 	}
 	return nil
 }
+
+type spatialField struct {
+	Center, Position map[string]*float64
+	Elevation        *float64
+}
+
+type spatialFields map[string]spatialField

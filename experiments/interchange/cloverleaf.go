@@ -3,7 +3,8 @@ package interchange
 import (
 	"fmt"
 	"math"
-	road "traffic/core/infrastructure/road"
+	"traffic/core/infrastructure/road/geometry"
+	"traffic/core/utils/maths"
 )
 
 func positive(p map[string]float64, keys ...string) error {
@@ -39,11 +40,11 @@ func validateCloverleaf(p map[string]float64) error {
 	return nil
 }
 
-func (b *builder) profileNode(id string, p road.Vec3, layer int) string {
+func (b *builder) profileNode(id string, p maths.Vec3, layer int) string {
 	name := b.node(id, p, float64(layer)*b.in.Parameters["deck_height"], true)
 	return name
 }
-func (b *builder) profileWay(a, c string, lanes int, role, structure string, speed float64, curves []road.Curve3D) string {
+func (b *builder) profileWay(a, c string, lanes int, role, structure string, speed float64, curves []geometry.Curve) string {
 	id := b.way(a, c, lanes, role)
 	w := &b.out.Ways[len(b.out.Ways)-1]
 	w.Alignment = curves
@@ -87,14 +88,14 @@ func (b *builder) cloverleaf() {
 		if level != 0 {
 			structure, approachStructure = "bridge", "ramp"
 		}
-		add := func(a, c string, lanes float64, role, structure string, speed float64, curves []road.Curve3D) string {
+		add := func(a, c string, lanes float64, role, structure string, speed float64, curves []geometry.Curve) string {
 			return b.profileWay(a, c, int(lanes), role, structure, speed, curves)
 		}
 		d := direction{cd: cd}
 		d.approach = add(a, split, p["mainline_lanes"], "mainline", approachStructure, p["mainline_speed"], nil)
 		d.bypass = add(split, merge, p["mainline_lanes"], "mainline", structure, p["mainline_speed"], nil)
 		d.departure = add(merge, c, p["mainline_lanes"], "mainline", approachStructure, p["mainline_speed"], nil)
-		transform := func(point road.Vec3) road.Vec3 { return axis.point(point.X, point.Y) }
+		transform := func(point maths.Vec3) maths.Vec3 { return axis.point(point.X, point.Y) }
 		entry := spatialBend(v(-p["split_station"], p["mainline_offset"]), v(-p["split_station"]+70, p["mainline_offset"]), v(-p["cd_station"]-70, o), v(-p["cd_station"], o), float64(level)*p["deck_height"], float64(level)*p["deck_height"], transform)
 		exit := spatialBend(v(p["cd_station"], o), v(p["cd_station"]+70, o), v(p["split_station"]-70, p["mainline_offset"]), v(p["split_station"], p["mainline_offset"]), float64(level)*p["deck_height"], float64(level)*p["deck_height"], transform)
 		d.entry = add(split, cd[0], p["cd_lanes"], "cd_transition", structure, p["cd_speed"], entry)
@@ -107,17 +108,17 @@ func (b *builder) cloverleaf() {
 	for k, d := range dirs {
 		left, right := dirs[(k+3)%4], dirs[(k+1)%4]
 		axis := b.axis(k)
-		arc := func(from, to string, target int, radius, start, sweep float64, center road.Vec3) []road.Curve3D {
+		arc := func(from, to string, target int, radius, start, sweep float64, center maths.Vec3) []geometry.Curve {
 			a, z := b.nodes[from].Position, b.nodes[to].Position
 			u, w := axis.t, b.axis(target).t
-			cross := func(a, b road.Vec3) float64 { return a.X*b.Y - a.Y*b.X }
+			cross := func(a, b maths.Vec3) float64 { return a.X*b.Y - a.Y*b.X }
 			delta := z.Sub(a)
 			det := cross(u, w)
 			x := cross(delta, w) / det
 			y := cross(u, delta) / det
 			begin := center.Add(v(radius*math.Cos(start), radius*math.Sin(start)))
 			finish := center.Add(v(radius*math.Cos(start+sweep), radius*math.Sin(start+sweep)))
-			project := func(p road.Vec3) road.Vec3 {
+			project := func(p maths.Vec3) maths.Vec3 {
 				return a.XY().Add(u.Mul(x * (p.X - begin.X) / (finish.X - begin.X))).Add(w.Mul(y * (p.Y - begin.Y) / (finish.Y - begin.Y)))
 			}
 			return spatialArc(center, radius, start, sweep, a.Z, z.Z, project)

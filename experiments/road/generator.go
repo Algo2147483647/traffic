@@ -4,6 +4,9 @@ import (
 	"context"
 	"fmt"
 	model "traffic/core/infrastructure/road"
+	"traffic/core/infrastructure/road/geometry"
+	"traffic/core/infrastructure/road/junction"
+	"traffic/core/utils/maths"
 )
 
 // New returns the ordinary-road spatial authoring/migration capability. Existing
@@ -11,7 +14,7 @@ import (
 func New() model.NetworkGenerator {
 	return func(ctx context.Context, c model.CityConfig) (model.CityConfig, error) {
 		c.Ways = append([]model.WayConfig(nil), c.Ways...)
-		nodes := map[string]model.IntersectionConfig{}
+		nodes := map[string]junction.IntersectionConfig{}
 		for _, n := range c.Intersections {
 			nodes[n.ID] = n
 		}
@@ -28,12 +31,12 @@ func New() model.NetworkGenerator {
 			if !ok || !ok2 {
 				return c, fmt.Errorf("%s: unknown endpoint", w.ID)
 			}
-			p, q := model.Vec3{X: a.Position.X, Y: a.Position.Y, Z: a.Position.Z}, model.Vec3{X: b.Position.X, Y: b.Position.Y, Z: b.Position.Z}
+			p, q := maths.Vec3{X: a.Position.X, Y: a.Position.Y, Z: a.Position.Z}, maths.Vec3{X: b.Position.X, Y: b.Position.Y, Z: b.Position.Z}
 			if p.Z == q.Z {
-				w.Alignment = []model.Curve3D{{Controls: []model.Vec3{p, q}}}
+				w.Alignment = []geometry.Curve{{Controls: []maths.Vec3{p, q}}}
 			} else {
-				tangent := model.Vec3{X: q.X - p.X, Y: q.Y - p.Y}.Unit()
-				w.Alignment = []model.Curve3D{model.QuinticHermite(p, q, tangent, tangent, p.Sub(q).Length()/5)}
+				tangent := maths.Vec3{X: q.X - p.X, Y: q.Y - p.Y}.Unit()
+				w.Alignment = []geometry.Curve{model.QuinticHermite(p, q, tangent, tangent, p.Sub(q).Length()/5)}
 			}
 		}
 		pairs := map[string]bool{}

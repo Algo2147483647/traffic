@@ -8,7 +8,9 @@ import (
 	"testing"
 	roadapi "traffic/api/road"
 	model "traffic/core/infrastructure/road"
+	roadcompile "traffic/core/infrastructure/road/compile"
 	contract "traffic/core/infrastructure/road/interchange"
+	"traffic/core/infrastructure/road/junction"
 	native "traffic/experiments/interchange"
 )
 
@@ -17,7 +19,7 @@ func TestInterchangeRampTravel(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	g, e := model.BuildGraph(c)
+	g, e := roadcompile.BuildGraph(c)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -92,7 +94,7 @@ func driveProfileMovements(t *testing.T, spatial bool) {
 			if e != nil {
 				t.Fatal(e)
 			}
-			nodes := []model.IntersectionConfig{}
+			nodes := []junction.IntersectionConfig{}
 			for _, n := range c.Intersections {
 				if !members[n.ID] {
 					nodes = append(nodes, n)
@@ -110,7 +112,7 @@ func driveProfileMovements(t *testing.T, spatial bool) {
 	}
 	c.Simulation.People = 1
 	c.Simulation.SpawnRate = 0
-	g, e := model.BuildGraph(c)
+	g, e := roadcompile.BuildGraph(c)
 	if e != nil {
 		t.Fatal(e)
 	}

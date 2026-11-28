@@ -9,10 +9,11 @@ Map3 的 796 条道路全部使用原生 XYZ 控制点。节点 JSON 位置为 `
 ```json
 {
   "schema_version": "road-network-3d/v1",
-  "intersections": [
-    {"id":"A", "position":{"x":0,"y":0,"z":12}},
-    {"id":"B", "position":{"x":100,"y":0,"z":12}}
-  ],
+  "intersections": {
+    "A": {"position":{"x":0,"y":0,"z":12}},
+    "B": {"position":{"x":100,"y":0,"z":12}}
+  },
+  "interchanges": {},
   "ways": [{
     "id":"A_B", "from":"A", "to":"B", "lanes":2,
     "lane_width":3.5, "speed_limit":16.67,

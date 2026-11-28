@@ -12,20 +12,13 @@ type ConnectorLimits struct {
 	MinRadius float64 `json:"min_radius_m,omitempty"`
 	Spacing   float64 `json:"sample_spacing_m"`
 }
-type SpatialConnection struct {
-	FromWay  string `json:"from_way_id"`
-	ToWay    string `json:"to_way_id"`
-	FromLane int    `json:"from_lane"`
-	ToLane   int    `json:"to_lane"`
-	Path     Path3D `json:"path"`
-}
 
 type connectorKey struct {
 	to                            string
 	exit, entry, fromLane, toLane float64
 }
 
-func ConnectorPath3D(a, b *Way, fromLane, toLane, entry float64) Path3D {
+func ConnectorPath3D(a, b *Way, fromLane, toLane, entry float64) geometry.Path3D {
 	key := connectorKey{b.ID, a.EndTrim, entry, fromLane, toLane}
 	if p, ok := a.connectorCache[key]; ok {
 		return p
@@ -35,7 +28,7 @@ func ConnectorPath3D(a, b *Way, fromLane, toLane, entry float64) Path3D {
 		if p.Tangent.Dot(q.Tangent) < 1-1e-8 {
 			panic("coincident connector endpoints have incompatible tangents")
 		}
-		return Path3D{Samples: []Pose3D{p, q}}
+		return geometry.Path3D{Samples: []geometry.Pose3D{p, q}}
 	}
 	jet := func(w *Way, s, lane float64) geometry.Jet {
 		pose := w.Sample3D(s, lane)
@@ -80,33 +73,8 @@ func ConnectorPath3D(a, b *Way, fromLane, toLane, entry float64) Path3D {
 	return path
 }
 
-func compileSpatialConnections(g *Graph) error {
-	for _, n := range g.Intersections {
-		seen := map[string]map[LaneConnectionConfig]bool{}
-		for _, phase := range n.TrafficControl.Phases {
-			for _, m := range phase.AllowedMovements {
-				a, b := g.Ways[m.FromWayID], g.Ways[m.ToWayID]
-				key := a.ID + "/" + b.ID
-				if seen[key] == nil {
-					seen[key] = map[LaneConnectionConfig]bool{}
-				}
-				for _, lane := range m.LaneConnections {
-					if seen[key][lane] {
-						continue
-					}
-					seen[key][lane] = true
-					path := ConnectorPath3D(a, b, float64(lane.FromLane), float64(lane.ToLane), b.StartTrim)
-					if n.Region != nil && len(n.Region.Triangles) > 0 {
-						for _, s := range path.Samples {
-							if _, ok := n.Region.HeightAt(s.Position); !ok {
-								return fmt.Errorf("region %s: lane %s/%d -> %s/%d leaves physical surface at %+v (s=%.3f)", n.ID, a.ID, lane.FromLane, b.ID, lane.ToLane, s.Position, s.S)
-							}
-						}
-					}
-					n.SpatialConnections = append(n.SpatialConnections, SpatialConnection{FromWay: a.ID, ToWay: b.ID, FromLane: lane.FromLane, ToLane: lane.ToLane, Path: path})
-				}
-			}
-		}
-	}
-	return nil
+func (w *Way) SealGeometry() { w.geometrySealed = true }
+func (w *Way) SetAlignment(curves []geometry.Curve, limits ConnectorLimits) error {
+	w.connectorLimits = limits
+	return compileWaySpatial(w, curves)
 }

@@ -3,15 +3,16 @@ package model
 import (
 	"testing"
 	"traffic/core/infrastructure/road/geometry"
+	"traffic/core/utils/maths"
 )
 
 func TestConnectorRuntimeEvaluatesCurve(t *testing.T) {
-	curve := geometry.Quintic(Vec3{}, Vec3{X: 20, Y: 10}, Vec3{X: 20}, Vec3{Y: 20}, Vec3{}, Vec3{})
-	path, err := CompilePath3D([]Curve3D{curve}, 5)
+	curve := geometry.Quintic(maths.Vec3{}, maths.Vec3{X: 20, Y: 10}, maths.Vec3{X: 20}, maths.Vec3{Y: 20}, maths.Vec3{}, maths.Vec3{})
+	path, err := CompilePath3D([]geometry.Curve{curve}, 5)
 	if err != nil {
 		t.Fatal(err)
 	}
-	path.Curves = []Curve3D{curve}
+	path.Curves = []geometry.Curve{curve}
 	a, b := path.Samples[1], path.Samples[2]
 	p := path.Sample((a.S + b.S) / 2)
 	expected, _, _ := curve.Eval((a.Parameter + b.Parameter) / 2)

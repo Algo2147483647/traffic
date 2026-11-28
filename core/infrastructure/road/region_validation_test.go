@@ -1,12 +1,16 @@
 package model
 
-import "testing"
+import (
+	"testing"
+	"traffic/core/infrastructure/road/junction"
+	"traffic/core/utils/maths"
+)
 
 func TestRegionClearanceUsesInteriorFacets(t *testing.T) {
-	region := func(id string, z float64) *Intersection {
-		return &Intersection{ID: id, Region: &JunctionRegion{Vertices: []Vec3{{X: 0, Y: 0, Z: z}, {X: 20, Y: 0, Z: z}, {X: 0, Y: 20, Z: z}}, Triangles: [][3]int{{0, 1, 2}}}}
+	region := func(id string, z float64) *junction.Intersection {
+		return &junction.Intersection{IntersectionConfig: junction.IntersectionConfig{ID: id}, Region: &junction.JunctionRegion{Vertices: []maths.Vec3{{X: 0, Y: 0, Z: z}, {X: 20, Y: 0, Z: z}, {X: 0, Y: 20, Z: z}}, Triangles: [][3]int{{0, 1, 2}}}}
 	}
-	g := &Graph{Intersections: map[string]*Intersection{"lower": region("lower", 0), "upper": region("upper", 5)}, Ways: map[string]*Way{}}
+	g := &Graph{Intersections: map[string]*junction.Intersection{"lower": region("lower", 0), "upper": region("upper", 5)}, Ways: map[string]*Way{}}
 	if e := AuditRegionClearance(g, 3.8, .8); e != nil {
 		t.Fatal(e)
 	}

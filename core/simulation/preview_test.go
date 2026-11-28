@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 	roadapi "traffic/api/road"
-	model "traffic/core/infrastructure/road"
+	roadcompile "traffic/core/infrastructure/road/compile"
 )
 
 func TestInfrastructurePreviewFreezesAndResumesWorld(t *testing.T) {
@@ -14,7 +14,7 @@ func TestInfrastructurePreviewFreezesAndResumesWorld(t *testing.T) {
 		t.Fatal(err)
 	}
 	c.Simulation.People = 8
-	g, err := model.BuildGraph(c)
+	g, err := roadcompile.BuildGraph(c)
 	if err != nil {
 		t.Fatal(err)
 	}

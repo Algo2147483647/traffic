@@ -7,6 +7,7 @@ import (
 	"time"
 	roadapi "traffic/api/road"
 	road "traffic/core/infrastructure/road"
+	roadcompile "traffic/core/infrastructure/road/compile"
 	"traffic/core/utils/maths"
 	native "traffic/experiments/road"
 )
@@ -17,7 +18,7 @@ func TestMap3MixedItinerary(t *testing.T) {
 		t.Fatal(err)
 	}
 	c.RegionGenerator = native.NewRegion()
-	g, err := road.BuildGraph(c)
+	g, err := roadcompile.BuildGraph(c)
 	if err != nil {
 		t.Fatal(err)
 	}

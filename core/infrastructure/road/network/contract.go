@@ -8,6 +8,7 @@ import (
 	road "traffic/core/infrastructure/road"
 	interchange "traffic/core/infrastructure/road/interchange"
 	"traffic/core/utils/clone"
+	"traffic/core/utils/maths"
 )
 
 const Schema = "road-design/v1"
@@ -41,8 +42,8 @@ type Facility struct {
 	Selection    *Selection              `json:"selection,omitempty"`
 }
 type Selection struct {
-	Approaches []road.Vec3 `json:"approaches"`
-	Choices    []Choice    `json:"choices"`
+	Approaches []maths.Vec3 `json:"approaches"`
+	Choices    []Choice     `json:"choices"`
 }
 type Choice struct {
 	Type          string                        `json:"type"`
@@ -51,17 +52,17 @@ type Choice struct {
 	Parameters    map[string]float64            `json:"-"`
 }
 type Grid struct {
-	Prefix     string    `json:"prefix"`
-	Origin     road.Vec3 `json:"origin"`
-	AxisX      road.Vec3 `json:"axis_x"`
-	AxisY      road.Vec3 `json:"axis_y"`
-	Columns    int       `json:"columns"`
-	Rows       int       `json:"rows"`
-	SpacingX   float64   `json:"spacing_x"`
-	SpacingY   float64   `json:"spacing_y"`
-	Lanes      int       `json:"lanes"`
-	LaneWidth  float64   `json:"lane_width"`
-	SpeedLimit float64   `json:"speed_limit"`
+	Prefix     string     `json:"prefix"`
+	Origin     maths.Vec3 `json:"origin"`
+	AxisX      maths.Vec3 `json:"axis_x"`
+	AxisY      maths.Vec3 `json:"axis_y"`
+	Columns    int        `json:"columns"`
+	Rows       int        `json:"rows"`
+	SpacingX   float64    `json:"spacing_x"`
+	SpacingY   float64    `json:"spacing_y"`
+	Lanes      int        `json:"lanes"`
+	LaneWidth  float64    `json:"lane_width"`
+	SpeedLimit float64    `json:"speed_limit"`
 }
 
 // Generate detaches mutable inputs. Only the candidate is returned; callers

@@ -4,9 +4,9 @@ import (
 	"math"
 	"testing"
 	roadapi "traffic/api/road"
+	roadcompile "traffic/core/infrastructure/road/compile"
+	"traffic/core/infrastructure/road/signals"
 	"traffic/core/road_scheduling/intersections"
-
-	model "traffic/core/infrastructure/road"
 )
 
 func TestMaxPressureEvaluatesEveryPhaseAndSelectsLargestDifferential(t *testing.T) {
@@ -64,11 +64,11 @@ func TestMaxPressureRespondsToChangingDemandAndDownstreamQueues(t *testing.T) {
 }
 
 func TestMaxPressureUsesExactLaneConnectionTargets(t *testing.T) {
-	movement := model.TrafficMovementConfig{
+	movement := signals.TrafficMovementConfig{
 		FromWayID: "in", ToWayID: "out", FromLanes: []int{0, 1}, ToLanes: []int{0, 1},
-		LaneConnections: []model.LaneConnectionConfig{{FromLane: 0, ToLane: 0}, {FromLane: 1, ToLane: 1}},
+		LaneConnections: []signals.LaneConnectionConfig{{FromLane: 0, ToLane: 0}, {FromLane: 1, ToLane: 1}},
 	}
-	control := model.TrafficControl{Phases: []model.TrafficPhaseConfig{{ID: "connected", AllowedMovements: []model.TrafficMovementConfig{movement}}}}
+	control := signals.TrafficControl{Phases: []signals.TrafficPhaseConfig{{ID: "connected", AllowedMovements: []signals.TrafficMovementConfig{movement}}}}
 	queues := QueueSnapshot{
 		Incoming: map[MovementQueueKey]float64{
 			{FromWayID: "in", ToWayID: "out", FromLane: 0}: 5,
@@ -83,10 +83,10 @@ func TestMaxPressureUsesExactLaneConnectionTargets(t *testing.T) {
 }
 
 func TestMaxPressureCountsSplitReceivingConnectorsOnce(t *testing.T) {
-	control := model.TrafficControl{Phases: []model.TrafficPhaseConfig{{
-		ID: "split-targets", AllowedMovements: []model.TrafficMovementConfig{
-			{FromWayID: "in", ToWayID: "out", FromLanes: []int{0}, ToLanes: []int{0}, LaneConnections: []model.LaneConnectionConfig{{FromLane: 0, ToLane: 0}}},
-			{FromWayID: "in", ToWayID: "out", FromLanes: []int{0}, ToLanes: []int{1}, LaneConnections: []model.LaneConnectionConfig{{FromLane: 0, ToLane: 1}}},
+	control := signals.TrafficControl{Phases: []signals.TrafficPhaseConfig{{
+		ID: "split-targets", AllowedMovements: []signals.TrafficMovementConfig{
+			{FromWayID: "in", ToWayID: "out", FromLanes: []int{0}, ToLanes: []int{0}, LaneConnections: []signals.LaneConnectionConfig{{FromLane: 0, ToLane: 0}}},
+			{FromWayID: "in", ToWayID: "out", FromLanes: []int{0}, ToLanes: []int{1}, LaneConnections: []signals.LaneConnectionConfig{{FromLane: 0, ToLane: 1}}},
 		},
 	}}}
 	queues := QueueSnapshot{
@@ -101,14 +101,14 @@ func TestMaxPressureCountsSplitReceivingConnectorsOnce(t *testing.T) {
 
 func TestMaxPressureCountsDemandOnlyForItsRequiredReceivingLane(t *testing.T) {
 	key := MovementQueueKey{FromWayID: "in", ToWayID: "out", FromLane: 0}
-	control := model.TrafficControl{Phases: []model.TrafficPhaseConfig{
-		{ID: "lane-0", AllowedMovements: []model.TrafficMovementConfig{{
+	control := signals.TrafficControl{Phases: []signals.TrafficPhaseConfig{
+		{ID: "lane-0", AllowedMovements: []signals.TrafficMovementConfig{{
 			FromWayID: "in", ToWayID: "out", FromLanes: []int{0}, ToLanes: []int{0},
-			LaneConnections: []model.LaneConnectionConfig{{FromLane: 0, ToLane: 0}},
+			LaneConnections: []signals.LaneConnectionConfig{{FromLane: 0, ToLane: 0}},
 		}}},
-		{ID: "lane-1", AllowedMovements: []model.TrafficMovementConfig{{
+		{ID: "lane-1", AllowedMovements: []signals.TrafficMovementConfig{{
 			FromWayID: "in", ToWayID: "out", FromLanes: []int{0}, ToLanes: []int{1},
-			LaneConnections: []model.LaneConnectionConfig{{FromLane: 0, ToLane: 1}},
+			LaneConnections: []signals.LaneConnectionConfig{{FromLane: 0, ToLane: 1}},
 		}}},
 	}}
 	queues := QueueSnapshot{
@@ -140,7 +140,7 @@ func TestMaxPressureTieAndEmptyDemandAreDeterministic(t *testing.T) {
 	if got := scheduler.Evaluate(control, empty, 1).PhaseIndex; got != 0 {
 		t.Fatalf("tie after phase 1 selected %d, want cyclic phase 0", got)
 	}
-	if got := scheduler.Evaluate(model.TrafficControl{}, empty, -1).PhaseIndex; got != -1 {
+	if got := scheduler.Evaluate(signals.TrafficControl{}, empty, -1).PhaseIndex; got != -1 {
 		t.Fatalf("empty plan selected phase %d, want -1", got)
 	}
 }
@@ -194,7 +194,7 @@ func TestSimulationAppliesNewMaximumPressureAtDecisionBoundary(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	graph, err := model.BuildGraph(config)
+	graph, err := roadcompile.BuildGraph(config)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -234,18 +234,18 @@ func TestSimulationAppliesNewMaximumPressureAtDecisionBoundary(t *testing.T) {
 	}
 }
 
-func maxPressureTestControl() model.TrafficControl {
-	return model.TrafficControl{Phases: []model.TrafficPhaseConfig{
-		{ID: "A", AllowedMovements: []model.TrafficMovementConfig{{
+func maxPressureTestControl() signals.TrafficControl {
+	return signals.TrafficControl{Phases: []signals.TrafficPhaseConfig{
+		{ID: "A", AllowedMovements: []signals.TrafficMovementConfig{{
 			FromWayID: "A-in", ToWayID: "A-out", FromLanes: []int{0, 1}, ToLanes: []int{0, 1},
 		}}},
-		{ID: "B", AllowedMovements: []model.TrafficMovementConfig{{
+		{ID: "B", AllowedMovements: []signals.TrafficMovementConfig{{
 			FromWayID: "B-in", ToWayID: "B-out", FromLanes: []int{0}, ToLanes: []int{0},
 		}}},
 	}}
 }
 
-func queuedMovement(simulation *Simulation, movement model.TrafficMovementConfig, count int) []*personState {
+func queuedMovement(simulation *Simulation, movement signals.TrafficMovementConfig, count int) []*personState {
 	people := make([]*personState, 0, count)
 	way := simulation.graph.Ways[movement.FromWayID]
 	for index := 0; index < count; index++ {

@@ -12,16 +12,19 @@ import (
 	"testing"
 	roadapi "traffic/api/road"
 
+	"traffic/core/config"
 	model "traffic/core/infrastructure/road"
+	"traffic/core/infrastructure/road/junction"
 	sim "traffic/core/simulation"
+	"traffic/core/utils/maths"
 )
 
 func testHandler(t *testing.T) http.Handler {
 	t.Helper()
 	graph, err := roadapi.BuildGraph(model.CityConfig{
-		Name: "API City", Bounds: model.Bounds{MaxX: 100, MaxY: 100},
-		Simulation:    model.SimulationConfig{People: 2},
-		Intersections: []model.IntersectionConfig{{ID: "A", Position: model.Vec3{X: 10, Y: 50}}, {ID: "B", Position: model.Vec3{X: 90, Y: 50}}},
+		Name: "API City", Bounds: config.Bounds{MaxX: 100, MaxY: 100},
+		Simulation:    config.SimulationConfig{People: 2},
+		Intersections: []junction.IntersectionConfig{{ID: "A", Position: maths.Vec3{X: 10, Y: 50}}, {ID: "B", Position: maths.Vec3{X: 90, Y: 50}}},
 		Ways:          []model.WayConfig{{ID: "AB", From: "A", To: "B", Lanes: 2}},
 	})
 	if err != nil {
@@ -78,8 +81,8 @@ func TestMapPresetSwitch(t *testing.T) {
 	build := func(name string, people int) *model.Graph {
 		t.Helper()
 		graph, err := roadapi.BuildGraph(model.CityConfig{
-			Name: name, Bounds: model.Bounds{MaxX: 100, MaxY: 100}, Simulation: model.SimulationConfig{People: people},
-			Intersections: []model.IntersectionConfig{{ID: "A", Position: model.Vec3{X: 10, Y: 50}}, {ID: "B", Position: model.Vec3{X: 90, Y: 50}}},
+			Name: name, Bounds: config.Bounds{MaxX: 100, MaxY: 100}, Simulation: config.SimulationConfig{People: people},
+			Intersections: []junction.IntersectionConfig{{ID: "A", Position: maths.Vec3{X: 10, Y: 50}}, {ID: "B", Position: maths.Vec3{X: 90, Y: 50}}},
 			Ways:          []model.WayConfig{{ID: "AB", From: "A", To: "B", Lanes: 2}},
 		})
 		if err != nil {

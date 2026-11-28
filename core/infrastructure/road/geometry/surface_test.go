@@ -1,10 +1,13 @@
 package geometry
 
-import "testing"
+import (
+	"testing"
+	"traffic/core/utils/maths"
+)
 
 func TestSharedSurfaceAnalyticDerivatives(t *testing.T) {
-	s := &Surface{Origin: Vec3{Z: 3}, U: Vec3{X: 1}, V: Vec3{Y: 1}, N: Vec3{Z: 1}, Mouths: []MouthJet{{A: Vec3{X: -10}, B: Vec3{X: 10}, Gradient: Vec3{Y: .1}, YY: .02}, {A: Vec3{X: -10, Y: 30}, B: Vec3{X: 10, Y: 30}, Origin: Vec3{Y: 30, Z: 6}, Gradient: Vec3{Y: .2}, YY: .01}}}
-	c := Quintic(Vec3{Y: 0, Z: 3}, Vec3{X: 2, Y: 30, Z: 9}, Vec3{Y: 30}, Vec3{Y: 30}, Vec3{}, Vec3{})
+	s := &Surface{Origin: maths.Vec3{Z: 3}, U: maths.Vec3{X: 1}, V: maths.Vec3{Y: 1}, N: maths.Vec3{Z: 1}, Mouths: []MouthJet{{A: maths.Vec3{X: -10}, B: maths.Vec3{X: 10}, Gradient: maths.Vec3{Y: .1}, YY: .02}, {A: maths.Vec3{X: -10, Y: 30}, B: maths.Vec3{X: 10, Y: 30}, Origin: maths.Vec3{Y: 30, Z: 6}, Gradient: maths.Vec3{Y: .2}, YY: .01}}}
+	c := Quintic(maths.Vec3{Y: 0, Z: 3}, maths.Vec3{X: 2, Y: 30, Z: 9}, maths.Vec3{Y: 30}, maths.Vec3{Y: 30}, maths.Vec3{}, maths.Vec3{})
 	c.Surface = s
 	for _, u := range []float64{.13, .37, .61, .83} {
 		p, d, dd := c.Eval(u)
@@ -18,18 +21,18 @@ func TestSharedSurfaceAnalyticDerivatives(t *testing.T) {
 		}
 	}
 	for _, x := range []float64{-9, 0, 9} {
-		closeVec(t, s.Point(x, 0), Vec3{X: x, Z: 3})
-		closeVec(t, s.Point(x, 30), Vec3{X: x, Y: 30, Z: 9})
+		closeVec(t, s.Point(x, 0), maths.Vec3{X: x, Z: 3})
+		closeVec(t, s.Point(x, 30), maths.Vec3{X: x, Y: 30, Z: 9})
 	}
 }
 
 func TestSurfaceUsesRotatedThreeDimensionalChart(t *testing.T) {
-	s := &Surface{Origin: Vec3{X: 11, Y: 7, Z: 19}, U: Vec3{X: .6, Z: .8}, V: Vec3{Y: 1}, N: Vec3{X: -.8, Z: .6}, Mouths: []MouthJet{{A: Vec3{X: -10}, B: Vec3{X: 10}, Gradient: Vec3{Y: .2}, YY: .01}}}
+	s := &Surface{Origin: maths.Vec3{X: 11, Y: 7, Z: 19}, U: maths.Vec3{X: .6, Z: .8}, V: maths.Vec3{Y: 1}, N: maths.Vec3{X: -.8, Z: .6}, Mouths: []MouthJet{{A: maths.Vec3{X: -10}, B: maths.Vec3{X: 10}, Gradient: maths.Vec3{Y: .2}, YY: .01}}}
 	p := s.Point(3, 4)
 	q := s.Coordinates(p)
-	closeVec(t, q, Vec3{X: 3, Y: 4, Z: .88})
+	closeVec(t, q, maths.Vec3{X: 3, Y: 4, Z: .88})
 	guide := s.Origin.Add(s.U.Mul(3)).Add(s.V.Mul(4))
-	position, d, dd := s.Compose(guide, s.V, Vec3{})
+	position, d, dd := s.Compose(guide, s.V, maths.Vec3{})
 	closeVec(t, position, p)
 	closeVec(t, d, s.V.Add(s.N.Mul(.24)))
 	closeVec(t, dd, s.N.Mul(.01))

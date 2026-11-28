@@ -6,6 +6,7 @@ import (
 	"testing"
 	roadapi "traffic/api/road"
 	road "traffic/core/infrastructure/road"
+	roadcompile "traffic/core/infrastructure/road/compile"
 	native "traffic/experiments/road"
 )
 
@@ -15,7 +16,7 @@ func TestStaticCacheConcurrentRequestIsolation(t *testing.T) {
 		t.Fatal(e)
 	}
 	c.RegionGenerator = native.NewRegion()
-	g, e := road.BuildGraph(c)
+	g, e := roadcompile.BuildGraph(c)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -59,7 +60,7 @@ func TestStaticCacheConcurrentRequestIsolation(t *testing.T) {
 	if first.n.nodes[0] != (Point{}) || first.n.nodes[1] != (Point{}) {
 		t.Fatal("endpoint leaked into cache")
 	}
-	g2, e := road.BuildGraph(c)
+	g2, e := roadcompile.BuildGraph(c)
 	if e != nil {
 		t.Fatal(e)
 	}

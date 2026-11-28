@@ -3,12 +3,14 @@ package model
 import (
 	"math"
 	"testing"
+	"traffic/core/infrastructure/road/geometry"
+	"traffic/core/utils/maths"
 )
 
 func TestVariableCrossSectionSurfaceAndArc(t *testing.T) {
 	w := Way{Lanes: 2, LaneWidth: 3.5, CrossSections: []CrossSection{{S: 0, Widths: []float64{3.5, 3.5}}, {S: 50, Widths: []float64{3.5, 3.5}}, {S: 100, Widths: []float64{0, 3.5}}}}
-	c := Curve3D{Controls: []Vec3{{}, {X: 100}}, BankStart: .1, BankEnd: .1}
-	if e := compileWaySpatial(&w, []Curve3D{c}); e != nil {
+	c := geometry.Curve{Controls: []maths.Vec3{{}, {X: 100}}, BankStart: .1, BankEnd: .1}
+	if e := compileWaySpatial(&w, []geometry.Curve{c}); e != nil {
 		t.Fatal(e)
 	}
 	if len(w.Surface) < 50 {
@@ -37,14 +39,14 @@ func TestVariableCrossSectionSurfaceAndArc(t *testing.T) {
 	}
 	// Widening is the reverse geometry; the new lane cannot be entered before opening.
 	w.CrossSections = []CrossSection{{S: 0, Widths: []float64{0, 3.5}}, {S: 100, Widths: []float64{3.5, 3.5}}}
-	if e := compileWaySpatial(&w, []Curve3D{c}); e != nil {
+	if e := compileWaySpatial(&w, []geometry.Curve{c}); e != nil {
 		t.Fatal(e)
 	}
 	if w.LaneOpen(0, 0) || !w.LaneOpen(100, 0) {
 		t.Fatal("lane birth invalid")
 	}
 	w.CrossSections[1].S = 99
-	if e := compileWaySpatial(&w, []Curve3D{c}); e == nil {
+	if e := compileWaySpatial(&w, []geometry.Curve{c}); e == nil {
 		t.Fatal("incomplete profile accepted")
 	}
 }

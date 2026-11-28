@@ -72,8 +72,8 @@ func solveLayout(ctx context.Context, in contract.Input) (contract.Result, error
 	}
 	return out, nil
 }
-func MeasureLayout(out contract.Result) contract.LayoutMetrics {
-	m := contract.LayoutMetrics{MinRadius: math.Inf(1)}
+func MeasureLayout(out contract.Result) road.LayoutMetrics {
+	m := road.LayoutMetrics{MinRadius: math.Inf(1)}
 	lo, hi := v(math.Inf(1), math.Inf(1)), v(math.Inf(-1), math.Inf(-1))
 	for _, w := range out.Ways {
 		p, err := road.CompilePath3D(w.Alignment, 2)

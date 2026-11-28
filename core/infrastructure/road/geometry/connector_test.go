@@ -3,17 +3,18 @@ package geometry
 import (
 	"math"
 	"testing"
+	"traffic/core/utils/maths"
 )
 
-func closeVec(t *testing.T, a, b Vec3) {
+func closeVec(t *testing.T, a, b maths.Vec3) {
 	t.Helper()
 	if a.Sub(b).Length() > 1e-7 {
 		t.Fatalf("jet mismatch: %v %v", a, b)
 	}
 }
 func TestConnectorG2(t *testing.T) {
-	a := Jet{Position: Vec3{}, Tangent: Vec3{X: 1}, Curvature: Vec3{Y: .002, Z: .001}}
-	b := Jet{Position: Vec3{X: 80, Y: 50, Z: 4}, Tangent: Vec3{Y: 1}, Curvature: Vec3{X: -.001, Z: .001}}
+	a := Jet{Position: maths.Vec3{}, Tangent: maths.Vec3{X: 1}, Curvature: maths.Vec3{Y: .002, Z: .001}}
+	b := Jet{Position: maths.Vec3{X: 80, Y: 50, Z: 4}, Tangent: maths.Vec3{Y: 1}, Curvature: maths.Vec3{X: -.001, Z: .001}}
 	curves, e := Connect(a, b, Constraints{Spacing: .5})
 	if e != nil {
 		t.Fatal(e)
@@ -40,16 +41,16 @@ func TestConnectorG2(t *testing.T) {
 	}
 }
 func TestConnectorRejectsInfeasibleGrade(t *testing.T) {
-	a := Jet{Tangent: Vec3{X: 1, Z: 1}.Unit()}
-	b := Jet{Position: Vec3{X: 10, Z: 10}, Tangent: a.Tangent}
+	a := Jet{Tangent: maths.Vec3{X: 1, Z: 1}.Unit()}
+	b := Jet{Position: maths.Vec3{X: 10, Z: 10}, Tangent: a.Tangent}
 	if _, e := Connect(a, b, Constraints{MaxGrade: .1, Spacing: 1}); e == nil {
 		t.Fatal("infeasible grade accepted")
 	}
 }
 func TestConnectorSurfaceAndRadius(t *testing.T) {
-	a := Jet{Tangent: Vec3{X: 1}}
-	b := Jet{Position: Vec3{X: 40, Y: 20}, Tangent: Vec3{Y: 1}}
-	c := Constraints{MinRadius: 2, MaxGrade: .1, Spacing: .25, Surface: &Surface{U: Vec3{X: 1}, V: Vec3{Y: 1}, N: Vec3{Z: 1}, Mouths: []MouthJet{{A: Vec3{X: -100, Y: -100}, B: Vec3{X: 100, Y: -100}}}}, Contains: func(p Vec3) bool {
+	a := Jet{Tangent: maths.Vec3{X: 1}}
+	b := Jet{Position: maths.Vec3{X: 40, Y: 20}, Tangent: maths.Vec3{Y: 1}}
+	c := Constraints{MinRadius: 2, MaxGrade: .1, Spacing: .25, Surface: &Surface{U: maths.Vec3{X: 1}, V: maths.Vec3{Y: 1}, N: maths.Vec3{Z: 1}, Mouths: []MouthJet{{A: maths.Vec3{X: -100, Y: -100}, B: maths.Vec3{X: 100, Y: -100}}}}, Contains: func(p maths.Vec3) bool {
 		return p.X >= -1e-7 && p.Y >= -1e-7 && p.X <= 40.00001 && p.Y <= 20.00001
 	}}
 	curves, e := Connect(a, b, c)

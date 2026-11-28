@@ -1,17 +1,23 @@
-package model
+package compile
 
 import (
 	"math"
 	"testing"
+	"traffic/core/config"
+	. "traffic/core/infrastructure/road"
+	"traffic/core/infrastructure/road/geometry"
+	"traffic/core/infrastructure/road/junction"
+	"traffic/core/infrastructure/road/signals"
+	"traffic/core/utils/maths"
 )
 
 func testConfig() CityConfig {
 	return CityConfig{
-		Name: "Test City", Bounds: Bounds{MaxX: 200, MaxY: 100},
-		Simulation: SimulationConfig{People: 2, WalkSpeed: 10, DriveSpeed: 20, SafeGap: 10, VehicleSize: 4},
-		Intersections: []IntersectionConfig{
-			{ID: "A", Name: "Alpha", Position: Vec3{X: 10, Y: 50}},
-			{ID: "B", Name: "Beta", Position: Vec3{X: 190, Y: 50}},
+		Name: "Test City", Bounds: config.Bounds{MaxX: 200, MaxY: 100},
+		Simulation: config.SimulationConfig{People: 2, WalkSpeed: 10, DriveSpeed: 20, SafeGap: 10, VehicleSize: 4},
+		Intersections: []junction.IntersectionConfig{
+			{ID: "A", Name: "Alpha", Position: maths.Vec3{X: 10, Y: 50}},
+			{ID: "B", Name: "Beta", Position: maths.Vec3{X: 190, Y: 50}},
 		},
 		Ways: []WayConfig{
 			{ID: "AB", From: "A", To: "B", Lanes: 3, LaneWidth: 4, SpeedLimit: 20},
@@ -28,7 +34,7 @@ func TestMultipleElevatedLevels(t *testing.T) {
 	for i := range c.Ways {
 		c.Ways[i].Structure = "bridge"
 	}
-	c.Intersections = append(c.Intersections, IntersectionConfig{ID: "C", Position: Vec3{X: 10, Y: 90}}, IntersectionConfig{ID: "D", Position: Vec3{X: 190, Y: 90}})
+	c.Intersections = append(c.Intersections, junction.IntersectionConfig{ID: "C", Position: maths.Vec3{X: 10, Y: 90}}, junction.IntersectionConfig{ID: "D", Position: maths.Vec3{X: 190, Y: 90}})
 	c.Ways = append(c.Ways, WayConfig{ID: "CD", From: "C", To: "D", Lanes: 1, LaneWidth: 3.5, SpeedLimit: 10}, WayConfig{ID: "DC", From: "D", To: "C", Lanes: 1, LaneWidth: 3.5, SpeedLimit: 10})
 	g, err := BuildGraph(c)
 	if err != nil {
@@ -120,12 +126,12 @@ func TestWayProjectionAndLaneSample(t *testing.T) {
 		t.Fatal(err)
 	}
 	way := graph.Ways["AB"]
-	projection := way.Project(Vec3{X: 100, Y: 75})
+	projection := way.Project(maths.Vec3{X: 100, Y: 75})
 	if math.Abs(projection.Along-90) > 0.001 || math.Abs(projection.Position.Y-50) > 0.001 {
 		t.Fatalf("unexpected projection: %+v", projection)
 	}
 	position, tangent := way.Sample(90, 0)
-	if position != (Vec3{X: 100, Y: 53.5}) || tangent != (Vec3{X: 1, Y: 0}) {
+	if position != (maths.Vec3{X: 100, Y: 53.5}) || tangent != (maths.Vec3{X: 1, Y: 0}) {
 		t.Fatalf("unexpected lane sample: position=%+v tangent=%+v", position, tangent)
 	}
 }
@@ -152,7 +158,7 @@ func TestDefaultVehicleSpacingIsTwoPointFiveMeters(t *testing.T) {
 
 func TestTrafficPlanSwitchesAndValidatesIncomingWays(t *testing.T) {
 	cfg := testConfig()
-	cfg.Intersections[1].Traffic = TrafficControlConfig{OffsetSeconds: 1, Phases: []TrafficPhaseConfig{
+	cfg.Intersections[1].Traffic = signals.TrafficControlConfig{OffsetSeconds: 1, Phases: []signals.TrafficPhaseConfig{
 		{ID: "red", Name: "All red", DurationSeconds: 3},
 		{ID: "green", Name: "Alpha inbound", DurationSeconds: 5, AllowedIncoming: []string{"AB"}},
 	}}
@@ -194,16 +200,16 @@ func TestShortestDirectedPathAndNearestLane(t *testing.T) {
 	if !ok || !equalStrings(wayIDs(cycle), []string{"AB", "BA", "AB"}) {
 		t.Fatalf("same-way return route is not connector-valid: %v, ok=%v", wayIDs(cycle), ok)
 	}
-	nearest := graph.NearestLane(Vec3{X: 100, Y: 60.5})
+	nearest := graph.NearestLane(maths.Vec3{X: 100, Y: 60.5})
 	if nearest.Way.ID != "AB" || nearest.Lane != 2 {
 		t.Fatalf("nearest lane = %s/%d, want AB/2", nearest.Way.ID, nearest.Lane)
 	}
 }
 
 func TestGeneratedSignalPlanUsesProtectedMovementsDemandAndClearance(t *testing.T) {
-	cfg := CityConfig{Name: "Planner", Bounds: Bounds{MaxX: 200, MaxY: 200}, Intersections: []IntersectionConfig{
-		{ID: "C", Position: Vec3{X: 100, Y: 100}}, {ID: "W", Position: Vec3{X: 10, Y: 100}},
-		{ID: "E", Position: Vec3{X: 190, Y: 100}}, {ID: "N", Position: Vec3{X: 100, Y: 10}}, {ID: "S", Position: Vec3{X: 100, Y: 190}},
+	cfg := CityConfig{Name: "Planner", Bounds: config.Bounds{MaxX: 200, MaxY: 200}, Intersections: []junction.IntersectionConfig{
+		{ID: "C", Position: maths.Vec3{X: 100, Y: 100}}, {ID: "W", Position: maths.Vec3{X: 10, Y: 100}},
+		{ID: "E", Position: maths.Vec3{X: 190, Y: 100}}, {ID: "N", Position: maths.Vec3{X: 100, Y: 10}}, {ID: "S", Position: maths.Vec3{X: 100, Y: 190}},
 	}}
 	addPair := func(a, b, class string, lanes int, demand float64) {
 		cfg.Ways = append(cfg.Ways,
@@ -277,11 +283,11 @@ func TestGeneratedSignalPlanUsesProtectedMovementsDemandAndClearance(t *testing.
 
 func TestMovementLookupNarrowsReceivingLanesToExactSourceLane(t *testing.T) {
 	connections := connectLaneSets([]int{0, 1}, []int{0, 1, 2, 3})
-	movement := TrafficMovementConfig{
+	movement := signals.TrafficMovementConfig{
 		FromWayID: "in", ToWayID: "out", FromLanes: []int{0, 1}, ToLanes: []int{0, 1, 2, 3},
 		LaneConnections: connections, Turn: "through",
 	}
-	control := TrafficControl{Phases: []TrafficPhaseConfig{{AllowedMovements: []TrafficMovementConfig{movement}}}}
+	control := signals.TrafficControl{Phases: []signals.TrafficPhaseConfig{{AllowedMovements: []signals.TrafficMovementConfig{movement}}}}
 	first, ok := control.Movement("in", "out", 0)
 	if !ok || !equalInts(first.ToLanes, []int{0, 1}) || len(first.LaneConnections) != 2 {
 		t.Fatalf("lane 0 lookup returned unrelated targets: %+v, ok=%v", first, ok)
@@ -290,9 +296,9 @@ func TestMovementLookupNarrowsReceivingLanesToExactSourceLane(t *testing.T) {
 	if !ok || !equalInts(second.ToLanes, []int{2, 3}) || len(second.LaneConnections) != 2 {
 		t.Fatalf("lane 1 lookup returned unrelated targets: %+v, ok=%v", second, ok)
 	}
-	split := TrafficControl{Phases: []TrafficPhaseConfig{
-		{AllowedMovements: []TrafficMovementConfig{{FromWayID: "in", ToWayID: "out", FromLanes: []int{0}, ToLanes: []int{0}, LaneConnections: []LaneConnectionConfig{{FromLane: 0, ToLane: 0}}}}},
-		{AllowedMovements: []TrafficMovementConfig{{FromWayID: "in", ToWayID: "out", FromLanes: []int{0}, ToLanes: []int{1}, LaneConnections: []LaneConnectionConfig{{FromLane: 0, ToLane: 1}}}}},
+	split := signals.TrafficControl{Phases: []signals.TrafficPhaseConfig{
+		{AllowedMovements: []signals.TrafficMovementConfig{{FromWayID: "in", ToWayID: "out", FromLanes: []int{0}, ToLanes: []int{0}, LaneConnections: []signals.LaneConnectionConfig{{FromLane: 0, ToLane: 0}}}}},
+		{AllowedMovements: []signals.TrafficMovementConfig{{FromWayID: "in", ToWayID: "out", FromLanes: []int{0}, ToLanes: []int{1}, LaneConnections: []signals.LaneConnectionConfig{{FromLane: 0, ToLane: 1}}}}},
 	}}
 	combined, ok := split.Movement("in", "out", 0)
 	if !ok || !equalInts(combined.ToLanes, []int{0, 1}) || len(combined.LaneConnections) != 2 {
@@ -321,7 +327,7 @@ func TestGeneratedLaneConnectionsCoverBothRoadsWithoutCrossing(t *testing.T) {
 }
 
 func TestApproachLaneAllocationFollowsClockwiseDistanceRules(t *testing.T) {
-	rules := MovementRulesConfig{ThroughToleranceDegrees: 5, UTurnToleranceDegrees: 5}
+	rules := config.MovementRulesConfig{ThroughToleranceDegrees: 5, UTurnToleranceDegrees: 5}
 	wantOrder := []string{"left-near", "left-far", "right-far", "right-near"}
 	tests := []struct {
 		name      string
@@ -361,11 +367,11 @@ func TestApproachLaneAllocationFollowsClockwiseDistanceRules(t *testing.T) {
 }
 
 func radialLaneAllocationWays(incomingLanes int) (*Way, []*Way) {
-	center := Vec3{}
-	from := straightLaneAllocationWay("in", "origin", "center", Vec3{X: -100}, center, incomingLanes)
+	center := maths.Vec3{}
+	from := straightLaneAllocationWay("in", "origin", "center", maths.Vec3{X: -100}, center, incomingLanes)
 	target := func(id string, degrees float64) *Way {
 		angle := degrees * math.Pi / 180
-		end := Vec3{X: 100 * math.Cos(angle), Y: 100 * math.Sin(angle)}
+		end := maths.Vec3{X: 100 * math.Cos(angle), Y: 100 * math.Sin(angle)}
 		return straightLaneAllocationWay(id, "center", id, center, end, 2)
 	}
 	// Deliberately shuffled: allocation must use geometry rather than way IDs or
@@ -376,16 +382,16 @@ func radialLaneAllocationWays(incomingLanes int) (*Way, []*Way) {
 	}
 }
 
-func straightLaneAllocationWay(id, from, to string, start, end Vec3, lanes int) *Way {
+func straightLaneAllocationWay(id, from, to string, start, end maths.Vec3, lanes int) *Way {
 	w := &Way{ID: id, From: from, To: to, Lanes: lanes, LaneWidth: 4}
-	if err := compileWaySpatial(w, []Curve3D{{Controls: []Vec3{start, end}}}); err != nil {
+	if err := w.SetAlignment([]geometry.Curve{{Controls: []maths.Vec3{start, end}}}, ConnectorLimits{}); err != nil {
 		panic(err)
 	}
 	return w
 }
 
 func TestFourWayPlanPairsOpposingFlowsAndKeepsEveryPhaseMaximal(t *testing.T) {
-	graph := buildJunctionGraph(t, map[string]Vec3{
+	graph := buildJunctionGraph(t, map[string]maths.Vec3{
 		"W": {X: 10, Y: 110}, "E": {X: 210, Y: 110},
 		"N": {X: 110, Y: 10}, "S": {X: 110, Y: 210},
 	})
@@ -403,7 +409,7 @@ func TestFourWayPlanPairsOpposingFlowsAndKeepsEveryPhaseMaximal(t *testing.T) {
 }
 
 func TestThreeWayPlanCombinesPerpendicularNonCrossingTurns(t *testing.T) {
-	graph := buildJunctionGraph(t, map[string]Vec3{
+	graph := buildJunctionGraph(t, map[string]maths.Vec3{
 		"W": {X: 10, Y: 110}, "E": {X: 210, Y: 110}, "S": {X: 110, Y: 210},
 	})
 	control := graph.Intersections["C"].TrafficControl
@@ -422,25 +428,24 @@ func TestThreeWayPlanCombinesPerpendicularNonCrossingTurns(t *testing.T) {
 	outgoing := map[string]*Way{"CE": graph.Ways["CE"]}
 	a, _ := control.Movement("WC", "CE", 0)
 	b, _ := control.Movement("SC", "CE", 1)
-	a.ToLanes, a.LaneConnections = []int{0}, []LaneConnectionConfig{{FromLane: 0, ToLane: 0}}
-	b.ToLanes, b.LaneConnections = []int{1}, []LaneConnectionConfig{{FromLane: 1, ToLane: 1}}
+	a.ToLanes, a.LaneConnections = []int{0}, []signals.LaneConnectionConfig{{FromLane: 0, ToLane: 0}}
+	b.ToLanes, b.LaneConnections = []int{1}, []signals.LaneConnectionConfig{{FromLane: 1, ToLane: 1}}
 	if movementsConflict(a, b, incoming, outgoing, graph.Simulation.Intersection) {
 		t.Fatal("through traffic and a turn into separate lanes of the same exit were marked conflicting")
 	}
 	if !phaseContainsConnectorPair(control.Phases,
-		"WC", "CE", LaneConnectionConfig{FromLane: 0, ToLane: 0},
-		"SC", "CE", LaneConnectionConfig{FromLane: 1, ToLane: 1}) {
+		"WC", "CE", signals.LaneConnectionConfig{FromLane: 0, ToLane: 0}, "SC", "CE", signals.LaneConnectionConfig{FromLane: 1, ToLane: 1}) {
 		t.Fatal("safe lane-separated through and turn connectors never receive green together")
 	}
 	assertGeneratedPhasesAreSafeAndMaximal(t, graph, "C")
 }
 
-func buildJunctionGraph(t *testing.T, arms map[string]Vec3) *Graph {
+func buildJunctionGraph(t *testing.T, arms map[string]maths.Vec3) *Graph {
 	t.Helper()
 	cfg := CityConfig{
-		Name: "Junction phase test", Bounds: Bounds{MaxX: 220, MaxY: 220},
-		Simulation:    SimulationConfig{Intersection: 58},
-		Intersections: []IntersectionConfig{{ID: "C", Position: Vec3{X: 110, Y: 110}}},
+		Name: "Junction phase test", Bounds: config.Bounds{MaxX: 220, MaxY: 220},
+		Simulation:    config.SimulationConfig{Intersection: 58},
+		Intersections: []junction.IntersectionConfig{{ID: "C", Position: maths.Vec3{X: 110, Y: 110}}},
 	}
 	order := []string{"W", "E", "N", "S"}
 	for _, id := range order {
@@ -448,7 +453,7 @@ func buildJunctionGraph(t *testing.T, arms map[string]Vec3) *Graph {
 		if !exists {
 			continue
 		}
-		cfg.Intersections = append(cfg.Intersections, IntersectionConfig{ID: id, Position: position})
+		cfg.Intersections = append(cfg.Intersections, junction.IntersectionConfig{ID: id, Position: position})
 		cfg.Ways = append(cfg.Ways,
 			WayConfig{ID: id + "C", From: id, To: "C", Lanes: 2, LaneWidth: 7, Demand: 1},
 			WayConfig{ID: "C" + id, From: "C", To: id, Lanes: 2, LaneWidth: 7, Demand: 1},
@@ -461,7 +466,7 @@ func buildJunctionGraph(t *testing.T, arms map[string]Vec3) *Graph {
 	return graph
 }
 
-func phaseContainsBoth(phases []TrafficPhaseConfig, fromA, toA, fromB, toB string) bool {
+func phaseContainsBoth(phases []signals.TrafficPhaseConfig, fromA, toA, fromB, toB string) bool {
 	for _, phase := range phases {
 		first, second := false, false
 		for _, movement := range phase.AllowedMovements {
@@ -475,7 +480,7 @@ func phaseContainsBoth(phases []TrafficPhaseConfig, fromA, toA, fromB, toB strin
 	return false
 }
 
-func phaseContainsConnectorPair(phases []TrafficPhaseConfig, fromA, toA string, connectionA LaneConnectionConfig, fromB, toB string, connectionB LaneConnectionConfig) bool {
+func phaseContainsConnectorPair(phases []signals.TrafficPhaseConfig, fromA, toA string, connectionA signals.LaneConnectionConfig, fromB, toB string, connectionB signals.LaneConnectionConfig) bool {
 	for _, phase := range phases {
 		first, second := false, false
 		for _, movement := range phase.AllowedMovements {
@@ -503,7 +508,7 @@ func assertGeneratedPhasesAreSafeAndMaximal(t *testing.T, graph *Graph, intersec
 	for _, way := range graph.Outgoing[intersectionID] {
 		outgoing[way.ID] = way
 	}
-	var all []TrafficMovementConfig
+	var all []signals.TrafficMovementConfig
 	for _, phase := range intersection.TrafficControl.Phases {
 		if err := validateCompatiblePhase(intersectionID, phase, incoming, outgoing, graph.Simulation.Intersection); err != nil {
 			t.Fatal(err)
@@ -533,7 +538,7 @@ func assertGeneratedPhasesAreSafeAndMaximal(t *testing.T, graph *Graph, intersec
 	}
 }
 
-func containsAtomicMovement(movements []TrafficMovementConfig, candidate TrafficMovementConfig) bool {
+func containsAtomicMovement(movements []signals.TrafficMovementConfig, candidate signals.TrafficMovementConfig) bool {
 	if len(candidate.LaneConnections) != 1 {
 		return false
 	}
@@ -548,14 +553,14 @@ func containsAtomicMovement(movements []TrafficMovementConfig, candidate Traffic
 }
 
 func TestExplicitLaneConnectionsArePreservedAndValidated(t *testing.T) {
-	movement := TrafficMovementConfig{
+	movement := signals.TrafficMovementConfig{
 		FromWayID: "WC", ToWayID: "CS", FromLanes: []int{1}, ToLanes: []int{0, 2}, Turn: "right",
-		LaneConnections: []LaneConnectionConfig{{FromLane: 1, ToLane: 0}, {FromLane: 1, ToLane: 2}},
+		LaneConnections: []signals.LaneConnectionConfig{{FromLane: 1, ToLane: 0}, {FromLane: 1, ToLane: 2}},
 	}
-	cfg := CityConfig{Name: "Explicit connectors", Bounds: Bounds{MaxX: 220, MaxY: 220}, Intersections: []IntersectionConfig{
-		{ID: "W", Position: Vec3{X: 10, Y: 100}},
-		{ID: "C", Position: Vec3{X: 100, Y: 100}, Traffic: TrafficControlConfig{Phases: []TrafficPhaseConfig{{ID: "turn", DurationSeconds: 10, AllowedMovements: []TrafficMovementConfig{movement}}}}},
-		{ID: "S", Position: Vec3{X: 100, Y: 200}},
+	cfg := CityConfig{Name: "Explicit connectors", Bounds: config.Bounds{MaxX: 220, MaxY: 220}, Intersections: []junction.IntersectionConfig{
+		{ID: "W", Position: maths.Vec3{X: 10, Y: 100}},
+		{ID: "C", Position: maths.Vec3{X: 100, Y: 100}, Traffic: signals.TrafficControlConfig{Phases: []signals.TrafficPhaseConfig{{ID: "turn", DurationSeconds: 10, AllowedMovements: []signals.TrafficMovementConfig{movement}}}}},
+		{ID: "S", Position: maths.Vec3{X: 100, Y: 200}},
 	}, Ways: []WayConfig{
 		{ID: "WC", From: "W", To: "C", Lanes: 2}, {ID: "CS", From: "C", To: "S", Lanes: 3},
 	}}
@@ -572,8 +577,7 @@ func TestExplicitLaneConnectionsArePreservedAndValidated(t *testing.T) {
 	}
 
 	cfg.Intersections[1].Traffic.Phases[0].AllowedMovements[0].LaneConnections = append(
-		cfg.Intersections[1].Traffic.Phases[0].AllowedMovements[0].LaneConnections,
-		LaneConnectionConfig{FromLane: 1, ToLane: 2},
+		cfg.Intersections[1].Traffic.Phases[0].AllowedMovements[0].LaneConnections, signals.LaneConnectionConfig{FromLane: 1, ToLane: 2},
 	)
 	if _, err := BuildGraph(cfg); err == nil {
 		t.Fatal("duplicate explicit lane connector was accepted")
@@ -582,7 +586,7 @@ func TestExplicitLaneConnectionsArePreservedAndValidated(t *testing.T) {
 	crossing := movement
 	crossing.FromLanes = []int{0, 1}
 	crossing.ToLanes = []int{0, 2}
-	crossing.LaneConnections = []LaneConnectionConfig{{FromLane: 0, ToLane: 2}, {FromLane: 1, ToLane: 0}}
+	crossing.LaneConnections = []signals.LaneConnectionConfig{{FromLane: 0, ToLane: 2}, {FromLane: 1, ToLane: 0}}
 	cfg.Intersections[1].Traffic.Phases[0].AllowedMovements[0] = crossing
 	if _, err := BuildGraph(cfg); err == nil {
 		t.Fatal("crossing explicit lane connectors were accepted")
@@ -590,9 +594,9 @@ func TestExplicitLaneConnectionsArePreservedAndValidated(t *testing.T) {
 }
 
 func TestShortestPathRejectsRoadSequenceWithoutIntersectionConnector(t *testing.T) {
-	cfg := CityConfig{Name: "Connected routing", Bounds: Bounds{MaxX: 220, MaxY: 140}, Intersections: []IntersectionConfig{
-		{ID: "A", Position: Vec3{X: 10, Y: 60}}, {ID: "B", Position: Vec3{X: 100, Y: 60}},
-		{ID: "C", Position: Vec3{X: 200, Y: 60}}, {ID: "D", Position: Vec3{X: 110, Y: 120}},
+	cfg := CityConfig{Name: "Connected routing", Bounds: config.Bounds{MaxX: 220, MaxY: 140}, Intersections: []junction.IntersectionConfig{
+		{ID: "A", Position: maths.Vec3{X: 10, Y: 60}}, {ID: "B", Position: maths.Vec3{X: 100, Y: 60}},
+		{ID: "C", Position: maths.Vec3{X: 200, Y: 60}}, {ID: "D", Position: maths.Vec3{X: 110, Y: 120}},
 	}, Ways: []WayConfig{
 		{ID: "AB", From: "A", To: "B", Lanes: 1}, {ID: "BC", From: "B", To: "C", Lanes: 1},
 		{ID: "BD", From: "B", To: "D", Lanes: 1}, {ID: "DC", From: "D", To: "C", Lanes: 1},
@@ -651,9 +655,9 @@ func wayIDs(ways []*Way) []string {
 
 func TestMovementClassificationUsesScreenCoordinatesAndConfiguredTolerance(t *testing.T) {
 	makeWay := func(id string, dx, dy float64) *Way {
-		return straightLaneAllocationWay(id, "", "", Vec3{}, Vec3{X: dx * 10, Y: dy * 10}, 1)
+		return straightLaneAllocationWay(id, "", "", maths.Vec3{}, maths.Vec3{X: dx * 10, Y: dy * 10}, 1)
 	}
-	rules := MovementRulesConfig{ThroughToleranceDegrees: 40, UTurnToleranceDegrees: 35}
+	rules := config.MovementRulesConfig{ThroughToleranceDegrees: 40, UTurnToleranceDegrees: 35}
 	east := makeWay("east", 1, 0)
 	north := makeWay("north", 0, -1)
 	south := makeWay("south", 0, 1)
@@ -676,12 +680,12 @@ func TestMovementClassificationUsesScreenCoordinatesAndConfiguredTolerance(t *te
 }
 
 func TestExplicitMovementRejectsGeometricallyReversedTurn(t *testing.T) {
-	cfg := CityConfig{Name: "Turn validation", Bounds: Bounds{MaxX: 200, MaxY: 200}, Intersections: []IntersectionConfig{
-		{ID: "W", Position: Vec3{X: 10, Y: 100}},
-		{ID: "C", Position: Vec3{X: 100, Y: 100}, Traffic: TrafficControlConfig{Phases: []TrafficPhaseConfig{{
-			ID: "bad", DurationSeconds: 10, AllowedMovements: []TrafficMovementConfig{{FromWayID: "WC", ToWayID: "CN", Turn: "right"}},
+	cfg := CityConfig{Name: "Turn validation", Bounds: config.Bounds{MaxX: 200, MaxY: 200}, Intersections: []junction.IntersectionConfig{
+		{ID: "W", Position: maths.Vec3{X: 10, Y: 100}},
+		{ID: "C", Position: maths.Vec3{X: 100, Y: 100}, Traffic: signals.TrafficControlConfig{Phases: []signals.TrafficPhaseConfig{{
+			ID: "bad", DurationSeconds: 10, AllowedMovements: []signals.TrafficMovementConfig{{FromWayID: "WC", ToWayID: "CN", Turn: "right"}},
 		}}}},
-		{ID: "N", Position: Vec3{X: 100, Y: 10}},
+		{ID: "N", Position: maths.Vec3{X: 100, Y: 10}},
 	}, Ways: []WayConfig{
 		{ID: "WC", From: "W", To: "C", Lanes: 1}, {ID: "CW", From: "C", To: "W", Lanes: 1},
 		{ID: "NC", From: "N", To: "C", Lanes: 1}, {ID: "CN", From: "C", To: "N", Lanes: 1},

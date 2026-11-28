@@ -5,7 +5,11 @@ import (
 	"testing"
 	roadapi "traffic/api/road"
 	model "traffic/core/infrastructure/road"
+	roadcompile "traffic/core/infrastructure/road/compile"
 	contract "traffic/core/infrastructure/road/interchange"
+	"traffic/core/infrastructure/road/junction"
+	"traffic/core/infrastructure/road/signals"
+	"traffic/core/utils/maths"
 	native "traffic/experiments/interchange"
 )
 
@@ -34,15 +38,15 @@ func driveMap3Group(t *testing.T, target string, spatial ...bool) {
 		in := contract.Input{ID: target, Type: "stack", Conditions: legacyFixtureConditions(map[string]float64{"portal_m": 850, "turn_station_m": 350, "right_station_m": 550, "carriageway_offset_m": 9, "deck_spacing_m": 5, "sample_spacing_m": 10, "lane_width_m": 3.5, "speed_limit_kmh": 60}), BoundaryWays: boundary}
 		if target != "STACK" {
 			in.Type = "diamond"
-			in.Center = model.Vec3{X: 2000}
-			in.Direction = model.Vec3{X: 1}
+			in.Center = maths.Vec3{X: 2000}
+			in.Direction = maths.Vec3{X: 1}
 			in.Conditions = legacyFixtureConditions(map[string]float64{"portal_m": 400, "split_m": 280, "carriageway_offset_m": 9, "terminal_offset_m": 100, "deck_height_m": 5, "lane_width_m": 3.5, "speed_limit_kmh": 60})
 		}
 		result, err := contract.Generate(context.Background(), native.New(), in)
 		if err != nil {
 			t.Fatal(err)
 		}
-		nodes := []model.IntersectionConfig{}
+		nodes := []junction.IntersectionConfig{}
 		for _, n := range c.Intersections {
 			if !members[n.ID] {
 				nodes = append(nodes, n)
@@ -82,7 +86,7 @@ func driveMap3Group(t *testing.T, target string, spatial ...bool) {
 		if ids[n.ID] || n.ID == "G1000_1000" || n.ID == "G2000_1000" {
 			if n.Interchange != target {
 				n.Interchange = ""
-				n.Traffic = model.TrafficControlConfig{}
+				n.Traffic = signals.TrafficControlConfig{}
 			}
 			keptNodes = append(keptNodes, n)
 			ids[n.ID] = true
@@ -97,7 +101,7 @@ func driveMap3Group(t *testing.T, target string, spatial ...bool) {
 	}
 	c.Ways = keptWays
 	c.Simulation.SpawnRate = 0
-	g, e := model.BuildGraph(c)
+	g, e := roadcompile.BuildGraph(c)
 	if e != nil {
 		t.Fatal(e)
 	}

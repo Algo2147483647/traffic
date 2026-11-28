@@ -7,10 +7,11 @@ import (
 	"testing"
 	road "traffic/core/infrastructure/road"
 	contract "traffic/core/infrastructure/road/interchange"
+	"traffic/core/utils/maths"
 )
 
 func TestSkewStack(t *testing.T) {
-	in := contract.Input{ID: "skew", Type: "stack", Conditions: &contract.DesignConditions{ApproachReach: 1000, MainlineLanes: 4, LaneWidth: 3.5, CarriagewayOffset: 9, SpeedKPH: 60}, Constraints: contract.Constraints{MaxGrade: .1, MinRadius: 50, MinClearance: 3.8, DeckThickness: .8}, Assess: func(contract.Result) error { return nil }}
+	in := contract.Input{ID: "skew", Type: "stack", Conditions: &contract.DesignConditions{ApproachReach: 1000, MainlineLanes: 4, LaneWidth: 3.5, CarriagewayOffset: 9, SpeedKPH: 60}, Constraints: road.SpatialConstraints{MaxGrade: .1, MinRadius: 50, MinClearance: 3.8, DeckThickness: .8}, Assess: func(contract.Result) error { return nil }}
 	for k, angle := range []float64{0, 65, 180, 245} {
 		theta := angle * math.Pi / 180
 		dir := v(math.Cos(theta), math.Sin(theta))
@@ -21,7 +22,7 @@ func TestSkewStack(t *testing.T) {
 		}{{"in", -940}, {"out", 1000}} {
 			pos := dir.Mul(side.distance).Add(normal.Mul(9))
 			pos.Z = 5
-			in.Ports = append(in.Ports, contract.SpatialPort{ID: fmt.Sprintf("S%d_%s", k, side.name), Position: pos, Forward: dir, Up: road.Vec3{Z: 1}})
+			in.Ports = append(in.Ports, contract.SpatialPort{ID: fmt.Sprintf("S%d_%s", k, side.name), Position: pos, Forward: dir, Up: maths.Vec3{Z: 1}})
 		}
 	}
 	out, err := New()(context.Background(), in)
@@ -45,7 +46,7 @@ func TestSkewStack(t *testing.T) {
 func TestSkewFacilityRoads(t *testing.T) {
 	for _, kind := range []string{"diamond", "cloverleaf", "trumpet"} {
 		t.Run(kind, func(t *testing.T) {
-			in := contract.Input{ID: "site", Type: kind, Direction: v(1, 0), Conditions: &contract.DesignConditions{ApproachReach: 1500, BranchReach: 700, MainlineLanes: 4, CollectorLanes: 2, LaneWidth: 3.5, CarriagewayOffset: 9, SpeedKPH: 60}, Constraints: contract.Constraints{MaxGrade: .1, MinRadius: 50, MinClearance: 3.8, DeckThickness: .8}, Assess: func(contract.Result) error { return nil }}
+			in := contract.Input{ID: "site", Type: kind, Direction: v(1, 0), Conditions: &contract.DesignConditions{ApproachReach: 1500, BranchReach: 700, MainlineLanes: 4, CollectorLanes: 2, LaneWidth: 3.5, CarriagewayOffset: 9, SpeedKPH: 60}, Constraints: road.SpatialConstraints{MaxGrade: .1, MinRadius: 50, MinClearance: 3.8, DeckThickness: .8}, Assess: func(contract.Result) error { return nil }}
 			generate := New()
 			base, err := generate(context.Background(), in)
 			if err != nil {
@@ -76,7 +77,7 @@ func TestSkewFacilityRoads(t *testing.T) {
 				if boundary {
 					p := n.Position
 					p.X += .12 * p.Y
-					in.Ports = append(in.Ports, contract.SpatialPort{ID: n.ID, PositionOnly: true, Position: p, Forward: v(1, 0), Up: road.Vec3{Z: 1}})
+					in.Ports = append(in.Ports, contract.SpatialPort{ID: n.ID, PositionOnly: true, Position: p, Forward: v(1, 0), Up: maths.Vec3{Z: 1}})
 				}
 			}
 			out, err := generate(context.Background(), in)

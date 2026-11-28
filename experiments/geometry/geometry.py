@@ -5,7 +5,7 @@ p, cap = r["payload"], r["capability"]
 result = {k: r[k] for k in ("contract_version", "algorithm", "algorithm_version", "capability", "stamp", "request", "input_tick")}
 # Mirror the complete road geometry about the vertical city centre.
 axis = p["bounds"]["min_x"] + p["bounds"]["max_x"]
-for node in p["intersections"]: node["position"]["x"] = axis - node["position"]["x"]
+for node in p["intersections"].values(): node["position"]["x"] = axis - node["position"]["x"]
 for way in p["ways"]:
     for curve in way["alignment_3d"]:
         for control in curve["controls"]:

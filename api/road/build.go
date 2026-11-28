@@ -5,6 +5,9 @@ import (
 	"fmt"
 	"traffic/api/protocol/config"
 	domain "traffic/core/infrastructure/road"
+	roadcompile "traffic/core/infrastructure/road/compile"
+	"traffic/core/infrastructure/road/junction"
+	"traffic/core/infrastructure/road/signals"
 	"traffic/core/utils/maths"
 )
 
@@ -53,10 +56,10 @@ func BuildGraph(c domain.CityConfig) (*domain.Graph, error) {
 	if err := validateRoadInput(c); err != nil {
 		return nil, err
 	}
-	c.Intersections = append([]domain.IntersectionConfig(nil), c.Intersections...)
+	c.Intersections = append([]junction.IntersectionConfig(nil), c.Intersections...)
 	for i := range c.Intersections {
 		n := &c.Intersections[i]
-		n.Traffic.Phases = append([]domain.TrafficPhaseConfig(nil), n.Traffic.Phases...)
+		n.Traffic.Phases = append([]signals.TrafficPhaseConfig(nil), n.Traffic.Phases...)
 		for j := range n.Traffic.Phases {
 			p := &n.Traffic.Phases[j]
 			if p.ID == "" {
@@ -74,26 +77,16 @@ func BuildGraph(c domain.CityConfig) (*domain.Graph, error) {
 		}
 	}
 	c.RegionGenerator = GuardRegions(c.RegionGenerator)
-	g, e := domain.CompileGeometry(c)
-	if e != nil {
-		return nil, e
+	parser := roadcompile.Parser{
+		PrepareTraffic: func(g *domain.Graph, c *domain.CityConfig) error {
+			if err := acceptCrossSectionCoverage(g); err != nil {
+				return err
+			}
+			return prepareTraffic(g, c)
+		},
+		ValidateTraffic: acceptTraffic,
 	}
-	if e = acceptCrossSectionCoverage(g); e != nil {
-		return nil, e
-	}
-	if e = prepareTraffic(g, &c); e != nil {
-		return nil, e
-	}
-	if e = domain.CompileTraffic(g, c); e != nil {
-		return nil, e
-	}
-	if e = acceptTraffic(g); e != nil {
-		return nil, e
-	}
-	if e = domain.FinishGraph(g, c.SpatialConstraints); e != nil {
-		return nil, e
-	}
-	return g, nil
+	return parser.Parse(c, c.Intersections.NewIntersections())
 }
 
 func validateRoadInput(c domain.CityConfig) error {

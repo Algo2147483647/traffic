@@ -1,17 +1,20 @@
 package geometry
 
-import "math"
+import (
+	"math"
+	"traffic/core/utils/maths"
+)
 
 // Surface is a local three-dimensional chart derived from road mouth jets.
 // Triangles are consumers of this evaluator, never its source.
 type Surface struct {
-	Origin, U, V, N Vec3
+	Origin, U, V, N maths.Vec3
 	Mouths          []MouthJet
 }
 type MouthJet struct {
-	A, B       Vec3
-	Origin     Vec3
-	Gradient   Vec3
+	A, B       maths.Vec3
+	Origin     maths.Vec3
+	Gradient   maths.Vec3
 	XX, XY, YY float64
 }
 type differential struct{ v, x, y, xx, xy, yy float64 }
@@ -32,9 +35,9 @@ func (a differential) pow(n float64) differential {
 	dd := n * (n - 1) * math.Pow(a.v, n-2)
 	return differential{v, d * a.x, d * a.y, d*a.xx + dd*a.x*a.x, d*a.xy + dd*a.x*a.y, d*a.yy + dd*a.y*a.y}
 }
-func (s *Surface) Coordinates(p Vec3) Vec3 {
+func (s *Surface) Coordinates(p maths.Vec3) maths.Vec3 {
 	v := p.Sub(s.Origin)
-	return Vec3{X: v.Dot(s.U), Y: v.Dot(s.V), Z: v.Dot(s.N)}
+	return maths.Vec3{X: v.Dot(s.U), Y: v.Dot(s.V), Z: v.Dot(s.N)}
 }
 func (s *Surface) field(u, v float64) differential {
 	flat := len(s.Mouths) > 0
@@ -88,13 +91,13 @@ func (s *Surface) field(u, v float64) differential {
 	}
 	return num.mul(den.pow(-1))
 }
-func (s *Surface) Point(u, v float64) Vec3 {
+func (s *Surface) Point(u, v float64) maths.Vec3 {
 	h := s.field(u, v)
 	return s.Origin.Add(s.U.Mul(u)).Add(s.V.Mul(v)).Add(s.N.Mul(h.v))
 }
 
 // Compose differentiates S(u(t),v(t)) analytically, including the Hessian terms.
-func (s *Surface) Compose(p, d, dd Vec3) (Vec3, Vec3, Vec3) {
+func (s *Surface) Compose(p, d, dd maths.Vec3) (maths.Vec3, maths.Vec3, maths.Vec3) {
 	q := s.Coordinates(p)
 	h := s.field(q.X, q.Y)
 	du, dv := d.Dot(s.U), d.Dot(s.V)
@@ -106,7 +109,7 @@ func (s *Surface) Compose(p, d, dd Vec3) (Vec3, Vec3, Vec3) {
 }
 
 // Height is only a vertical query adapter for display/picking, not a curve builder.
-func (s *Surface) Height(p Vec3) float64 {
+func (s *Surface) Height(p maths.Vec3) float64 {
 	q := s.Coordinates(p)
 	u, v := q.X, q.Y
 	for i := 0; i < 12; i++ {

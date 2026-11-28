@@ -6,7 +6,10 @@ import (
 	"math"
 	"traffic/core/algorithms"
 	road "traffic/core/infrastructure/road"
+	"traffic/core/infrastructure/road/geometry"
+	"traffic/core/infrastructure/road/junction"
 	"traffic/core/infrastructure/road/network"
+	"traffic/core/utils/maths"
 )
 
 func NewGrid() network.Capability {
@@ -26,7 +29,7 @@ func NewGrid() network.Capability {
 			occupied[n.ID] = true
 		}
 		id := func(x, y int) string { return fmt.Sprintf("%s:%d:%d", p.Prefix, x, y) }
-		point := func(x, y int) road.Vec3 {
+		point := func(x, y int) maths.Vec3 {
 			return p.Origin.Add(p.AxisX.Mul(float64(x) * p.SpacingX)).Add(p.AxisY.Mul(float64(y) * p.SpacingY))
 		}
 		for y := 0; y < p.Rows; y++ {
@@ -39,7 +42,7 @@ func NewGrid() network.Capability {
 					return c, fmt.Errorf("grid node collision %s", name)
 				}
 				v := point(x, y)
-				c.Intersections = append(c.Intersections, road.IntersectionConfig{ID: name, Name: name, Position: v})
+				c.Intersections = append(c.Intersections, junction.IntersectionConfig{ID: name, Name: name, Position: v})
 				for _, d := range [][2]int{{1, 0}, {0, 1}} {
 					xx, yy := x+d[0], y+d[1]
 					if xx >= p.Columns || yy >= p.Rows {
@@ -55,7 +58,7 @@ func NewGrid() network.Capability {
 						if reverse {
 							a, b, u, vv = b, a, vv, u
 						}
-						c.Ways = append(c.Ways, road.WayConfig{ID: a + "__" + b, From: a, To: b, Lanes: p.Lanes, LaneWidth: p.LaneWidth, SpeedLimit: p.SpeedLimit, Structure: structure, Alignment: []road.Curve3D{{Controls: []road.Vec3{u, vv}}}})
+						c.Ways = append(c.Ways, road.WayConfig{ID: a + "__" + b, From: a, To: b, Lanes: p.Lanes, LaneWidth: p.LaneWidth, SpeedLimit: p.SpeedLimit, Structure: structure, Alignment: []geometry.Curve{{Controls: []maths.Vec3{u, vv}}}})
 					}
 				}
 			}

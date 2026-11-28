@@ -4,10 +4,11 @@ import (
 	"fmt"
 	"math"
 	domain "traffic/core/infrastructure/road"
+	"traffic/core/infrastructure/road/geometry"
 	"traffic/core/utils/maths"
 )
 
-func ValidateAlignment(curves []domain.Curve3D) error {
+func ValidateAlignment(curves []geometry.Curve) error {
 	if len(curves) == 0 {
 		return fmt.Errorf("alignment_3d is required")
 	}

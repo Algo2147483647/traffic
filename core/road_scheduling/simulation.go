@@ -7,8 +7,12 @@ import (
 	"math/rand"
 	"sync"
 	"time"
+	"traffic/core/config"
 	"traffic/core/foundation"
+	"traffic/core/infrastructure/road/geometry"
 	"traffic/core/infrastructure/road/interchange"
+	"traffic/core/infrastructure/road/junction"
+	"traffic/core/infrastructure/road/signals"
 	"traffic/core/operations/demand"
 	"traffic/core/operations/metro"
 	"traffic/core/road_scheduling/motion"
@@ -19,13 +23,13 @@ import (
 )
 
 type Person struct {
-	Pose3D          model.Pose3D         `json:"pose_3d"`
+	Pose3D          geometry.Pose3D      `json:"pose_3d"`
 	JourneyID       int                  `json:"journey_id,omitempty"`
 	Entity          foundation.EntityRef `json:"entity"`
 	Structure       string               `json:"structure"`
 	ID              int                  `json:"id"`
 	State           string               `json:"state"`
-	Position        model.Vec3           `json:"position"`
+	Position        maths.Vec3           `json:"position"`
 	Speed           float64              `json:"speed"`
 	Heading         float64              `json:"heading_degrees"`
 	WayID           string               `json:"way_id,omitempty"`
@@ -33,13 +37,13 @@ type Person struct {
 	LanePosition    float64              `json:"lane_position"`
 	LaneChange      *LaneChange          `json:"lane_change,omitempty"`
 	Along           float64              `json:"along"`
-	Transform       model.Matrix3        `json:"transform"`
+	Transform       maths.Matrix3        `json:"transform"`
 	Reference       Reference            `json:"reference"`
 	WaitingFor      int                  `json:"waiting_for,omitempty"`
 	WaitingSignal   string               `json:"waiting_signal,omitempty"`
 	WaitingReason   string               `json:"waiting_reason,omitempty"`
-	Origin          model.Vec3           `json:"origin"`
-	Destination     model.Vec3           `json:"destination"`
+	Origin          maths.Vec3           `json:"origin"`
+	Destination     maths.Vec3           `json:"destination"`
 	Route           []string             `json:"route"`
 	RouteEntryLanes []int                `json:"route_entry_lanes,omitempty"`
 	RouteExitLanes  []int                `json:"route_exit_lanes,omitempty"`
@@ -56,8 +60,8 @@ type LaneChange struct {
 
 type Reference struct {
 	IntersectionID        string        `json:"intersection_id"`
-	IntersectionTransform model.Matrix3 `json:"intersection_transform"`
-	LocalTransform        model.Matrix3 `json:"local_transform"`
+	IntersectionTransform maths.Matrix3 `json:"intersection_transform"`
+	LocalTransform        maths.Matrix3 `json:"local_transform"`
 }
 
 type Stats struct {
@@ -120,13 +124,13 @@ type SpacingState struct {
 }
 
 type Movement struct {
-	FromWayID       string                       `json:"from_way_id"`
-	ToWayID         string                       `json:"to_way_id"`
-	FromLanes       []int                        `json:"from_lanes"`
-	ToLanes         []int                        `json:"to_lanes"`
-	LaneConnections []model.LaneConnectionConfig `json:"lane_connections"`
-	Turn            string                       `json:"turn"`
-	DemandScore     float64                      `json:"demand_score"`
+	FromWayID       string                         `json:"from_way_id"`
+	ToWayID         string                         `json:"to_way_id"`
+	FromLanes       []int                          `json:"from_lanes"`
+	ToLanes         []int                          `json:"to_lanes"`
+	LaneConnections []signals.LaneConnectionConfig `json:"lane_connections"`
+	Turn            string                         `json:"turn"`
+	DemandScore     float64                        `json:"demand_score"`
 }
 
 type SignalState struct {
@@ -157,19 +161,19 @@ type SignalState struct {
 }
 
 type CityView struct {
-	SpatialAudit      model.SpatialAudit        `json:"spatial_audit"`
-	MacroInterchanges []interchange.Node        `json:"macro_interchanges,omitempty"`
-	WorldUnitsPerKM   float64                   `json:"world_units_per_km"`
-	Interchanges      []model.Interchange       `json:"interchanges,omitempty"`
-	Name              string                    `json:"name"`
-	Description       string                    `json:"description"`
-	DrivingSide       string                    `json:"driving_side"`
-	MovementRules     model.MovementRulesConfig `json:"movement_rules"`
-	Bounds            model.Bounds              `json:"bounds"`
-	Simulation        model.SimulationConfig    `json:"simulation"`
-	Intersections     []*model.Intersection     `json:"intersections"`
-	Ways              []*model.Way              `json:"ways"`
-	Edges             []model.Edge              `json:"edges"`
+	SpatialAudit      model.SpatialAudit         `json:"spatial_audit"`
+	MacroInterchanges []interchange.Node         `json:"macro_interchanges,omitempty"`
+	WorldUnitsPerKM   float64                    `json:"world_units_per_km"`
+	Interchanges      []model.Interchange        `json:"interchanges,omitempty"`
+	Name              string                     `json:"name"`
+	Description       string                     `json:"description"`
+	DrivingSide       string                     `json:"driving_side"`
+	MovementRules     config.MovementRulesConfig `json:"movement_rules"`
+	Bounds            config.Bounds              `json:"bounds"`
+	Simulation        config.SimulationConfig    `json:"simulation"`
+	Intersections     []*junction.Intersection   `json:"intersections"`
+	Ways              []*model.Way               `json:"ways"`
+	Edges             []model.Edge               `json:"edges"`
 }
 
 type personState struct {
@@ -177,11 +181,11 @@ type personState struct {
 
 	id                 int
 	state              string
-	position           model.Vec3
-	walkTarget         model.Vec3
-	origin             model.Vec3
-	destination        model.Vec3
-	exitPoint          model.Vec3
+	position           maths.Vec3
+	walkTarget         maths.Vec3
+	origin             maths.Vec3
+	destination        maths.Vec3
+	exitPoint          maths.Vec3
 	destinationAlong   float64
 	destinationLane    int
 	route              []string
@@ -200,14 +204,14 @@ type personState struct {
 	lastLaneChangeAt   float64
 	along              float64
 	speed              float64
-	heading            model.Vec3
+	heading            maths.Vec3
 	waitingFor         int
 	waitingSignal      string
 	waitingReason      string
 	signalWait         float64
 	arrivedAt          float64
 	trip               int
-	turnPath           *model.Path3D
+	turnPath           *geometry.Path3D
 	turnProgress       float64
 	carryDistance      float64
 	turnLength         float64
@@ -873,8 +877,8 @@ func (s *Simulation) startTripWithLoadsLocked(person *personState, loads map[str
 	panic("city graph cannot produce a reachable origin-to-destination trip")
 }
 
-func (s *Simulation) randomPoint(rng *rand.Rand) model.Vec3 {
-	return model.Vec3{
+func (s *Simulation) randomPoint(rng *rand.Rand) maths.Vec3 {
+	return maths.Vec3{
 		X: s.graph.Bounds.MinX + rng.Float64()*(s.graph.Bounds.MaxX-s.graph.Bounds.MinX),
 		Y: s.graph.Bounds.MinY + rng.Float64()*(s.graph.Bounds.MaxY-s.graph.Bounds.MinY),
 	}
@@ -1016,7 +1020,7 @@ func (s *Simulation) signalStates() []SignalState {
 	for _, intersection := range s.graph.SortedIntersections() {
 		active := s.activeSignal(intersection)
 		nextIndex := 0
-		nextPhase := model.TrafficPhaseConfig{}
+		nextPhase := signals.TrafficPhaseConfig{}
 		if len(intersection.TrafficControl.Phases) > 0 {
 			nextIndex = (active.Index + 1) % len(intersection.TrafficControl.Phases)
 			if runtime := s.signals[intersection.ID]; runtime != nil {
@@ -1065,7 +1069,7 @@ func (s *Simulation) signalStates() []SignalState {
 				state.AllowedMovements = append(state.AllowedMovements, Movement{
 					FromWayID: movement.FromWayID, ToWayID: movement.ToWayID,
 					FromLanes: append([]int(nil), movement.FromLanes...), ToLanes: append([]int(nil), movement.ToLanes...),
-					LaneConnections: append([]model.LaneConnectionConfig(nil), movement.LaneConnections...),
+					LaneConnections: append([]signals.LaneConnectionConfig(nil), movement.LaneConnections...),
 					Turn:            movement.Turn, DemandScore: movement.DemandScore,
 				})
 			}
@@ -1083,13 +1087,13 @@ func clonePhasePressures(source []PhasePressure) []PhasePressure {
 		for movementIndex := range clone[index].Movements {
 			clone[index].Movements[movementIndex].FromLanes = append([]int(nil), phase.Movements[movementIndex].FromLanes...)
 			clone[index].Movements[movementIndex].ToLanes = append([]int(nil), phase.Movements[movementIndex].ToLanes...)
-			clone[index].Movements[movementIndex].LaneConnections = append([]model.LaneConnectionConfig(nil), phase.Movements[movementIndex].LaneConnections...)
+			clone[index].Movements[movementIndex].LaneConnections = append([]signals.LaneConnectionConfig(nil), phase.Movements[movementIndex].LaneConnections...)
 		}
 	}
 	return clone
 }
 
-func (s *Simulation) referenceFor(position model.Vec3, wayID string) *model.Intersection {
+func (s *Simulation) referenceFor(position maths.Vec3, wayID string) *junction.Intersection {
 	if way, ok := s.graph.Ways[wayID]; ok {
 		from, to := s.graph.Intersections[way.From], s.graph.Intersections[way.To]
 		if position.Sub(from.Position).Length() <= position.Sub(to.Position).Length() {
@@ -1097,7 +1101,7 @@ func (s *Simulation) referenceFor(position model.Vec3, wayID string) *model.Inte
 		}
 		return to
 	}
-	var nearest *model.Intersection
+	var nearest *junction.Intersection
 	best := math.Inf(1)
 	for _, intersection := range s.graph.Intersections {
 		if distance := position.Sub(intersection.Position).Length(); distance < best {

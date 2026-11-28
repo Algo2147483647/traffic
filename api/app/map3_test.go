@@ -9,6 +9,7 @@ import (
 	roadapi "traffic/api/road"
 	road "traffic/core/infrastructure/road"
 	contract "traffic/core/infrastructure/road/interchange"
+	"traffic/core/infrastructure/road/junction"
 	native "traffic/experiments/interchange"
 	design "traffic/experiments/road"
 )
@@ -39,7 +40,7 @@ func TestMap3RuntimeGeneration(t *testing.T) {
 	if len(city.Ways) != len(old.Ways) || len(city.Intersections) != len(old.Intersections) {
 		t.Fatal("facility count drift")
 	}
-	nodes := map[string]road.IntersectionConfig{}
+	nodes := map[string]junction.IntersectionConfig{}
 	for _, n := range old.Intersections {
 		nodes[n.ID] = n
 	}

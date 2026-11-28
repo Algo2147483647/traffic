@@ -1,4 +1,6 @@
-package model
+package compile
+
+import . "traffic/core/infrastructure/road"
 
 import (
 	"encoding/json"

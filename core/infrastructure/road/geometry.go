@@ -6,16 +6,16 @@ import (
 )
 
 type Projection struct {
-	Position Vec3
+	Position maths.Vec3
 	Distance float64
 	Along    float64
-	Tangent  Vec3
+	Tangent  maths.Vec3
 	Segment  int
 }
 
 // Project returns the closest point on the directed way.
-func (way *Way) Project(point Vec3) Projection {
-	best := Projection{Distance: math.Inf(1), Tangent: Vec3{X: 1}}
+func (way *Way) Project(point maths.Vec3) Projection {
+	best := Projection{Distance: math.Inf(1), Tangent: maths.Vec3{X: 1}}
 	for i := 0; i < len(way.Spatial.Samples)-1; i++ {
 		start, end := way.Spatial.Samples[i].Position, way.Spatial.Samples[i+1].Position
 		line := end.Sub(start)
@@ -36,13 +36,13 @@ func (way *Way) Project(point Vec3) Projection {
 }
 
 // Sample returns the lane-center position and tangent at a distance along a way.
-func (way *Way) Sample(along float64, lane int) (Vec3, Vec3) {
+func (way *Way) Sample(along float64, lane int) (maths.Vec3, maths.Vec3) {
 	return way.SampleLane(along, float64(lane))
 }
 
 // SampleLane accepts a fractional lane index so simulations can render a
 // continuous lateral transition between discrete lane centers.
-func (way *Way) SampleLane(along, lane float64) (Vec3, Vec3) {
+func (way *Way) SampleLane(along, lane float64) (maths.Vec3, maths.Vec3) {
 	p := way.Sample3D(along, lane)
 	return p.Position, p.Tangent
 }

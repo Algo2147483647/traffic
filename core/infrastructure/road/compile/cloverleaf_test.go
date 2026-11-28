@@ -1,9 +1,9 @@
-package model
+package compile
 
 import "testing"
 
 func TestCloverleafMovements(t *testing.T) {
-	c, e := LoadConfig("../../testdata/legacy_maps/Map2/road.json")
+	c, e := LoadConfig("../../../testdata/legacy_maps/Map2/road.json")
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -74,7 +74,7 @@ func TestCloverleafMovements(t *testing.T) {
 	}
 }
 func TestRejectMalformedFlowConnections(t *testing.T) {
-	c, e := LoadConfig("../../testdata/legacy_maps/Map2/road.json")
+	c, e := LoadConfig("../../../testdata/legacy_maps/Map2/road.json")
 	if e != nil {
 		t.Fatal(e)
 	}

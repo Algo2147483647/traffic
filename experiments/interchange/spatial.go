@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	road "traffic/core/infrastructure/road"
+	"traffic/core/utils/maths"
 )
 
 const GeometryVersion = "interchange-layout-6"
@@ -19,7 +20,7 @@ func (b *builder) stackSpatial() error {
 		if directions, ok := b.spatialDirections[w.ID]; ok {
 			ta, tb = directions[0], directions[1]
 		}
-		start, end := road.Vec3{X: a.Position.X, Y: a.Position.Y, Z: a.Position.Z}, road.Vec3{X: c.Position.X, Y: c.Position.Y, Z: c.Position.Z}
+		start, end := maths.Vec3{X: a.Position.X, Y: a.Position.Y, Z: a.Position.Z}, maths.Vec3{X: c.Position.X, Y: c.Position.Y, Z: c.Position.Z}
 		for _, port := range b.in.Ports {
 			if !port.Position.Finite() || port.Forward.Length() < .99 || port.Up.Length() < .99 {
 				return fmt.Errorf("invalid spatial port %s", port.ID)
@@ -50,12 +51,12 @@ func (b *builder) stackSpatial() error {
 			exit = exit || w.To == n
 		}
 		if ramp && entry {
-			start = start.Add(road.Vec3{X: -ta.Y, Y: ta.X}.Mul((b.in.Parameters["mainline_lanes"] - 1) / 2 * w.LaneWidth))
+			start = start.Add(maths.Vec3{X: -ta.Y, Y: ta.X}.Mul((b.in.Parameters["mainline_lanes"] - 1) / 2 * w.LaneWidth))
 		}
 		if ramp && exit {
-			end = end.Add(road.Vec3{X: -tb.Y, Y: tb.X}.Mul((b.in.Parameters["mainline_lanes"] - 1) / 2 * w.LaneWidth))
+			end = end.Add(maths.Vec3{X: -tb.Y, Y: tb.X}.Mul((b.in.Parameters["mainline_lanes"] - 1) / 2 * w.LaneWidth))
 		}
-		appendCurve := func(a, c, ta, tb road.Vec3) {
+		appendCurve := func(a, c, ta, tb maths.Vec3) {
 			w.Alignment = append(w.Alignment, road.QuinticHermite(a, c, ta, tb, a.Sub(c).Length()/5))
 		}
 

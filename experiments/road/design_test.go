@@ -9,9 +9,14 @@ import (
 	"time"
 	processapi "traffic/api/algorithms/road"
 	networkapi "traffic/api/network"
+	"traffic/core/config"
 	road "traffic/core/infrastructure/road"
+	roadcompile "traffic/core/infrastructure/road/compile"
+	"traffic/core/infrastructure/road/geometry"
 	contract "traffic/core/infrastructure/road/interchange"
+	"traffic/core/infrastructure/road/junction"
 	"traffic/core/infrastructure/road/network"
+	"traffic/core/utils/maths"
 )
 
 func raw(t *testing.T, v any) json.RawMessage {
@@ -24,10 +29,10 @@ func raw(t *testing.T, v any) json.RawMessage {
 }
 func TestDesignArbitrarySpatialGrid(t *testing.T) {
 	for _, p := range []network.Grid{
-		{Prefix: "town-a", Origin: road.Vec3{X: 120, Y: -300, Z: 11}, AxisX: road.Vec3{X: 1}, AxisY: road.Vec3{Y: 1}, Columns: 3, Rows: 2, SpacingX: 100, SpacingY: 150, Lanes: 2, LaneWidth: 3.5, SpeedLimit: 15},
-		{Prefix: "town-b", Origin: road.Vec3{X: -700, Y: 400, Z: 19}, AxisX: road.Vec3{Y: 1}, AxisY: road.Vec3{X: -1}, Columns: 2, Rows: 4, SpacingX: 120, SpacingY: 100, Lanes: 1, LaneWidth: 4, SpeedLimit: 12},
+		{Prefix: "town-a", Origin: maths.Vec3{X: 120, Y: -300, Z: 11}, AxisX: maths.Vec3{X: 1}, AxisY: maths.Vec3{Y: 1}, Columns: 3, Rows: 2, SpacingX: 100, SpacingY: 150, Lanes: 2, LaneWidth: 3.5, SpeedLimit: 15},
+		{Prefix: "town-b", Origin: maths.Vec3{X: -700, Y: 400, Z: 19}, AxisX: maths.Vec3{Y: 1}, AxisY: maths.Vec3{X: -1}, Columns: 2, Rows: 4, SpacingX: 120, SpacingY: 100, Lanes: 1, LaneWidth: 4, SpeedLimit: 12},
 	} {
-		req := network.Request{City: road.CityConfig{Name: p.Prefix, Bounds: road.Bounds{MinX: -2000, MaxX: 2000, MinY: -2000, MaxY: 2000}}, Plan: network.Plan{Schema: network.Schema, Steps: []network.Step{{ID: "layout", Capability: "rectangular-grid", Input: raw(t, p)}, {ID: "compile", Capability: "spatial-roads", Input: raw(t, struct{}{})}}}}
+		req := network.Request{City: road.CityConfig{Name: p.Prefix, Bounds: config.Bounds{MinX: -2000, MaxX: 2000, MinY: -2000, MaxY: 2000}}, Plan: network.Plan{Schema: network.Schema, Steps: []network.Step{{ID: "layout", Capability: "rectangular-grid", Input: raw(t, p)}, {ID: "compile", Capability: "spatial-roads", Input: raw(t, struct{}{})}}}}
 		c, e := network.Generate(context.Background(), NewDesign(), req)
 		if e != nil {
 			t.Fatal(e)
@@ -35,7 +40,7 @@ func TestDesignArbitrarySpatialGrid(t *testing.T) {
 		if len(c.Intersections) != p.Columns*p.Rows || len(req.City.Intersections) != 0 {
 			t.Fatal("grid dimensions or input isolation")
 		}
-		g, e := road.BuildGraph(c)
+		g, e := roadcompile.BuildGraph(c)
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -70,9 +75,9 @@ func TestFacilitySelectionAndTypeIndependence(t *testing.T) {
 		if in.Type != "custom-three-arm" {
 			t.Fatal("selection wrong", in.Type)
 		}
-		return contract.Result{GeometryVersion: "test-1", Interchange: road.Interchange{ID: in.ID, Type: in.Type, Center: in.Center}, Nodes: []road.IntersectionConfig{{ID: "a", Interchange: in.ID}, {ID: "b", Position: road.Vec3{X: 20}, Interchange: in.ID}}, Ways: []road.WayConfig{{ID: "ab", From: "a", To: "b", Lanes: 1, LaneWidth: 3.5, Alignment: []road.Curve3D{{Controls: []road.Vec3{{}, {X: 20}}}}}}}, nil
+		return contract.Result{GeometryVersion: "test-1", Interchange: road.Interchange{ID: in.ID, Type: in.Type, Center: in.Center}, Nodes: []junction.IntersectionConfig{{ID: "a", Interchange: in.ID}, {ID: "b", Position: maths.Vec3{X: 20}, Interchange: in.ID}}, Ways: []road.WayConfig{{ID: "ab", From: "a", To: "b", Lanes: 1, LaneWidth: 3.5, Alignment: []geometry.Curve{{Controls: []maths.Vec3{{}, {X: 20}}}}}}}, nil
 	}
-	spec := network.Facility{Design: contract.Input{ID: "facility"}, Selection: &network.Selection{Approaches: []road.Vec3{{X: 1}, {X: -1}, {Y: 1}}, Choices: []network.Choice{{Type: "custom-three-arm", ApproachCount: 3}, {Type: "custom-four-arm", ApproachCount: 4}}}}
+	spec := network.Facility{Design: contract.Input{ID: "facility"}, Selection: &network.Selection{Approaches: []maths.Vec3{{X: 1}, {X: -1}, {Y: 1}}, Choices: []network.Choice{{Type: "custom-three-arm", ApproachCount: 3}, {Type: "custom-four-arm", ApproachCount: 4}}}}
 	r := network.Request{Plan: network.Plan{Schema: network.Schema, Steps: []network.Step{{ID: "facility", Capability: "interchange", Input: raw(t, spec)}}}}
 	c, e := network.Generate(context.Background(), NewDesignWith(injected), r)
 	if e != nil {

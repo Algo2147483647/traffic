@@ -3,7 +3,8 @@ package interchange
 import (
 	"fmt"
 	"math"
-	road "traffic/core/infrastructure/road"
+	"traffic/core/infrastructure/road/geometry"
+	"traffic/core/utils/maths"
 )
 
 func validateTrumpet(p map[string]float64) error {
@@ -36,9 +37,9 @@ func (b *builder) trumpet() {
 	}
 	r, o, split, port, branch, station := p["loop_radius"], p["carriageway_offset"], p["mainline_station"], p["mainline_portal"], p["branch_portal"], p["branch_station"]
 	angle := p["rotation_radians"]
-	base := func(p road.Vec3) road.Vec3 { return rotate(p, angle, b.in.Center.XY()) }
-	frame := func(w, e, s string, y, x float64) func(road.Vec3) road.Vec3 {
-		return b.boundaryMap([3]string{b.in.ID + "_" + w, b.in.ID + "_" + e, b.in.ID + "_" + s}, [3]road.Vec3{v(-port, y), v(port, y), v(x, branch)}, base)
+	base := func(p maths.Vec3) maths.Vec3 { return rotate(p, angle, b.in.Center.XY()) }
+	frame := func(w, e, s string, y, x float64) func(maths.Vec3) maths.Vec3 {
+		return b.boundaryMap([3]string{b.in.ID + "_" + w, b.in.ID + "_" + e, b.in.ID + "_" + s}, [3]maths.Vec3{v(-port, y), v(port, y), v(x, branch)}, base)
 	}
 	westSouth := frame("W_in", "E_out", "S_out", o, -o)
 	southEast := frame("W_in", "E_out", "S_in", o, o)
@@ -60,7 +61,7 @@ func (b *builder) trumpet() {
 	ss, sm := n("S_split", o, station, 0), n("S_merge", -o, station, 0)
 	nb, ne := n("North_bridge_start", o, p["bridge_start"], 1), n("North_bridge_end", o, p["bridge_end"], 1)
 	sb, se := n("South_bridge_start", -o, -r-o, 1), n("South_bridge_end", -o, p["bridge_start"], 1)
-	add := func(a, c string, lanes int, role, structure string, curves []road.Curve3D) string {
+	add := func(a, c string, lanes int, role, structure string, curves []geometry.Curve) string {
 		speed := 80.
 		switch role {
 		case "semi_direct_ramp":
@@ -73,8 +74,8 @@ func (b *builder) trumpet() {
 		if len(curves) > 0 {
 			first, last := curves[0], curves[len(curves)-1]
 			// Match the two receiving carriageways, including their independent bearings.
-			tangent := func(from, to string) road.Vec3 { return b.nodes[to].Position.Sub(b.nodes[from].Position).XY().Unit() }
-			var ta, tb road.Vec3
+			tangent := func(from, to string) maths.Vec3 { return b.nodes[to].Position.Sub(b.nodes[from].Position).XY().Unit() }
+			var ta, tb maths.Vec3
 			switch a {
 			case ws:
 				ta, tb = tangent(wi, ws), tangent(sm, so)

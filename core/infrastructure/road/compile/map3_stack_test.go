@@ -1,4 +1,4 @@
-package model
+package compile
 
 import (
 	"math"
@@ -7,7 +7,7 @@ import (
 )
 
 func TestMap3DirectionalStackAndAccess(t *testing.T) {
-	c, e := LoadConfig("../../../public/example/Map3/road.json")
+	c, e := LoadConfig("../../../../public/example/Map3/road.json")
 	if e != nil {
 		t.Fatal(e)
 	}

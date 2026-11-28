@@ -6,6 +6,9 @@ import (
 	"reflect"
 	"testing"
 	roadapi "traffic/api/road"
+	roadcompile "traffic/core/infrastructure/road/compile"
+	"traffic/core/infrastructure/road/junction"
+	"traffic/core/infrastructure/road/signals"
 
 	model "traffic/core/infrastructure/road"
 )
@@ -16,7 +19,7 @@ func routingFixture(t *testing.T) (*model.Graph, *Planner) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	g, err := model.BuildGraph(c)
+	g, err := roadcompile.BuildGraph(c)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -187,9 +190,9 @@ func TestHierarchyEndpointsCyclesAndCosts(t *testing.T) {
 func TestMacroTransferRequiresRealLaneConnection(t *testing.T) {
 	// The internal road receives lane 0 but can only exit from lane 1. A
 	// port-only/all-to-all graph would incorrectly declare this always reachable.
-	g := &model.Graph{Interchanges: []model.Interchange{{ID: "X"}}, Ways: map[string]*model.Way{}, Intersections: map[string]*model.Intersection{}, Outgoing: map[string][]*model.Way{}}
+	g := &model.Graph{Interchanges: []model.Interchange{{ID: "X"}}, Ways: map[string]*model.Way{}, Intersections: map[string]*junction.Intersection{}, Outgoing: map[string][]*model.Way{}}
 	for _, id := range []string{"A", "in", "out", "B"} {
-		g.Intersections[id] = &model.Intersection{ID: id}
+		g.Intersections[id] = &junction.Intersection{IntersectionConfig: junction.IntersectionConfig{ID: id}}
 	}
 	g.Intersections["in"].Interchange = "X"
 	g.Intersections["out"].Interchange = "X"
@@ -202,7 +205,7 @@ func TestMacroTransferRequiresRealLaneConnection(t *testing.T) {
 		if i == 1 {
 			from, to, lane = "inside", "exit", 1
 		}
-		g.Intersections[node].TrafficControl = model.TrafficControl{Phases: []model.TrafficPhaseConfig{{AllowedMovements: []model.TrafficMovementConfig{{FromWayID: from, ToWayID: to, FromLanes: []int{lane}, ToLanes: []int{0}, LaneConnections: []model.LaneConnectionConfig{{FromLane: lane, ToLane: 0}}}}}}}
+		g.Intersections[node].TrafficControl = signals.TrafficControl{Phases: []signals.TrafficPhaseConfig{{AllowedMovements: []signals.TrafficMovementConfig{{FromWayID: from, ToWayID: to, FromLanes: []int{lane}, ToLanes: []int{0}, LaneConnections: []signals.LaneConnectionConfig{{FromLane: lane, ToLane: 0}}}}}}}
 	}
 	p := NewPlanner(g)
 	req := Request{Start: "entry", Finish: "exit", StartLane: 0}

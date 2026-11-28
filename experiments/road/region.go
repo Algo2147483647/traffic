@@ -5,15 +5,16 @@ import (
 	"fmt"
 	"math"
 	"sort"
-	m "traffic/core/infrastructure/road"
 	"traffic/core/infrastructure/road/geometry"
+	"traffic/core/infrastructure/road/junction"
+	"traffic/core/utils/maths"
 )
 
 // NewRegion builds a single constrained contour in the approaches' local plane,
 // then triangulates its XYZ boundary. Traffic phases are deliberately not inputs.
-func NewRegion() m.RegionGenerator {
-	return func(ctx context.Context, r m.RegionRequest) (m.JunctionRegion, error) {
-		out := m.JunctionRegion{ID: r.ID, Kind: "junction", Trims: map[string]float64{}}
+func NewRegion() junction.RegionGenerator {
+	return func(ctx context.Context, r junction.RegionRequest) (junction.JunctionRegion, error) {
+		out := junction.JunctionRegion{ID: r.ID, Kind: "junction", Trims: map[string]float64{}}
 		if err := ctx.Err(); err != nil {
 			return out, err
 		}
@@ -86,7 +87,7 @@ func NewRegion() m.RegionGenerator {
 		if r.ClassifyOnly {
 			return out, nil
 		}
-		limit := func(p m.RegionPort) float64 {
+		limit := func(p junction.RegionPort) float64 {
 			if p.MaxTrim > 0 {
 				return p.MaxTrim
 			}
@@ -111,7 +112,7 @@ func NewRegion() m.RegionGenerator {
 						ae, be := a.Edges(sa), b.Edges(sb)
 						ac, bc := ae[0].Add(ae[len(ae)-1]).Mul(.5), be[0].Add(be[len(be)-1]).Mul(.5)
 						direction := a.Path.Sample(sa).Tangent.Add(b.Path.Sample(sb).Tangent).Unit()
-						side := m.Vec3{Z: 1}.Cross(direction).Unit()
+						side := maths.Vec3{Z: 1}.Cross(direction).Unit()
 						gap := math.Abs(bc.Sub(ac).Dot(side)) - (ae[0].Sub(ae[len(ae)-1]).Length()+be[0].Sub(be[len(be)-1]).Length())/2
 						if gap < .5 {
 							separated = false
@@ -125,20 +126,20 @@ func NewRegion() m.RegionGenerator {
 			}
 		}
 		type point struct {
-			v    m.Vec3
+			v    maths.Vec3
 			x, y float64
-			dir  m.Vec3
+			dir  maths.Vec3
 			port int
 		}
 		points := []point{}
-		normal := m.Vec3{}
+		normal := maths.Vec3{}
 		for _, p := range r.Ports {
 			normal = normal.Add(p.Path.Sample(p.Station(0)).Normal)
 		}
 		normal = normal.Unit()
-		u := m.Vec3{X: 1}
+		u := maths.Vec3{X: 1}
 		if math.Abs(normal.X) > .9 {
-			u = m.Vec3{Y: 1}
+			u = maths.Vec3{Y: 1}
 		}
 		u = u.Sub(normal.Mul(u.Dot(normal))).Unit()
 		v := normal.Cross(u).Unit()
@@ -191,15 +192,15 @@ func NewRegion() m.RegionGenerator {
 		for i, a := range contour {
 			b := contour[(i+1)%len(contour)]
 			mouth := a.port == b.port || a.dir.Dot(b.dir) > .97
-			segment := m.RegionBoundary{Mouth: mouth, Points: []m.Vec3{a.v}}
+			segment := junction.RegionBoundary{Mouth: mouth, Points: []maths.Vec3{a.v}}
 			if !mouth {
 				h := math.Min(a.v.Sub(b.v).Length()*.9, distance*1.5)
 				// Bound each endpoint handle independently in the local chart. A long
 				// merge must not pull the outside curb across through lanes.
 				chord := b.v.Sub(a.v)
-				limitHandle := func(tangent m.Vec3) float64 {
+				limitHandle := func(tangent maths.Vec3) float64 {
 					value := h
-					for _, axis := range []m.Vec3{u, v} {
+					for _, axis := range []maths.Vec3{u, v} {
 						span, component := chord.Dot(axis), tangent.Dot(axis)
 						if span*component > 1e-10 {
 							value = math.Min(value, math.Abs(span/component)*2.0)
@@ -208,7 +209,7 @@ func NewRegion() m.RegionGenerator {
 					return value
 				}
 				da, db := a.dir.Mul(-1), b.dir
-				curve := geometry.Quintic(a.v, b.v, da.Mul(limitHandle(da)), db.Mul(limitHandle(db)), m.Vec3{}, m.Vec3{})
+				curve := geometry.Quintic(a.v, b.v, da.Mul(limitHandle(da)), db.Mul(limitHandle(db)), maths.Vec3{}, maths.Vec3{})
 				count := int(math.Max(2, math.Ceil(a.v.Sub(b.v).Length()/1.5)))
 				for j := 1; j < count; j++ {
 					p, _, _ := curve.Eval(float64(j) / float64(count))

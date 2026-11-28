@@ -1,4 +1,4 @@
-package model
+package compile
 
 import (
 	"math"
@@ -7,7 +7,7 @@ import (
 )
 
 func TestRadialMap1GeometryAndReachability(t *testing.T) {
-	c, e := LoadConfig("../../testdata/legacy_maps/Map1/road.json")
+	c, e := LoadConfig("../../../testdata/legacy_maps/Map1/road.json")
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -66,7 +66,7 @@ func TestRadialMap1GeometryAndReachability(t *testing.T) {
 }
 
 func TestRadialMap1CornerEntriesAndUndergroundSeparation(t *testing.T) {
-	c, e := LoadConfig("../../testdata/legacy_maps/Map1/road.json")
+	c, e := LoadConfig("../../../testdata/legacy_maps/Map1/road.json")
 	if e != nil {
 		t.Fatal(e)
 	}

@@ -3,13 +3,15 @@ package interchange
 import (
 	"context"
 	road "traffic/core/infrastructure/road"
+	"traffic/core/infrastructure/road/junction"
+	"traffic/core/infrastructure/road/signals"
 	"traffic/core/utils/clone"
 )
 
 // NewConnections supplies the same lane-continuity algorithm to offline city
 // assemblers, after all external approach roads have been attached.
-func NewConnections() func(context.Context, road.CityConfig) ([]road.IntersectionConfig, error) {
-	return func(ctx context.Context, city road.CityConfig) ([]road.IntersectionConfig, error) {
+func NewConnections() func(context.Context, road.CityConfig) ([]junction.IntersectionConfig, error) {
+	return func(ctx context.Context, city road.CityConfig) ([]junction.IntersectionConfig, error) {
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
@@ -49,9 +51,9 @@ func compileFlow(c *road.CityConfig) {
 				if a.From == b.To {
 					continue
 				}
-				m := road.TrafficMovementConfig{FromWayID: a.ID, ToWayID: b.ID}
+				m := signals.TrafficMovementConfig{FromWayID: a.ID, ToWayID: b.ID}
 				add := func(x, y int) {
-					m.LaneConnections = append(m.LaneConnections, road.LaneConnectionConfig{FromLane: x, ToLane: y})
+					m.LaneConnections = append(m.LaneConnections, signals.LaneConnectionConfig{FromLane: x, ToLane: y})
 					has := func(vs []int, v int) bool {
 						for _, x := range vs {
 							if x == v {

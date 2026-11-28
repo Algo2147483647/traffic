@@ -4,7 +4,7 @@ import (
 	"testing"
 	defaults "traffic/api/protocol/config"
 	roadapi "traffic/api/road"
-	model "traffic/core/infrastructure/road"
+	roadcompile "traffic/core/infrastructure/road/compile"
 )
 
 func TestTaxiOriginalMap(t *testing.T) {
@@ -12,7 +12,7 @@ func TestTaxiOriginalMap(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	g, e := model.BuildGraph(c)
+	g, e := roadcompile.BuildGraph(c)
 	if e != nil {
 		t.Fatal(e)
 	}

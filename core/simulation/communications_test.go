@@ -6,7 +6,8 @@ import (
 	roadapi "traffic/api/road"
 	"traffic/core/foundation"
 	infra "traffic/core/infrastructure/communications"
-	model "traffic/core/infrastructure/road"
+	roadcompile "traffic/core/infrastructure/road/compile"
+
 	"traffic/core/operations/demand"
 	rail "traffic/core/operations/metro"
 	road "traffic/core/road_scheduling"
@@ -29,7 +30,7 @@ func TestMap1RadioObservationsAndMapSwitch(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	g, e := model.BuildGraph(c)
+	g, e := roadcompile.BuildGraph(c)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -88,7 +89,7 @@ func TestMap1RadioObservationsAndMapSwitch(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	g2, e := model.BuildGraph(c2)
+	g2, e := roadcompile.BuildGraph(c2)
 	if e != nil {
 		t.Fatal(e)
 	}

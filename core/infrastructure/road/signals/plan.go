@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"sort"
+	"traffic/core/config"
 	"traffic/core/utils/maths"
 )
 
@@ -14,7 +15,7 @@ type phaseDraft struct {
 }
 
 // Plan consumes accepted explicit movements or generates movements from open lanes.
-func Plan(intersection *Intersection, input TrafficControlConfig, incoming, outgoing []*Way, rules MovementRulesConfig, drivingSide string, intersectionRadius float64) (TrafficControl, error) {
+func Plan(intersection *Intersection, input TrafficControlConfig, incoming, outgoing []*Way, rules config.MovementRulesConfig, drivingSide string, intersectionRadius float64) (TrafficControl, error) {
 	if input.Mode == "flow" {
 		phase := TrafficPhaseConfig{ID: "flow", Name: "Merge / diverge", DurationSeconds: 3600, MinGreenSeconds: 3600, MaxGreenSeconds: 3600}
 		for _, w := range incoming {
@@ -141,7 +142,7 @@ func CompleteMovement(m TrafficMovementConfig, from, to *Way, side string) Traff
 	return m
 }
 
-func generateTrafficPhases(intersection *Intersection, incoming, outgoing []*Way, rules MovementRulesConfig, drivingSide string, intersectionRadius float64) []TrafficPhaseConfig {
+func generateTrafficPhases(intersection *Intersection, incoming, outgoing []*Way, rules config.MovementRulesConfig, drivingSide string, intersectionRadius float64) []TrafficPhaseConfig {
 	if len(incoming) == 0 {
 		return nil
 	}
@@ -770,7 +771,7 @@ func classLabel(class string) string {
 	return string(class[0]-32) + class[1:]
 }
 
-func ClassifyMovement(from, to *Way, rules MovementRulesConfig) string {
+func ClassifyMovement(from, to *Way, rules config.MovementRulesConfig) string {
 	angle := movementAngle(from, to)
 	throughTolerance := rules.ThroughToleranceDegrees * math.Pi / 180
 	uTurnTolerance := rules.UTurnToleranceDegrees * math.Pi / 180
@@ -806,7 +807,7 @@ type approachMovementTarget struct {
 // approach at once. Lane zero is the driver's leftmost lane. Target directions
 // are therefore ordered by signed angle from visual left to right, which is
 // clockwise in the simulator's screen-oriented coordinate system.
-func MakeApproachMovements(from *Way, outgoing []*Way, rules MovementRulesConfig, drivingSide string) []TrafficMovementConfig {
+func MakeApproachMovements(from *Way, outgoing []*Way, rules config.MovementRulesConfig, drivingSide string) []TrafficMovementConfig {
 	targets := make([]approachMovementTarget, 0, len(outgoing))
 	for _, to := range outgoing {
 		turn := ClassifyMovement(from, to, rules)
@@ -1186,18 +1187,18 @@ func lanesOverlap(a, b []int) bool {
 }
 
 // connectorPath is the XY projection of the same spatial path used by vehicles.
-func connectorSpatialPath(from, to *Way, connection LaneConnectionConfig, radius float64) []Vec3 {
+func connectorSpatialPath(from, to *Way, connection LaneConnectionConfig, radius float64) []maths.Vec3 {
 	return from.PathTo(to.ID, connection.FromLane, connection.ToLane, radius)
 }
-func connectorPath(from, to *Way, connection LaneConnectionConfig, radius float64) []Vec3 {
+func connectorPath(from, to *Way, connection LaneConnectionConfig, radius float64) []maths.Vec3 {
 	spatial := connectorSpatialPath(from, to, connection, radius)
-	out := make([]Vec3, len(spatial))
+	out := make([]maths.Vec3, len(spatial))
 	for i, p := range spatial {
 		out[i] = p.XY()
 	}
 	return out
 }
-func SpatialPathsConflict(a, b []Vec3, lateral, vertical float64) bool {
+func SpatialPathsConflict(a, b []maths.Vec3, lateral, vertical float64) bool {
 	for i := 1; i < len(a); i++ {
 		for j := 1; j < len(b); j++ {
 			u, v, d := maths.ClosestXY(a[i-1], a[i], b[j-1], b[j])
@@ -1214,7 +1215,7 @@ func SpatialPathsConflict(a, b []Vec3, lateral, vertical float64) bool {
 	return false
 }
 
-func polylinesWithin(a, b []Vec3, clearance float64) bool {
+func polylinesWithin(a, b []maths.Vec3, clearance float64) bool {
 	clearanceSquared := clearance * clearance
 	for first := 0; first+1 < len(a); first++ {
 		for second := 0; second+1 < len(b); second++ {

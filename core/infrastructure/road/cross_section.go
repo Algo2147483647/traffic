@@ -3,6 +3,8 @@ package model
 import (
 	"math"
 	"sort"
+	"traffic/core/infrastructure/road/geometry"
+	"traffic/core/utils/maths"
 )
 
 // CrossSection uses reference arc station (metres), stable left-to-right lane
@@ -12,10 +14,6 @@ type CrossSection struct {
 	S      float64   `json:"s"`
 	Offset float64   `json:"offset"`
 	Widths []float64 `json:"lane_widths"`
-}
-type SurfaceSection struct {
-	S     float64 `json:"s"`
-	Edges []Vec3  `json:"edges"`
 }
 
 func (w *Way) SectionAt(s float64) CrossSection {
@@ -91,13 +89,13 @@ func (w *Way) LaneEnd(s float64, lane int) float64 {
 	}
 	return w.Length
 }
-func (w *Way) LanePoint(s, lane float64) Vec3 {
+func (w *Way) LanePoint(s, lane float64) maths.Vec3 {
 	if len(w.Surface) > 0 {
 		i := sort.Search(len(w.Surface), func(i int) bool { return w.Surface[i].S >= s })
 		lane = math.Max(0, math.Min(float64(w.Lanes-1), lane))
 		lo := int(lane)
 		hi := min(lo+1, w.Lanes-1)
-		center := func(section SurfaceSection) Vec3 {
+		center := func(section geometry.SurfaceSection) maths.Vec3 {
 			a := section.Edges[lo].Add(section.Edges[lo+1]).Mul(.5)
 			b := section.Edges[hi].Add(section.Edges[hi+1]).Mul(.5)
 			return a.Mul(1 - (lane - float64(lo))).Add(b.Mul(lane - float64(lo)))
@@ -161,7 +159,7 @@ func (w *Way) compileSurface() {
 	w.Surface = nil
 	for _, p := range w.Spatial.Samples {
 		c := w.SectionAt(p.S)
-		section := SurfaceSection{S: p.S}
+		section := geometry.SurfaceSection{S: p.S}
 		offset := c.Offset - c.Width()/2
 		section.Edges = append(section.Edges, p.Position.Add(p.Lateral.Mul(offset)))
 		for _, width := range c.Widths {
@@ -185,13 +183,13 @@ func (w *Way) LaneSpanWidth(s float64, lanes []int) float64 {
 	}
 	return v
 }
-func (w *Way) LaneSpanPose(s float64, lanes []int) Pose3D {
+func (w *Way) LaneSpanPose(s float64, lanes []int) geometry.Pose3D {
 	lo, hi := lanes[0], lanes[0]
 	for _, l := range lanes {
 		lo = min(lo, l)
 		hi = max(hi, l)
 	}
-	center := func(s float64) Vec3 {
+	center := func(s float64) maths.Vec3 {
 		p := w.Spatial.Sample(s)
 		c := w.SectionAt(s)
 		left := c.Offset - c.Width()/2

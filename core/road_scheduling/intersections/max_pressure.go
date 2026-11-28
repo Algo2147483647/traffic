@@ -4,7 +4,7 @@ import (
 	"math"
 	"traffic/core/utils/maths"
 
-	model "traffic/core/infrastructure/road"
+	"traffic/core/infrastructure/road/signals"
 )
 
 const PressureEpsilon = 1e-9
@@ -44,14 +44,14 @@ type QueueSnapshot struct {
 
 // MovementPressure exposes the terms used to score one permitted movement.
 type MovementPressure struct {
-	FromWayID       string                       `json:"from_way_id"`
-	ToWayID         string                       `json:"to_way_id"`
-	FromLanes       []int                        `json:"from_lanes"`
-	ToLanes         []int                        `json:"to_lanes"`
-	LaneConnections []model.LaneConnectionConfig `json:"lane_connections"`
-	IncomingQueue   float64                      `json:"incoming_queue"`
-	OutgoingQueue   float64                      `json:"outgoing_queue"`
-	Pressure        float64                      `json:"pressure"`
+	FromWayID       string                         `json:"from_way_id"`
+	ToWayID         string                         `json:"to_way_id"`
+	FromLanes       []int                          `json:"from_lanes"`
+	ToLanes         []int                          `json:"to_lanes"`
+	LaneConnections []signals.LaneConnectionConfig `json:"lane_connections"`
+	IncomingQueue   float64                        `json:"incoming_queue"`
+	OutgoingQueue   float64                        `json:"outgoing_queue"`
+	Pressure        float64                        `json:"pressure"`
 }
 
 // PhasePressure is the complete max-pressure evaluation of one feasible
@@ -95,7 +95,7 @@ type MaxPressureScheduler struct{}
 // Equal maxima use cyclic configured order beginning after previouslyServed.
 // Thus ties are reproducible while zero-demand operation still visits phases
 // fairly. With an invalid previouslyServed index, configured index zero wins.
-func (MaxPressureScheduler) Evaluate(control model.TrafficControl, queues QueueSnapshot, previouslyServed int) PressureDecision {
+func (MaxPressureScheduler) Evaluate(control signals.TrafficControl, queues QueueSnapshot, previouslyServed int) PressureDecision {
 	evaluations := make([]PhasePressure, len(control.Phases))
 	for index, phase := range control.Phases {
 		evaluation := PhasePressure{
@@ -111,7 +111,7 @@ func (MaxPressureScheduler) Evaluate(control model.TrafficControl, queues QueueS
 			evaluation.Movements = append(evaluation.Movements, MovementPressure{
 				FromWayID: movement.FromWayID, ToWayID: movement.ToWayID,
 				FromLanes: append([]int(nil), movement.FromLanes...), ToLanes: append([]int(nil), movement.ToLanes...),
-				LaneConnections: append([]model.LaneConnectionConfig(nil), movement.LaneConnections...),
+				LaneConnections: append([]signals.LaneConnectionConfig(nil), movement.LaneConnections...),
 				IncomingQueue:   incoming, OutgoingQueue: outgoing, Pressure: pressure,
 			})
 		}
@@ -131,13 +131,13 @@ func (MaxPressureScheduler) Evaluate(control model.TrafficControl, queues QueueS
 // once and treats its displayed receiving connectors as alternatives; otherwise
 // a turn that can reach four lanes would incorrectly count every vehicle four
 // times.
-func PressureMovements(movements []model.TrafficMovementConfig) []model.TrafficMovementConfig {
+func PressureMovements(movements []signals.TrafficMovementConfig) []signals.TrafficMovementConfig {
 	type movementKey struct {
 		fromWayID string
 		toWayID   string
 		fromLane  int
 	}
-	result := make([]model.TrafficMovementConfig, 0, len(movements))
+	result := make([]signals.TrafficMovementConfig, 0, len(movements))
 	indices := make(map[movementKey]int)
 	pairs := make(map[movementKey]map[[2]int]bool)
 	for _, movement := range movements {
@@ -172,7 +172,7 @@ func PressureMovements(movements []model.TrafficMovementConfig) []model.TrafficM
 	return result
 }
 
-func MovementQueueTerms(queues QueueSnapshot, movement model.TrafficMovementConfig) (incoming, outgoing, pressure float64) {
+func MovementQueueTerms(queues QueueSnapshot, movement signals.TrafficMovementConfig) (incoming, outgoing, pressure float64) {
 	// Preserve the aggregate interpretation for legacy values assembled without
 	// lane connections. Graph-built controls always use the exact branch below.
 	if len(movement.LaneConnections) == 0 {
@@ -229,7 +229,7 @@ func TargetLaneQueue(queues QueueSnapshot, wayID string, targets []int) float64 
 	return queue / float64(count)
 }
 
-func MovementIncomingQueue(queues QueueSnapshot, movement model.TrafficMovementConfig) float64 {
+func MovementIncomingQueue(queues QueueSnapshot, movement signals.TrafficMovementConfig) float64 {
 	queue := 0.0
 	seen := make(map[int]bool, len(movement.FromLanes))
 	for _, lane := range movement.FromLanes {
@@ -244,7 +244,7 @@ func MovementIncomingQueue(queues QueueSnapshot, movement model.TrafficMovementC
 	return queue
 }
 
-func MovementOutgoingQueue(queues QueueSnapshot, movement model.TrafficMovementConfig) float64 {
+func MovementOutgoingQueue(queues QueueSnapshot, movement signals.TrafficMovementConfig) float64 {
 	queue := 0.0
 	lanes := 0
 	seen := make(map[int]bool, len(movement.ToLanes))

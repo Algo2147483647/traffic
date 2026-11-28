@@ -3,6 +3,7 @@ package model
 import (
 	"fmt"
 	"math"
+	"traffic/core/infrastructure/road/junction"
 	"traffic/core/utils/maths"
 )
 
@@ -10,12 +11,12 @@ import (
 // junction, against trimmed road decks and other independently owned regions.
 func AuditRegionClearance(g *Graph, clearance, thickness float64) error {
 	type facet struct {
-		p     [3]Vec3
+		p     [3]maths.Vec3
 		owner string
 	}
 	facets := []facet{}
 	bins := map[[2]int][]int{}
-	cells := func(p [3]Vec3, visit func([2]int)) {
+	cells := func(p [3]maths.Vec3, visit func([2]int)) {
 		minX, maxX, minY, maxY := p[0].X, p[0].X, p[0].Y, p[0].Y
 		for _, v := range p[1:] {
 			minX = math.Min(minX, v.X)
@@ -29,7 +30,7 @@ func AuditRegionClearance(g *Graph, clearance, thickness float64) error {
 			}
 		}
 	}
-	check := func(p [3]Vec3, owner string, skip func(string) bool) error {
+	check := func(p [3]maths.Vec3, owner string, skip func(string) bool) error {
 		checked := map[int]bool{}
 		var failure error
 		cells(p, func(key [2]int) {
@@ -73,7 +74,7 @@ func AuditRegionClearance(g *Graph, clearance, thickness float64) error {
 			continue
 		}
 		for _, indices := range n.Region.Triangles {
-			p := [3]Vec3{n.Region.Vertices[indices[0]], n.Region.Vertices[indices[1]], n.Region.Vertices[indices[2]]}
+			p := [3]maths.Vec3{n.Region.Vertices[indices[0]], n.Region.Vertices[indices[1]], n.Region.Vertices[indices[2]]}
 			if e := check(p, n.ID, func(id string) bool { return id == n.ID }); e != nil {
 				return e
 			}
@@ -94,13 +95,13 @@ func AuditRegionClearance(g *Graph, clearance, thickness float64) error {
 			}
 		}
 		stations = append(stations, to)
-		port := RegionPort{Surface: w.Surface}
+		port := junction.RegionPort{Surface: w.Surface}
 		for i := 1; i < len(stations); i++ {
 			a, b := port.Edges(stations[i-1]), port.Edges(stations[i])
 			if len(a) < 2 || len(b) < 2 {
 				continue
 			}
-			for _, p := range [][3]Vec3{{a[0], b[0], b[len(b)-1]}, {a[0], b[len(b)-1], a[len(a)-1]}} {
+			for _, p := range [][3]maths.Vec3{{a[0], b[0], b[len(b)-1]}, {a[0], b[len(b)-1], a[len(a)-1]}} {
 				if e := check(p, w.ID, func(id string) bool { return id == w.From || id == w.To }); e != nil {
 					return e
 				}

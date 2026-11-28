@@ -3,7 +3,7 @@ package roadscheduling
 import (
 	"math"
 	"testing"
-	model "traffic/core/infrastructure/road"
+	"traffic/core/utils/maths"
 )
 
 func TestWalkingSpeedControl(t *testing.T) {
@@ -11,7 +11,7 @@ func TestWalkingSpeedControl(t *testing.T) {
 	if e := s.Execute(Command{Kind: "set_walk_speed", Value: 1.8}); e != nil {
 		t.Fatal(e)
 	}
-	p := &personState{state: "walking_to_destination", position: model.Vec3{}, walkTarget: model.Vec3{X: 100}}
+	p := &personState{state: "walking_to_destination", position: maths.Vec3{}, walkTarget: maths.Vec3{X: 100}}
 	s.advanceWalking(p, .5)
 	if math.Abs(p.position.X-.9) > 1e-8 {
 		t.Fatal(p.position)

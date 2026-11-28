@@ -239,9 +239,29 @@ export interface FoundationStamp {
   "topology": number;
 }
 
+export interface GeometryPath3D {
+  "length": number;
+  "samples": Array<GeometryPose3D>;
+}
+
 export interface GeometryPose {
   "position": MathsVec3;
   "heading": number;
+}
+
+export interface GeometryPose3D {
+  "s": number;
+  "position": MathsVec3;
+  "tangent": MathsVec3;
+  "lateral": MathsVec3;
+  "normal": MathsVec3;
+  "grade": number;
+  "curvature": number;
+}
+
+export interface GeometrySurfaceSection {
+  "s": number;
+  "edges": Array<MathsVec3>;
 }
 
 export interface InterchangeNode {
@@ -274,6 +294,58 @@ export interface IntersectionsPhasePressure {
   "outgoing_queue": number;
   "pressure": number;
   "movements": Array<IntersectionsMovementPressure>;
+}
+
+export interface JunctionApproach {
+  "way_id": string;
+  "direction": string;
+  "lanes": number;
+  "transform": Array<Array<number>>;
+  "sub_segments": Array<JunctionSubSegment>;
+}
+
+export interface JunctionIntersection {
+  "region"?: JunctionJunctionRegion;
+  "spatial_connections": Array<JunctionSpatialConnection>;
+  "kind": string;
+  "interchange"?: string;
+  "id": string;
+  "name": string;
+  "position": MathsVec3;
+  "transform": Array<Array<number>>;
+  "approaches": Array<JunctionApproach>;
+  "traffic_control": SignalsTrafficControl;
+}
+
+export interface JunctionJunctionRegion {
+  "id": string;
+  "kind": string;
+  "trims": Record<string, number>;
+  "vertices": Array<MathsVec3>;
+  "triangles": Array<Array<number>>;
+  "boundary": Array<JunctionRegionBoundary>;
+}
+
+export interface JunctionRegionBoundary {
+  "points": Array<MathsVec3>;
+  "mouth": boolean;
+}
+
+export interface JunctionSpatialConnection {
+  "from_way_id": string;
+  "to_way_id": string;
+  "from_lane": number;
+  "to_lane": number;
+  "path": GeometryPath3D;
+}
+
+export interface JunctionSubSegment {
+  "id": string;
+  "lane": number;
+  "start": MathsVec3;
+  "end": MathsVec3;
+  "length": number;
+  "transform": Array<Array<number>>;
 }
 
 export interface MathsVec3 {
@@ -459,14 +531,6 @@ export interface MetroView {
   "departures": number;
 }
 
-export interface RoadApproach {
-  "way_id": string;
-  "direction": string;
-  "lanes": number;
-  "transform": Array<Array<number>>;
-  "sub_segments": Array<RoadSubSegment>;
-}
-
 export interface RoadCrossSection {
   "s": number;
   "offset": number;
@@ -496,54 +560,12 @@ export interface RoadInterchangeRoute {
   "way_ids": Array<string>;
 }
 
-export interface RoadIntersection {
-  "region"?: RoadJunctionRegion;
-  "spatial_connections": Array<RoadSpatialConnection>;
-  "kind": string;
-  "interchange"?: string;
-  "id": string;
-  "name": string;
-  "position": MathsVec3;
-  "transform": Array<Array<number>>;
-  "approaches": Array<RoadApproach>;
-  "traffic_control": SignalsTrafficControl;
-}
-
-export interface RoadJunctionRegion {
-  "id": string;
-  "kind": string;
-  "trims": Record<string, number>;
-  "vertices": Array<MathsVec3>;
-  "triangles": Array<Array<number>>;
-  "boundary": Array<RoadRegionBoundary>;
-}
-
 export interface RoadLayoutMetrics {
   "envelope_area_m2": number;
   "ramp_length_m": number;
   "max_grade": number;
   "min_radius_m": number;
   "candidates": number;
-}
-
-export interface RoadPath3D {
-  "length": number;
-  "samples": Array<RoadPose3D>;
-}
-
-export interface RoadPose3D {
-  "s": number;
-  "position": MathsVec3;
-  "tangent": MathsVec3;
-  "lateral": MathsVec3;
-  "normal": MathsVec3;
-  "grade": number;
-  "curvature": number;
-}
-
-export interface RoadRegionBoundary {
-  "points": Array<MathsVec3>;
-  "mouth": boolean;
 }
 
 export interface RoadSchedulingAlgorithmChoice {
@@ -579,7 +601,7 @@ export interface RoadSchedulingCityView {
   "movement_rules": ConfigMovementRulesConfig;
   "bounds": ConfigBounds;
   "simulation": ConfigSimulationConfig;
-  "intersections": Array<RoadIntersection>;
+  "intersections": Array<JunctionIntersection>;
   "ways": Array<RoadWay>;
   "edges": Array<RoadEdge>;
 }
@@ -621,7 +643,7 @@ export interface RoadSchedulingMovement {
 }
 
 export interface RoadSchedulingPerson {
-  "pose_3d": RoadPose3D;
+  "pose_3d": GeometryPose3D;
   "journey_id"?: number;
   "entity": FoundationEntityRef;
   "structure": string;
@@ -745,7 +767,7 @@ export interface RoadSegment {
   "end": MathsVec3;
   "length": number;
   "transform": Array<Array<number>>;
-  "sub_segments": Array<RoadSubSegment>;
+  "sub_segments": Array<JunctionSubSegment>;
 }
 
 export interface RoadSpatialAudit {
@@ -756,32 +778,10 @@ export interface RoadSpatialAudit {
   "min_radius_m": number;
 }
 
-export interface RoadSpatialConnection {
-  "from_way_id": string;
-  "to_way_id": string;
-  "from_lane": number;
-  "to_lane": number;
-  "path": RoadPath3D;
-}
-
-export interface RoadSubSegment {
-  "id": string;
-  "lane": number;
-  "start": MathsVec3;
-  "end": MathsVec3;
-  "length": number;
-  "transform": Array<Array<number>>;
-}
-
-export interface RoadSurfaceSection {
-  "s": number;
-  "edges": Array<MathsVec3>;
-}
-
 export interface RoadWay {
   "cross_sections": Array<RoadCrossSection>;
-  "surface": Array<RoadSurfaceSection>;
-  "spatial": RoadPath3D;
+  "surface": Array<GeometrySurfaceSection>;
+  "spatial": GeometryPath3D;
   "start_trim": number;
   "end_trim": number;
   "trip_access": boolean;

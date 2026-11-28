@@ -4,7 +4,8 @@ import (
 	"math"
 	"testing"
 	roadapi "traffic/api/road"
-	model "traffic/core/infrastructure/road"
+	roadcompile "traffic/core/infrastructure/road/compile"
+
 	"traffic/core/operations/demand"
 )
 
@@ -13,7 +14,7 @@ func TestWorldCoordinatesModesAndPreservesTasks(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	g, e := model.BuildGraph(c)
+	g, e := roadcompile.BuildGraph(c)
 	if e != nil {
 		t.Fatal(e)
 	}

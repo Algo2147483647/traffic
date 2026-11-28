@@ -3,47 +3,27 @@ package model
 import (
 	"sync"
 	"traffic/core/config"
-	"traffic/core/infrastructure/road/signals"
+	"traffic/core/infrastructure/road/geometry"
+	"traffic/core/infrastructure/road/junction"
 	"traffic/core/utils/maths"
 )
 
-// Compatibility names; the mathematical types are owned by utils/maths.
-type Matrix3 = maths.Matrix3
-
-type Bounds = config.Bounds
-
-type SimulationConfig = config.SimulationConfig
-
-type TrafficPhaseConfig = signals.TrafficPhaseConfig
-type LaneConnectionConfig = signals.LaneConnectionConfig
-type TrafficMovementConfig = signals.TrafficMovementConfig
-type TrafficControlConfig = signals.TrafficControlConfig
-
-type IntersectionConfig struct {
-	Interchange string `json:"interchange,omitempty"`
-	ID          string `json:"id"`
-	Name        string `json:"name"`
-	Position    Vec3   `json:"position"`
-
-	Traffic TrafficControlConfig `json:"traffic_control,omitempty"`
-}
-
 type WayConfig struct {
-	CrossSections []CrossSection `json:"cross_sections,omitempty"`
-	Alignment     []Curve3D      `json:"alignment_3d,omitempty"`
-	TripAccess    *bool          `json:"trip_access,omitempty"`
-	Role          string         `json:"role,omitempty"`
-	Geometry      string         `json:"geometry,omitempty"`
-	Structure     string         `json:"structure,omitempty"`
-	ID            string         `json:"id"`
-	Name          string         `json:"name"`
-	From          string         `json:"from"`
-	To            string         `json:"to"`
-	Lanes         int            `json:"lanes"`
-	LaneWidth     float64        `json:"lane_width"`
-	SpeedLimit    float64        `json:"speed_limit"`
-	RoadClass     string         `json:"road_class,omitempty"`
-	Demand        float64        `json:"demand_weight,omitempty"`
+	CrossSections []CrossSection   `json:"cross_sections,omitempty"`
+	Alignment     []geometry.Curve `json:"alignment_3d,omitempty"`
+	TripAccess    *bool            `json:"trip_access,omitempty"`
+	Role          string           `json:"role,omitempty"`
+	Geometry      string           `json:"geometry,omitempty"`
+	Structure     string           `json:"structure,omitempty"`
+	ID            string           `json:"id"`
+	Name          string           `json:"name"`
+	From          string           `json:"from"`
+	To            string           `json:"to"`
+	Lanes         int              `json:"lanes"`
+	LaneWidth     float64          `json:"lane_width"`
+	SpeedLimit    float64          `json:"speed_limit"`
+	RoadClass     string           `json:"road_class,omitempty"`
+	Demand        float64          `json:"demand_weight,omitempty"`
 }
 
 const (
@@ -53,7 +33,6 @@ const (
 
 // MovementRulesConfig controls the geometry-only classification used when a
 // city does not provide an explicit signal movement plan.
-type MovementRulesConfig = config.MovementRulesConfig
 
 // CityConfig is the JSON input contract for the simulator.
 type InterchangeRoute struct {
@@ -75,99 +54,66 @@ type Interchange struct {
 	ID     string             `json:"id"`
 	Name   string             `json:"name"`
 	Type   string             `json:"type"`
-	Center Vec3               `json:"center"`
+	Center maths.Vec3         `json:"center"`
 	Routes []InterchangeRoute `json:"routes"`
 }
 
 type CityConfig struct {
 	ConnectorLimits ConnectorLimits `json:"connector_constraints"`
 
-	RegionGenerator    RegionGenerator      `json:"-"`
-	SchemaVersion      string               `json:"schema_version,omitempty"`
-	SpatialConstraints SpatialConstraints   `json:"spatial_constraints"`
-	GeometryAlgorithm  string               `json:"geometry_algorithm,omitempty"`
-	PhaseAlgorithm     string               `json:"phase_algorithm,omitempty"`
-	WorldUnitsPerKM    float64              `json:"world_units_per_km"`
-	Interchanges       []Interchange        `json:"interchanges,omitempty"`
-	Name               string               `json:"name"`
-	Description        string               `json:"description"`
-	DrivingSide        string               `json:"driving_side"`
-	MovementRules      MovementRulesConfig  `json:"movement_rules"`
-	Bounds             Bounds               `json:"bounds"`
-	Simulation         SimulationConfig     `json:"simulation"`
-	Intersections      []IntersectionConfig `json:"intersections"`
-	Ways               []WayConfig          `json:"ways"`
-}
-
-type SubSegment struct {
-	ID        string  `json:"id"`
-	Lane      int     `json:"lane"`
-	Start     Vec3    `json:"start"`
-	End       Vec3    `json:"end"`
-	Length    float64 `json:"length"`
-	Transform Matrix3 `json:"transform"`
+	RegionGenerator    junction.RegionGenerator     `json:"-"`
+	SchemaVersion      string                       `json:"schema_version,omitempty"`
+	SpatialConstraints SpatialConstraints           `json:"spatial_constraints"`
+	GeometryAlgorithm  string                       `json:"geometry_algorithm,omitempty"`
+	PhaseAlgorithm     string                       `json:"phase_algorithm,omitempty"`
+	WorldUnitsPerKM    float64                      `json:"world_units_per_km"`
+	Interchanges       InterchangeConfigs           `json:"interchanges,omitempty"`
+	Name               string                       `json:"name"`
+	Description        string                       `json:"description"`
+	DrivingSide        string                       `json:"driving_side"`
+	MovementRules      config.MovementRulesConfig   `json:"movement_rules"`
+	Bounds             config.Bounds                `json:"bounds"`
+	Simulation         config.SimulationConfig      `json:"simulation"`
+	Intersections      junction.IntersectionConfigs `json:"intersections"`
+	Ways               []WayConfig                  `json:"ways"`
 }
 
 type Segment struct {
-	ID          string       `json:"id"`
-	WayID       string       `json:"way_id"`
-	Index       int          `json:"index"`
-	Start       Vec3         `json:"start"`
-	End         Vec3         `json:"end"`
-	Length      float64      `json:"length"`
-	Transform   Matrix3      `json:"transform"`
-	SubSegments []SubSegment `json:"sub_segments"`
+	ID          string                `json:"id"`
+	WayID       string                `json:"way_id"`
+	Index       int                   `json:"index"`
+	Start       maths.Vec3            `json:"start"`
+	End         maths.Vec3            `json:"end"`
+	Length      float64               `json:"length"`
+	Transform   maths.Matrix3         `json:"transform"`
+	SubSegments []junction.SubSegment `json:"sub_segments"`
 }
-
-type Approach struct {
-	WayID       string       `json:"way_id"`
-	Direction   string       `json:"direction"`
-	Lanes       int          `json:"lanes"`
-	Transform   Matrix3      `json:"transform"`
-	SubSegments []SubSegment `json:"sub_segments"`
-}
-
-type Intersection struct {
-	Region             *JunctionRegion     `json:"region,omitempty"`
-	SpatialConnections []SpatialConnection `json:"spatial_connections"`
-	Kind               string              `json:"kind"`
-
-	Interchange    string         `json:"interchange,omitempty"`
-	ID             string         `json:"id"`
-	Name           string         `json:"name"`
-	Position       Vec3           `json:"position"`
-	Transform      Matrix3        `json:"transform"`
-	Approaches     []Approach     `json:"approaches"`
-	TrafficControl TrafficControl `json:"traffic_control"`
-}
-
-type TrafficControl = signals.TrafficControl
 
 type Way struct {
 	connectorLimits ConnectorLimits
-	CrossSections   []CrossSection   `json:"cross_sections"`
-	Surface         []SurfaceSection `json:"surface"`
-	connectorCache  map[connectorKey]Path3D
-	exitRegion      *JunctionRegion
+	CrossSections   []CrossSection            `json:"cross_sections"`
+	Surface         []geometry.SurfaceSection `json:"surface"`
+	connectorCache  map[connectorKey]geometry.Path3D
+	exitRegion      *junction.JunctionRegion
 	geometrySealed  bool
 	laneCumulative  [][]float64
 
-	Spatial    Path3D  `json:"spatial"`
-	StartTrim  float64 `json:"start_trim"`
-	EndTrim    float64 `json:"end_trim"`
-	TripAccess bool    `json:"trip_access"`
-	Role       string  `json:"role,omitempty"`
-	Geometry   string  `json:"geometry,omitempty"`
-	Structure  string  `json:"structure"`
+	Spatial    geometry.Path3D `json:"spatial"`
+	StartTrim  float64         `json:"start_trim"`
+	EndTrim    float64         `json:"end_trim"`
+	TripAccess bool            `json:"trip_access"`
+	Role       string          `json:"role,omitempty"`
+	Geometry   string          `json:"geometry,omitempty"`
+	Structure  string          `json:"structure"`
 
-	StartPosition Vec3    `json:"start_position"`
-	EndPosition   Vec3    `json:"end_position"`
-	ID            string  `json:"id"`
-	Name          string  `json:"name"`
-	From          string  `json:"from"`
-	To            string  `json:"to"`
-	Lanes         int     `json:"lanes"`
-	LaneWidth     float64 `json:"lane_width"`
+	StartPosition maths.Vec3 `json:"start_position"`
+	EndPosition   maths.Vec3 `json:"end_position"`
+	ID            string     `json:"id"`
+	Name          string     `json:"name"`
+	From          string     `json:"from"`
+	To            string     `json:"to"`
+	Lanes         int        `json:"lanes"`
+	LaneWidth     float64    `json:"lane_width"`
 	// CarriagewayOffset separates opposite directed ways while keeping every
 	// lane transform relative to the configured road centre line.
 	CarriagewayOffset float64 `json:"carriageway_offset"`
@@ -195,17 +141,17 @@ type Graph struct {
 	SpatialAudit SpatialAudit `json:"spatial_audit"`
 
 	derived         sync.Map
-	WorldUnitsPerKM float64                  `json:"world_units_per_km"`
-	Interchanges    []Interchange            `json:"interchanges,omitempty"`
-	Name            string                   `json:"name"`
-	Description     string                   `json:"description"`
-	DrivingSide     string                   `json:"driving_side"`
-	MovementRules   MovementRulesConfig      `json:"movement_rules"`
-	Bounds          Bounds                   `json:"bounds"`
-	Simulation      SimulationConfig         `json:"simulation"`
-	Intersections   map[string]*Intersection `json:"intersections"`
-	Ways            map[string]*Way          `json:"ways"`
-	Edges           []Edge                   `json:"edges"`
-	Outgoing        map[string][]*Way        `json:"-"`
-	Incoming        map[string][]*Way        `json:"-"`
+	WorldUnitsPerKM float64                           `json:"world_units_per_km"`
+	Interchanges    []Interchange                     `json:"interchanges,omitempty"`
+	Name            string                            `json:"name"`
+	Description     string                            `json:"description"`
+	DrivingSide     string                            `json:"driving_side"`
+	MovementRules   config.MovementRulesConfig        `json:"movement_rules"`
+	Bounds          config.Bounds                     `json:"bounds"`
+	Simulation      config.SimulationConfig           `json:"simulation"`
+	Intersections   map[string]*junction.Intersection `json:"intersections"`
+	Ways            map[string]*Way                   `json:"ways"`
+	Edges           []Edge                            `json:"edges"`
+	Outgoing        map[string][]*Way                 `json:"-"`
+	Incoming        map[string][]*Way                 `json:"-"`
 }

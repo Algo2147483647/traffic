@@ -3,6 +3,7 @@ package model
 import (
 	"fmt"
 	"math"
+	"traffic/core/infrastructure/road/geometry"
 	"traffic/core/utils/maths"
 )
 
@@ -26,7 +27,7 @@ func AuditSpatial(g *Graph, minClearance, deckThickness float64) (SpatialAudit, 
 	report := SpatialAudit{MinClearance: math.Inf(1), MinRadius: math.Inf(1)}
 	type segment struct {
 		w     *Way
-		a, b  Pose3D
+		a, b  geometry.Pose3D
 		index int
 		width float64
 	}

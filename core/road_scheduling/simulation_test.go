@@ -7,19 +7,24 @@ import (
 	"strings"
 	"testing"
 	roadapi "traffic/api/road"
+	"traffic/core/config"
 	"traffic/core/foundation"
+	roadcompile "traffic/core/infrastructure/road/compile"
+	"traffic/core/infrastructure/road/junction"
+	"traffic/core/infrastructure/road/signals"
+	"traffic/core/utils/maths"
 
 	model "traffic/core/infrastructure/road"
 )
 
 func simulationGraph(t *testing.T) *model.Graph {
 	t.Helper()
-	graph, err := model.BuildGraph(model.CityConfig{
-		Name: "Queue City", Bounds: model.Bounds{MaxX: 120, MaxY: 80},
-		Simulation: model.SimulationConfig{People: 4, TickMS: 50, WalkSpeed: 10, DriveSpeed: 20, SafeGap: 10, VehicleSize: 4, Seed: 1},
-		Intersections: []model.IntersectionConfig{
-			{ID: "A", Position: model.Vec3{X: 10, Y: 40}},
-			{ID: "B", Position: model.Vec3{X: 110, Y: 40}},
+	graph, err := roadcompile.BuildGraph(model.CityConfig{
+		Name: "Queue City", Bounds: config.Bounds{MaxX: 120, MaxY: 80},
+		Simulation: config.SimulationConfig{People: 4, TickMS: 50, WalkSpeed: 10, DriveSpeed: 20, SafeGap: 10, VehicleSize: 4, Seed: 1},
+		Intersections: []junction.IntersectionConfig{
+			{ID: "A", Position: maths.Vec3{X: 10, Y: 40}},
+			{ID: "B", Position: maths.Vec3{X: 110, Y: 40}},
 		},
 		Ways: []model.WayConfig{
 			{ID: "AB", From: "A", To: "B", Lanes: 1, LaneWidth: 4, SpeedLimit: 20},
@@ -34,14 +39,14 @@ func simulationGraph(t *testing.T) *model.Graph {
 
 func multiLaneGraph(t *testing.T) *model.Graph {
 	t.Helper()
-	graph, err := model.BuildGraph(model.CityConfig{
-		Name: "Lane Change City", Bounds: model.Bounds{MaxX: 700, MaxY: 400},
-		Simulation: model.SimulationConfig{People: 1, TickMS: 50, WalkSpeed: 10, DriveSpeed: 20, SafeGap: 10, VehicleSize: 4, Intersection: 22, Seed: 2},
-		Intersections: []model.IntersectionConfig{
-			{ID: "A", Position: model.Vec3{X: 20, Y: 200}},
-			{ID: "B", Position: model.Vec3{X: 620, Y: 200}},
-			{ID: "N", Position: model.Vec3{X: 620, Y: 20}},
-			{ID: "S", Position: model.Vec3{X: 620, Y: 380}},
+	graph, err := roadcompile.BuildGraph(model.CityConfig{
+		Name: "Lane Change City", Bounds: config.Bounds{MaxX: 700, MaxY: 400},
+		Simulation: config.SimulationConfig{People: 1, TickMS: 50, WalkSpeed: 10, DriveSpeed: 20, SafeGap: 10, VehicleSize: 4, Intersection: 22, Seed: 2},
+		Intersections: []junction.IntersectionConfig{
+			{ID: "A", Position: maths.Vec3{X: 20, Y: 200}},
+			{ID: "B", Position: maths.Vec3{X: 620, Y: 200}},
+			{ID: "N", Position: maths.Vec3{X: 620, Y: 20}},
+			{ID: "S", Position: maths.Vec3{X: 620, Y: 380}},
 		},
 		Ways: []model.WayConfig{
 			{ID: "AB", From: "A", To: "B", Lanes: 3, LaneWidth: 7, SpeedLimit: 20},
@@ -83,8 +88,8 @@ func TestPeopleWalkToNearestWayThenDrive(t *testing.T) {
 func TestFollowerWaitsForVehicleAhead(t *testing.T) {
 	simulation := New(simulationGraph(t))
 	simulation.people = []*personState{
-		{id: 1, state: "driving", wayID: "AB", along: 50, heading: model.Vec3{X: 1}},
-		{id: 2, state: "driving", wayID: "AB", along: 40, heading: model.Vec3{X: 1}},
+		{id: 1, state: "driving", wayID: "AB", along: 50, heading: maths.Vec3{X: 1}},
+		{id: 2, state: "driving", wayID: "AB", along: 40, heading: maths.Vec3{X: 1}},
 	}
 	simulation.advanceLocked(.1)
 	leader, follower := simulation.people[0], simulation.people[1]
@@ -119,8 +124,8 @@ func TestRuntimeVehicleSpacingIsApplied(t *testing.T) {
 	simulation := New(simulationGraph(t))
 	simulation.SetSpacing(30)
 	simulation.people = []*personState{
-		{id: 1, state: "driving", wayID: "AB", along: 70, route: []string{"AB"}, destinationAlong: 90, heading: model.Vec3{X: 1}},
-		{id: 2, state: "driving", wayID: "AB", along: 45, route: []string{"AB"}, destinationAlong: 90, heading: model.Vec3{X: 1}},
+		{id: 1, state: "driving", wayID: "AB", along: 70, route: []string{"AB"}, destinationAlong: 90, heading: maths.Vec3{X: 1}},
+		{id: 2, state: "driving", wayID: "AB", along: 45, route: []string{"AB"}, destinationAlong: 90, heading: maths.Vec3{X: 1}},
 	}
 	simulation.advanceLocked(.1)
 	if simulation.people[1].speed != 0 || simulation.Snapshot().Spacing.SafeGap != 30 {
@@ -204,21 +209,21 @@ func TestPersonCompletesVehicleAndFinalWalkingLegs(t *testing.T) {
 }
 
 func TestVehicleWaitsForRedSignal(t *testing.T) {
-	cfg := model.CityConfig{Name: "Signal City", Bounds: model.Bounds{MaxX: 120, MaxY: 80}, Simulation: model.SimulationConfig{People: 1, DriveSpeed: 20, Intersection: 22},
-		Intersections: []model.IntersectionConfig{
-			{ID: "A", Position: model.Vec3{X: 10, Y: 40}},
-			{ID: "B", Position: model.Vec3{X: 110, Y: 40}, Traffic: model.TrafficControlConfig{Phases: []model.TrafficPhaseConfig{
+	cfg := model.CityConfig{Name: "Signal City", Bounds: config.Bounds{MaxX: 120, MaxY: 80}, Simulation: config.SimulationConfig{People: 1, DriveSpeed: 20, Intersection: 22},
+		Intersections: []junction.IntersectionConfig{
+			{ID: "A", Position: maths.Vec3{X: 10, Y: 40}},
+			{ID: "B", Position: maths.Vec3{X: 110, Y: 40}, Traffic: signals.TrafficControlConfig{Phases: []signals.TrafficPhaseConfig{
 				{ID: "red", DurationSeconds: 5}, {ID: "green", DurationSeconds: 5, AllowedIncoming: []string{"AB"}},
 			}}},
 		},
 		Ways: []model.WayConfig{{ID: "AB", From: "A", To: "B", Lanes: 1}, {ID: "BA", From: "B", To: "A", Lanes: 1}},
 	}
-	graph, err := model.BuildGraph(cfg)
+	graph, err := roadcompile.BuildGraph(cfg)
 	if err != nil {
 		t.Fatal(err)
 	}
 	simulation := New(graph)
-	simulation.people = []*personState{{id: 1, state: "driving", wayID: "AB", lane: 0, along: 78, route: []string{"AB", "BA"}, destinationAlong: 40, heading: model.Vec3{X: 1}}}
+	simulation.people = []*personState{{id: 1, state: "driving", wayID: "AB", lane: 0, along: 78, route: []string{"AB", "BA"}, destinationAlong: 40, heading: maths.Vec3{X: 1}}}
 	simulation.advanceLocked(.1)
 	if simulation.people[0].waitingSignal != "B" || simulation.people[0].routeIndex != 0 {
 		t.Fatalf("vehicle crossed red signal: %+v", simulation.people[0])
@@ -341,15 +346,15 @@ func TestIntersectionWaitsWhenAllReceivingLanesAreFull(t *testing.T) {
 }
 
 func TestCongestionRerouteAvoidsBlockedImmediateWay(t *testing.T) {
-	graph, err := model.BuildGraph(model.CityConfig{
-		Name: "Reroute City", Bounds: model.Bounds{MaxX: 320, MaxY: 220},
-		Simulation: model.SimulationConfig{People: 1, DriveSpeed: 20, SafeGap: 10, VehicleSize: 4, Intersection: 18},
-		Intersections: []model.IntersectionConfig{
-			{ID: "A", Position: model.Vec3{X: 10, Y: 100}},
-			{ID: "B", Position: model.Vec3{X: 90, Y: 100}},
-			{ID: "C", Position: model.Vec3{X: 160, Y: 190}},
-			{ID: "D", Position: model.Vec3{X: 230, Y: 100}},
-			{ID: "E", Position: model.Vec3{X: 310, Y: 100}},
+	graph, err := roadcompile.BuildGraph(model.CityConfig{
+		Name: "Reroute City", Bounds: config.Bounds{MaxX: 320, MaxY: 220},
+		Simulation: config.SimulationConfig{People: 1, DriveSpeed: 20, SafeGap: 10, VehicleSize: 4, Intersection: 18},
+		Intersections: []junction.IntersectionConfig{
+			{ID: "A", Position: maths.Vec3{X: 10, Y: 100}},
+			{ID: "B", Position: maths.Vec3{X: 90, Y: 100}},
+			{ID: "C", Position: maths.Vec3{X: 160, Y: 190}},
+			{ID: "D", Position: maths.Vec3{X: 230, Y: 100}},
+			{ID: "E", Position: maths.Vec3{X: 310, Y: 100}},
 		},
 		Ways: []model.WayConfig{
 			{ID: "AB", From: "A", To: "B", Lanes: 1, SpeedLimit: 20},
@@ -383,7 +388,7 @@ func TestCongestionRerouteAvoidsBlockedImmediateWay(t *testing.T) {
 func TestPersonWaitsOffRoadUntilOriginLaneHasStorage(t *testing.T) {
 	simulation := New(simulationGraph(t))
 	entrant := &personState{
-		id: 1, state: "walking_to_lane", position: model.Vec3{X: 40, Y: 40}, walkTarget: model.Vec3{X: 40, Y: 40},
+		id: 1, state: "walking_to_lane", position: maths.Vec3{X: 40, Y: 40}, walkTarget: maths.Vec3{X: 40, Y: 40},
 		route: []string{"AB"}, lane: 0, lanePosition: 0, along: 30,
 	}
 	blocker := &personState{id: 2, state: "waiting", wayID: "AB", lane: 0, lanePosition: 0, along: 35}
@@ -570,7 +575,7 @@ func TestAdaptiveSignalExtendsGapsOutAndHonorsMaximumGreen(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	graph, err := model.BuildGraph(config)
+	graph, err := roadcompile.BuildGraph(config)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -664,15 +669,15 @@ func TestSimulationRejectsNonFiniteClockDeltas(t *testing.T) {
 	}
 }
 
-func signalStateTestControl() model.TrafficControl {
-	phases := make([]model.TrafficPhaseConfig, 3)
+func signalStateTestControl() signals.TrafficControl {
+	phases := make([]signals.TrafficPhaseConfig, 3)
 	for index := range phases {
-		phases[index] = model.TrafficPhaseConfig{
+		phases[index] = signals.TrafficPhaseConfig{
 			ID: fmt.Sprintf("phase-%d", index), DurationSeconds: 2, MinGreenSeconds: 1, MaxGreenSeconds: 2,
 			AmberSeconds: .5, AllRedSeconds: .5,
 		}
 	}
-	return model.TrafficControl{Phases: phases}
+	return signals.TrafficControl{Phases: phases}
 }
 
 func TestAdaptiveControllerImprovesSeededMeridianDemand(t *testing.T) {
@@ -681,11 +686,11 @@ func TestAdaptiveControllerImprovesSeededMeridianDemand(t *testing.T) {
 		t.Fatal(err)
 	}
 	config.Simulation.ArrivalDwell = 181
-	fixedGraph, err := model.BuildGraph(config)
+	fixedGraph, err := roadcompile.BuildGraph(config)
 	if err != nil {
 		t.Fatal(err)
 	}
-	adaptiveGraph, err := model.BuildGraph(config)
+	adaptiveGraph, err := roadcompile.BuildGraph(config)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -710,7 +715,7 @@ func TestMeridianRemainsLiveUnderLongRunningClosedLoad(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	graph, err := model.BuildGraph(config)
+	graph, err := roadcompile.BuildGraph(config)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -736,7 +741,7 @@ func TestAdaptiveSignalsCycleEveryPhaseWithoutDemand(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	graph, err := model.BuildGraph(config)
+	graph, err := roadcompile.BuildGraph(config)
 	if err != nil {
 		t.Fatal(err)
 	}

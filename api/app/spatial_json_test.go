@@ -42,8 +42,8 @@ func TestSpatialCityJSON(t *testing.T) {
 	}
 	var doc map[string]any
 	json.Unmarshal(data, &doc)
-	nodes := doc["intersections"].([]any)
-	position := nodes[0].(map[string]any)["position"].(map[string]any)
+	nodes := doc["intersections"].(map[string]any)
+	position := nodes[c.Intersections[0].ID].(map[string]any)["position"].(map[string]any)
 	delete(position, "z")
 	bad, _ := json.Marshal(doc)
 	if json.Unmarshal(bad, &restored) == nil {

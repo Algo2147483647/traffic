@@ -2,7 +2,13 @@ package roadscheduling
 
 import (
 	"testing"
+	"traffic/core/config"
 	model "traffic/core/infrastructure/road"
+	roadcompile "traffic/core/infrastructure/road/compile"
+	"traffic/core/infrastructure/road/geometry"
+	"traffic/core/infrastructure/road/junction"
+	"traffic/core/infrastructure/road/signals"
+	"traffic/core/utils/maths"
 )
 
 func TestTaperMergeAndClosedLaneEntry(t *testing.T) {
@@ -30,15 +36,15 @@ func TestTaperMergeAndClosedLaneEntry(t *testing.T) {
 }
 
 func TestTaperVehicleCompletesMerge(t *testing.T) {
-	c := model.CityConfig{Name: "Taper", Bounds: model.Bounds{MinY: -20, MaxX: 500, MaxY: 20}, Simulation: model.SimulationConfig{People: 1, Intersection: 15, VehicleSize: 4, SafeGap: 2.5}, Intersections: []model.IntersectionConfig{
-		{ID: "A", Position: model.Vec3{}},
-		{ID: "B", Position: model.Vec3{X: 300}, Traffic: model.TrafficControlConfig{Mode: "flow", Connections: []model.TrafficMovementConfig{{FromWayID: "AB", ToWayID: "BC", FromLanes: []int{1}, ToLanes: []int{0}, LaneConnections: []model.LaneConnectionConfig{{FromLane: 1, ToLane: 0}}, Turn: "through"}}}},
-		{ID: "C", Position: model.Vec3{X: 500}},
+	c := model.CityConfig{Name: "Taper", Bounds: config.Bounds{MinY: -20, MaxX: 500, MaxY: 20}, Simulation: config.SimulationConfig{People: 1, Intersection: 15, VehicleSize: 4, SafeGap: 2.5}, Intersections: []junction.IntersectionConfig{
+		{ID: "A", Position: maths.Vec3{}},
+		{ID: "B", Position: maths.Vec3{X: 300}, Traffic: signals.TrafficControlConfig{Mode: "flow", Connections: []signals.TrafficMovementConfig{{FromWayID: "AB", ToWayID: "BC", FromLanes: []int{1}, ToLanes: []int{0}, LaneConnections: []signals.LaneConnectionConfig{{FromLane: 1, ToLane: 0}}, Turn: "through"}}}},
+		{ID: "C", Position: maths.Vec3{X: 500}},
 	}, Ways: []model.WayConfig{
-		{ID: "AB", From: "A", To: "B", Lanes: 2, LaneWidth: 3.5, SpeedLimit: 15, Alignment: []model.Curve3D{{Controls: []model.Vec3{{}, {X: 300}}}}, CrossSections: []model.CrossSection{{S: 0, Widths: []float64{3.5, 3.5}}, {S: 150, Widths: []float64{3.5, 3.5}}, {S: 250, Offset: 1.75, Widths: []float64{0, 3.5}}, {S: 300, Offset: 1.75, Widths: []float64{0, 3.5}}}},
-		{ID: "BC", From: "B", To: "C", Lanes: 1, LaneWidth: 3.5, SpeedLimit: 15, Alignment: []model.Curve3D{{Controls: []model.Vec3{{X: 300, Y: 1.75}, {X: 500, Y: 1.75}}}}},
+		{ID: "AB", From: "A", To: "B", Lanes: 2, LaneWidth: 3.5, SpeedLimit: 15, Alignment: []geometry.Curve{{Controls: []maths.Vec3{{}, {X: 300}}}}, CrossSections: []model.CrossSection{{S: 0, Widths: []float64{3.5, 3.5}}, {S: 150, Widths: []float64{3.5, 3.5}}, {S: 250, Offset: 1.75, Widths: []float64{0, 3.5}}, {S: 300, Offset: 1.75, Widths: []float64{0, 3.5}}}},
+		{ID: "BC", From: "B", To: "C", Lanes: 1, LaneWidth: 3.5, SpeedLimit: 15, Alignment: []geometry.Curve{{Controls: []maths.Vec3{{X: 300, Y: 1.75}, {X: 500, Y: 1.75}}}}},
 	}}
-	g, e := model.BuildGraph(c)
+	g, e := roadcompile.BuildGraph(c)
 	if e != nil {
 		t.Fatal(e)
 	}

@@ -4,7 +4,8 @@ import (
 	"math"
 	"traffic/core/road_scheduling/intersections"
 
-	model "traffic/core/infrastructure/road"
+	"traffic/core/infrastructure/road/junction"
+	"traffic/core/infrastructure/road/signals"
 )
 
 const (
@@ -90,7 +91,7 @@ func (s *Simulation) updateSignalsLocked(dt float64) {
 	}
 }
 
-func (s *Simulation) advanceSignalLocked(control model.TrafficControl, runtime *signalRuntime, dt float64) {
+func (s *Simulation) advanceSignalLocked(control signals.TrafficControl, runtime *signalRuntime, dt float64) {
 	if runtime == nil || len(control.Phases) == 0 || runtime.PhaseIndex < 0 || runtime.PhaseIndex >= len(control.Phases) {
 		return
 	}
@@ -161,7 +162,7 @@ func (s *Simulation) advancePhaseRedElapsed(runtime *signalRuntime, dt float64) 
 	}
 }
 
-func (s *Simulation) refreshSignalSelection(control model.TrafficControl, runtime *signalRuntime) {
+func (s *Simulation) refreshSignalSelection(control signals.TrafficControl, runtime *signalRuntime) {
 	runtime.ActivePressure = phasePressureAt(runtime.PhasePressures, runtime.PhaseIndex)
 	runtime.CompetingPressure = maxOtherPressure(runtime.PhasePressures, runtime.PhaseIndex)
 	served := runtime.PhaseIndex
@@ -197,7 +198,7 @@ func phaseExceededMaximumRed(runtime *signalRuntime, phase int, maxRed float64) 
 	return maxRed > 0 && phase >= 0 && phase < len(runtime.PhaseRedElapsed) && runtime.PhaseRedElapsed[phase]+intersections.PressureEpsilon >= maxRed
 }
 
-func (s *Simulation) setAdaptiveGreenTarget(control model.TrafficControl, runtime *signalRuntime, phase model.TrafficPhaseConfig) {
+func (s *Simulation) setAdaptiveGreenTarget(control signals.TrafficControl, runtime *signalRuntime, phase signals.TrafficPhaseConfig) {
 	minimum := phase.MinGreenSeconds
 	if minimum <= 0 {
 		minimum = phase.DurationSeconds
@@ -315,35 +316,35 @@ func (s *Simulation) signalAllowsMovement(intersectionID, fromWayID, toWayID str
 // signalMovement returns only the lane connectors displayed by the active
 // green. Route planning uses the union across all phases, but a vehicle may not
 // select a receiving lane whose connector belongs to a different phase.
-func (s *Simulation) signalMovement(intersectionID, fromWayID, toWayID string, lane int) (model.TrafficMovementConfig, bool) {
+func (s *Simulation) signalMovement(intersectionID, fromWayID, toWayID string, lane int) (signals.TrafficMovementConfig, bool) {
 	intersection := s.graph.Intersections[intersectionID]
 	if intersection == nil {
-		return model.TrafficMovementConfig{}, false
+		return signals.TrafficMovementConfig{}, false
 	}
 	if intersection.TrafficControl.Mode == "flow" && s.policies.FlowPermit != nil && !s.policies.FlowPermit(FlowRequest{intersectionID, fromWayID, toWayID, lane, s.clock.Time}) {
-		return model.TrafficMovementConfig{}, false
+		return signals.TrafficMovementConfig{}, false
 	}
 	runtime := s.signals[intersectionID]
 	if runtime == nil {
 		active := intersection.TrafficControl.Active(s.clock.Time)
 		if active.Stage != "green" {
-			return model.TrafficMovementConfig{}, false
+			return signals.TrafficMovementConfig{}, false
 		}
 		return movementForLaneInPhase(active.Phase, fromWayID, toWayID, lane)
 	}
 	if runtime.Stage != "green" {
-		return model.TrafficMovementConfig{}, false
+		return signals.TrafficMovementConfig{}, false
 	}
 	return movementForLaneInPhase(intersection.TrafficControl.Phases[runtime.PhaseIndex], fromWayID, toWayID, lane)
 }
 
-func phaseForMovementInPhase(phase model.TrafficPhaseConfig, fromWayID, toWayID string, lane int) bool {
+func phaseForMovementInPhase(phase signals.TrafficPhaseConfig, fromWayID, toWayID string, lane int) bool {
 	_, allowed := movementForLaneInPhase(phase, fromWayID, toWayID, lane)
 	return allowed
 }
 
-func movementForLaneInPhase(phase model.TrafficPhaseConfig, fromWayID, toWayID string, lane int) (model.TrafficMovementConfig, bool) {
-	var result model.TrafficMovementConfig
+func movementForLaneInPhase(phase signals.TrafficPhaseConfig, fromWayID, toWayID string, lane int) (signals.TrafficMovementConfig, bool) {
+	var result signals.TrafficMovementConfig
 	seen := make(map[[2]int]bool)
 	for _, movement := range phase.AllowedMovements {
 		if movement.FromWayID != fromWayID || movement.ToWayID != toWayID {
@@ -368,7 +369,7 @@ func movementForLaneInPhase(phase model.TrafficPhaseConfig, fromWayID, toWayID s
 	return result, len(result.LaneConnections) > 0
 }
 
-func (s *Simulation) activeSignal(intersection *model.Intersection) model.ActivePhase {
+func (s *Simulation) activeSignal(intersection *junction.Intersection) signals.ActivePhase {
 	runtime := s.signals[intersection.ID]
 	if runtime == nil {
 		return intersection.TrafficControl.Active(s.clock.Time)
@@ -381,5 +382,5 @@ func (s *Simulation) activeSignal(intersection *model.Intersection) model.Active
 	case "all_red":
 		duration = phase.AllRedSeconds
 	}
-	return model.ActivePhase{Index: runtime.PhaseIndex, Phase: phase, Stage: runtime.Stage, Remaining: math.Max(0, duration-runtime.StageElapsed)}
+	return signals.ActivePhase{Index: runtime.PhaseIndex, Phase: phase, Stage: runtime.Stage, Remaining: math.Max(0, duration-runtime.StageElapsed)}
 }

@@ -3,13 +3,14 @@ package geometry
 import (
 	"fmt"
 	"math"
+	"traffic/core/utils/maths"
 )
 
 // Jet is position, unit tangent and arc-length curvature dT/ds.
-type Jet struct{ Position, Tangent, Curvature Vec3 }
+type Jet struct{ Position, Tangent, Curvature maths.Vec3 }
 type Constraints struct {
 	Surface                      *Surface
-	Contains                     func(Vec3) bool
+	Contains                     func(maths.Vec3) bool
 	MaxGrade, MinRadius, Spacing float64
 }
 
@@ -28,7 +29,7 @@ func Connect(a, b Jet, c Constraints) ([]Curve, error) {
 			return []Curve{root}
 		}
 		p, d, dd := root.Eval(.5)
-		u, v := Vec3{X: 1}, Vec3{Y: 1}
+		u, v := maths.Vec3{X: 1}, maths.Vec3{Y: 1}
 		if c.Surface != nil {
 			u, v = c.Surface.U, c.Surface.V
 		}
@@ -41,7 +42,7 @@ func Connect(a, b Jet, c Constraints) ([]Curve, error) {
 	}
 	score := func(curves []Curve) (float64, bool) {
 		total, bending, variation, penalty := 0., 0., 0., 0.
-		var last Vec3
+		var last maths.Vec3
 		lastK := 0.
 		first := true
 		steps := 64 // Optimization quadrature; final path compilation samples at requested spacing.

@@ -4,33 +4,34 @@ import (
 	"context"
 	"fmt"
 	road "traffic/core/infrastructure/road"
+	"traffic/core/infrastructure/road/junction"
 	"traffic/core/utils/clone"
+	"traffic/core/utils/maths"
 )
 
 // Generator is language-independent capability injection. Implementations own
 // topology and geometry; callers own city assembly and runtime state.
 type Generator func(context.Context, Input) (Result, error)
 type SpatialPort struct {
-	PositionOnly bool      `json:"position_only,omitempty"`
-	ID           string    `json:"id"`
-	Position     road.Vec3 `json:"position"`
-	Forward      road.Vec3 `json:"forward"`
-	Up           road.Vec3 `json:"up"`
-	Lanes        int       `json:"lanes"`
-	LaneWidth    float64   `json:"lane_width"`
+	PositionOnly bool       `json:"position_only,omitempty"`
+	ID           string     `json:"id"`
+	Position     maths.Vec3 `json:"position"`
+	Forward      maths.Vec3 `json:"forward"`
+	Up           maths.Vec3 `json:"up"`
+	Lanes        int        `json:"lanes"`
+	LaneWidth    float64    `json:"lane_width"`
 }
-type Constraints = road.SpatialConstraints
 
 type Input struct {
-	Assess       func(Result) error `json:"-"`
-	Ports        []SpatialPort      `json:"ports,omitempty"`
-	Constraints  Constraints        `json:"constraints"`
-	ID           string             `json:"id"`
-	Type         string             `json:"type"`
-	Center       road.Vec3          `json:"center"`
-	Direction    road.Vec3          `json:"direction"`
-	BoundaryWays []road.WayConfig   `json:"boundary_ways,omitempty"`
-	Conditions   *DesignConditions  `json:"conditions,omitempty"`
+	Assess       func(Result) error      `json:"-"`
+	Ports        []SpatialPort           `json:"ports,omitempty"`
+	Constraints  road.SpatialConstraints `json:"constraints"`
+	ID           string                  `json:"id"`
+	Type         string                  `json:"type"`
+	Center       maths.Vec3              `json:"center"`
+	Direction    maths.Vec3              `json:"direction"`
+	BoundaryWays []road.WayConfig        `json:"boundary_ways,omitempty"`
+	Conditions   *DesignConditions       `json:"conditions,omitempty"`
 }
 
 // DesignConditions describe external boundaries and service requirements, not control points.
@@ -44,14 +45,14 @@ type DesignConditions struct {
 	MainlineLanes     int     `json:"mainline_lanes"`
 	CollectorLanes    int     `json:"collector_lanes,omitempty"`
 }
-type LayoutMetrics = road.LayoutMetrics
+
 type Result struct {
-	SolvedLayout    map[string]float64        `json:"solved_layout,omitempty"`
-	Layout          *LayoutMetrics            `json:"layout,omitempty"`
-	GeometryVersion string                    `json:"geometry_version,omitempty"`
-	Nodes           []road.IntersectionConfig `json:"nodes"`
-	Ways            []road.WayConfig          `json:"ways"`
-	Interchange     road.Interchange          `json:"interchange"`
+	SolvedLayout    map[string]float64            `json:"solved_layout,omitempty"`
+	Layout          *road.LayoutMetrics           `json:"layout,omitempty"`
+	GeometryVersion string                        `json:"geometry_version,omitempty"`
+	Nodes           []junction.IntersectionConfig `json:"nodes"`
+	Ways            []road.WayConfig              `json:"ways"`
+	Interchange     road.Interchange              `json:"interchange"`
 }
 
 // Generate detaches input and rejects malformed local graphs before assembly.

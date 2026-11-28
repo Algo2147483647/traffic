@@ -6,12 +6,13 @@ import (
 	"testing"
 	road "traffic/core/infrastructure/road"
 	contract "traffic/core/infrastructure/road/interchange"
+	"traffic/core/utils/maths"
 )
 
 func TestLayoutSolverIsGenericAndReassessesReuse(t *testing.T) {
 	generate := New()
 	assessments := 0
-	in := contract.Input{ID: "arbitrary", Type: "stack", Center: road.Vec3{X: 1234, Y: -567, Z: 17}, Conditions: &contract.DesignConditions{ApproachReach: 1000, CarriagewayOffset: 9, LaneWidth: 3.5, SpeedKPH: 60, MainlineLanes: 4}, Constraints: contract.Constraints{MaxGrade: .1, MinRadius: 60, MinClearance: 3.8, DeckThickness: .8}}
+	in := contract.Input{ID: "arbitrary", Type: "stack", Center: maths.Vec3{X: 1234, Y: -567, Z: 17}, Conditions: &contract.DesignConditions{ApproachReach: 1000, CarriagewayOffset: 9, LaneWidth: 3.5, SpeedKPH: 60, MainlineLanes: 4}, Constraints: road.SpatialConstraints{MaxGrade: .1, MinRadius: 60, MinClearance: 3.8, DeckThickness: .8}}
 	in.Assess = func(out contract.Result) error { assessments++; return nil }
 	a, e := generate(context.Background(), in)
 	if e != nil {

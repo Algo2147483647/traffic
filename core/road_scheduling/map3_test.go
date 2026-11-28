@@ -4,7 +4,8 @@ import (
 	"testing"
 	defaults "traffic/api/protocol/config"
 	roadapi "traffic/api/road"
-	model "traffic/core/infrastructure/road"
+	roadcompile "traffic/core/infrastructure/road/compile"
+
 	"traffic/core/operations/demand"
 )
 
@@ -14,7 +15,7 @@ func TestRadialMap1TaxiService(t *testing.T) {
 		t.Fatal(e)
 	}
 	c.Simulation.People = 1
-	g, e := model.BuildGraph(c)
+	g, e := roadcompile.BuildGraph(c)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -41,7 +42,7 @@ func TestRadialMap1TunnelVehiclePassage(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	g, e := model.BuildGraph(c)
+	g, e := roadcompile.BuildGraph(c)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -88,7 +89,7 @@ func TestRadialMap1SharedTransferTasksConserved(t *testing.T) {
 		t.Fatal(e)
 	}
 	c.Simulation.People = 1
-	g, e := model.BuildGraph(c)
+	g, e := roadcompile.BuildGraph(c)
 	if e != nil {
 		t.Fatal(e)
 	}

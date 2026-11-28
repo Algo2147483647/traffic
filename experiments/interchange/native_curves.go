@@ -4,49 +4,51 @@ import (
 	"fmt"
 	"math"
 	road "traffic/core/infrastructure/road"
+	"traffic/core/infrastructure/road/geometry"
+	"traffic/core/utils/maths"
 )
 
 // spatialBend constructs all XYZ control points together. Endpoint tangents are
 // horizontal and endpoint second derivatives vanish, allowing smooth road joins.
-func spatialBend(a, b, c, d road.Vec3, za, zd float64, xy func(road.Vec3) road.Vec3) []road.Curve3D {
+func spatialBend(a, b, c, d maths.Vec3, za, zd float64, xy func(maths.Vec3) maths.Vec3) []geometry.Curve {
 	a, b, c, d = xy(a), xy(b), xy(c), xy(d)
-	p, q := road.Vec3{X: a.X, Y: a.Y, Z: za}, road.Vec3{X: d.X, Y: d.Y, Z: zd}
-	u, v := road.Vec3{X: b.X - a.X, Y: b.Y - a.Y}.Mul(.6), road.Vec3{X: d.X - c.X, Y: d.Y - c.Y}.Mul(.6)
-	return []road.Curve3D{{Controls: []road.Vec3{p, p.Add(u), p.Add(u.Mul(2)), q.Sub(v.Mul(2)), q.Sub(v), q}}}
+	p, q := maths.Vec3{X: a.X, Y: a.Y, Z: za}, maths.Vec3{X: d.X, Y: d.Y, Z: zd}
+	u, v := maths.Vec3{X: b.X - a.X, Y: b.Y - a.Y}.Mul(.6), maths.Vec3{X: d.X - c.X, Y: d.Y - c.Y}.Mul(.6)
+	return []geometry.Curve{{Controls: []maths.Vec3{p, p.Add(u), p.Add(u.Mul(2)), q.Sub(v.Mul(2)), q.Sub(v), q}}}
 }
 
 // spatialArc is a piecewise quintic spatial Hermite curve. XYZ derivatives are
 // evaluated analytically before discretisation; no sampled XY geometry is lifted.
-func spatialArc(center road.Vec3, r, start, sweep, za, zb float64, xy func(road.Vec3) road.Vec3) []road.Curve3D {
+func spatialArc(center maths.Vec3, r, start, sweep, za, zb float64, xy func(maths.Vec3) maths.Vec3) []geometry.Curve {
 	n := int(math.Ceil(math.Abs(sweep) / (math.Pi / 4)))
-	out := []road.Curve3D{}
-	origin := xy(road.Vec3{})
-	vector := func(v road.Vec3) road.Vec3 { return xy(v).Sub(origin) }
-	jet := func(t float64) (road.Vec3, road.Vec3, road.Vec3) {
+	out := []geometry.Curve{}
+	origin := xy(maths.Vec3{})
+	vector := func(v maths.Vec3) maths.Vec3 { return xy(v).Sub(origin) }
+	jet := func(t float64) (maths.Vec3, maths.Vec3, maths.Vec3) {
 		angle := start + sweep*t
 		h := t * t * t * (10 + t*(-15+6*t))
 		dh := 30 * t * t * (1 - t) * (1 - t)
 		ddh := 60 * t * (1 - t) * (1 - 2*t)
-		p := xy(center.Add(road.Vec3{X: r * math.Cos(angle), Y: r * math.Sin(angle)}))
-		v := vector(road.Vec3{X: -r * math.Sin(angle) * sweep, Y: r * math.Cos(angle) * sweep})
-		a := vector(road.Vec3{X: -r * math.Cos(angle) * sweep * sweep, Y: -r * math.Sin(angle) * sweep * sweep})
-		return road.Vec3{X: p.X, Y: p.Y, Z: za + (zb-za)*h}, road.Vec3{X: v.X, Y: v.Y, Z: (zb - za) * dh}, road.Vec3{X: a.X, Y: a.Y, Z: (zb - za) * ddh}
+		p := xy(center.Add(maths.Vec3{X: r * math.Cos(angle), Y: r * math.Sin(angle)}))
+		v := vector(maths.Vec3{X: -r * math.Sin(angle) * sweep, Y: r * math.Cos(angle) * sweep})
+		a := vector(maths.Vec3{X: -r * math.Cos(angle) * sweep * sweep, Y: -r * math.Sin(angle) * sweep * sweep})
+		return maths.Vec3{X: p.X, Y: p.Y, Z: za + (zb-za)*h}, maths.Vec3{X: v.X, Y: v.Y, Z: (zb - za) * dh}, maths.Vec3{X: a.X, Y: a.Y, Z: (zb - za) * ddh}
 	}
 	for i := 0; i < n; i++ {
 		dt := 1 / float64(n)
 		a, va, aa := jet(float64(i) * dt)
 		b, vb, ab := jet(float64(i+1) * dt)
 		if i == 0 {
-			aa = road.Vec3{}
+			aa = maths.Vec3{}
 		}
 		if i == n-1 {
-			ab = road.Vec3{}
+			ab = maths.Vec3{}
 		}
 		va = va.Mul(dt)
 		vb = vb.Mul(dt)
 		aa = aa.Mul(dt * dt)
 		ab = ab.Mul(dt * dt)
-		out = append(out, road.Curve3D{Controls: []road.Vec3{a, a.Add(va.Mul(.2)), a.Add(va.Mul(.4)).Add(aa.Mul(.05)), b.Sub(vb.Mul(.4)).Add(ab.Mul(.05)), b.Sub(vb.Mul(.2)), b}})
+		out = append(out, geometry.Curve{Controls: []maths.Vec3{a, a.Add(va.Mul(.2)), a.Add(va.Mul(.4)).Add(aa.Mul(.05)), b.Sub(vb.Mul(.4)).Add(ab.Mul(.05)), b.Sub(vb.Mul(.2)), b}})
 	}
 	return out
 }
@@ -57,14 +59,14 @@ func (b *builder) finishSpatial() error {
 		index[w.ID] = w
 		if len(w.Alignment) == 0 {
 			a, c := b.nodes[w.From], b.nodes[w.To]
-			p, q := road.Vec3{X: a.Position.X, Y: a.Position.Y, Z: a.Position.Z}, road.Vec3{X: c.Position.X, Y: c.Position.Y, Z: c.Position.Z}
-			t := road.Vec3{X: q.X - p.X, Y: q.Y - p.Y}.Unit()
-			w.Alignment = []road.Curve3D{road.QuinticHermite(p, q, t, t, p.Sub(q).Length()/5)}
+			p, q := maths.Vec3{X: a.Position.X, Y: a.Position.Y, Z: a.Position.Z}, maths.Vec3{X: c.Position.X, Y: c.Position.Y, Z: c.Position.Z}
+			t := maths.Vec3{X: q.X - p.X, Y: q.Y - p.Y}.Unit()
+			w.Alignment = []geometry.Curve{road.QuinticHermite(p, q, t, t, p.Sub(q).Length()/5)}
 		}
 	}
 	if b.in.Type != "stack" {
 		for _, port := range b.in.Ports {
-			if !port.Position.Finite() || !port.Forward.Finite() || !port.Up.Finite() || math.Abs(port.Forward.Length()-1) > 1e-5 || port.Up.Sub(road.Vec3{Z: 1}).Length() > 1e-5 {
+			if !port.Position.Finite() || !port.Forward.Finite() || !port.Up.Finite() || math.Abs(port.Forward.Length()-1) > 1e-5 || port.Up.Sub(maths.Vec3{Z: 1}).Length() > 1e-5 {
 				return fmt.Errorf("invalid or banked spatial boundary port %s", port.ID)
 			}
 			found := false
@@ -144,7 +146,7 @@ func (b *builder) finishSpatial() error {
 					t = 0
 				}
 				_, tangent, _ := curve.Eval(t)
-				normal := road.Vec3{X: -tangent.Y, Y: tangent.X}.Unit()
+				normal := maths.Vec3{X: -tangent.Y, Y: tangent.X}.Unit()
 				shift := offset(m.ToLanes, c.Lanes, c.LaneWidth) - offset(m.FromLanes, a.Lanes, a.LaneWidth)
 				if atStart {
 					shift = -shift

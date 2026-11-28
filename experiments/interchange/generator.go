@@ -7,6 +7,8 @@ import (
 
 	road "traffic/core/infrastructure/road"
 	contract "traffic/core/infrastructure/road/interchange"
+	"traffic/core/infrastructure/road/junction"
+	"traffic/core/utils/maths"
 )
 
 // New generates a layout for the supplied boundary roads.
@@ -78,7 +80,7 @@ func buildLayout() func(context.Context, layoutInput) (contract.Result, error) {
 		for i := range in.Ports {
 			in.Ports[i].Position.Z -= zOrigin
 		}
-		b := builder{in: in, nodes: map[string]road.IntersectionConfig{}}
+		b := builder{in: in, nodes: map[string]junction.IntersectionConfig{}}
 		b.out.Interchange = road.Interchange{ID: in.ID, Type: in.Type, Center: in.Center}
 		switch in.Type {
 		case "stack":
@@ -114,14 +116,14 @@ func buildLayout() func(context.Context, layoutInput) (contract.Result, error) {
 }
 
 type builder struct {
-	spatialDirections map[string][2]road.Vec3
+	spatialDirections map[string][2]maths.Vec3
 	in                layoutInput
 	out               contract.Result
-	nodes             map[string]road.IntersectionConfig
+	nodes             map[string]junction.IntersectionConfig
 }
 
-func (b *builder) node(id string, p road.Vec3, z float64, flow bool) string {
-	n := road.IntersectionConfig{ID: id, Name: id, Position: road.Vec3{X: p.X, Y: p.Y, Z: z}, Interchange: b.in.ID}
+func (b *builder) node(id string, p maths.Vec3, z float64, flow bool) string {
+	n := junction.IntersectionConfig{ID: id, Name: id, Position: maths.Vec3{X: p.X, Y: p.Y, Z: z}, Interchange: b.in.ID}
 	if flow {
 		n.Traffic.Mode = "flow"
 	}
@@ -150,8 +152,8 @@ func (b *builder) way(a, c string, lanes int, role string) string {
 	b.out.Ways = append(b.out.Ways, w)
 	return id
 }
-func v(x, y float64) road.Vec3 { return road.Vec3{X: x, Y: y} }
-func rotate(p road.Vec3, a float64, c road.Vec3) road.Vec3 {
+func v(x, y float64) maths.Vec3 { return maths.Vec3{X: x, Y: y} }
+func rotate(p maths.Vec3, a float64, c maths.Vec3) maths.Vec3 {
 	return v(math.Round((c.X+p.X*math.Cos(a)-p.Y*math.Sin(a))*1e5)/1e5, math.Round((c.Y+p.X*math.Sin(a)+p.Y*math.Cos(a))*1e5)/1e5)
 }
 
@@ -165,7 +167,7 @@ func (b *builder) stack() {
 		lanes = 4
 	}
 	portal, s, right, o, deck := p["portal_m"], p["turn_station_m"], p["right_station_m"], p["carriageway_offset_m"], p["deck_spacing_m"]
-	b.spatialDirections = map[string][2]road.Vec3{}
+	b.spatialDirections = map[string][2]maths.Vec3{}
 	arrivals := []string{"W", "N", "E", "S"}
 	departures := []string{"E", "S", "W", "N"}
 	type dir struct {
@@ -220,9 +222,9 @@ func (b *builder) stack() {
 			entry := b.way(d.a, u, 1, "semi_direct_ramp")
 			turnWay := b.way(u, w, 1, "semi_direct_ramp")
 			exit := b.way(w, dirs[target].c, 1, "semi_direct_ramp")
-			b.spatialDirections[entry] = [2]road.Vec3{forward, forward}
-			b.spatialDirections[turnWay] = [2]road.Vec3{forward, onward}
-			b.spatialDirections[exit] = [2]road.Vec3{onward, onward}
+			b.spatialDirections[entry] = [2]maths.Vec3{forward, forward}
+			b.spatialDirections[turnWay] = [2]maths.Vec3{forward, onward}
+			b.spatialDirections[exit] = [2]maths.Vec3{onward, onward}
 			path := []string{entry, turnWay, exit}
 			if d.approach != "" {
 				path = append([]string{d.approach}, path...)
@@ -240,7 +242,7 @@ func (b *builder) diamond() {
 		lanes = 4
 	}
 	end, split, offset, terminal, height := p["portal_m"], p["split_m"], p["carriageway_offset_m"], p["terminal_offset_m"], p["deck_height_m"]
-	xy := func(u, w float64) road.Vec3 {
+	xy := func(u, w float64) maths.Vec3 {
 		d := b.in.Direction
 		return b.in.Center.XY().Add(v(d.X*u-d.Y*w, d.Y*u+d.X*w))
 	}
@@ -252,8 +254,8 @@ func (b *builder) diamond() {
 		}
 		prefix := b.in.ID + "_" + label + "_"
 		base := xy
-		project := b.boundaryMap([3]string{prefix + "in", prefix + "out", prefix + "terminal"}, [3]road.Vec3{v(-sign*end, sign*offset), v(sign*end, sign*offset), v(0, sign*terminal)}, func(p road.Vec3) road.Vec3 { return base(p.X, p.Y) })
-		xy := func(x, y float64) road.Vec3 { return project(v(x, y)) }
+		project := b.boundaryMap([3]string{prefix + "in", prefix + "out", prefix + "terminal"}, [3]maths.Vec3{v(-sign*end, sign*offset), v(sign*end, sign*offset), v(0, sign*terminal)}, func(p maths.Vec3) maths.Vec3 { return base(p.X, p.Y) })
+		xy := func(x, y float64) maths.Vec3 { return project(v(x, y)) }
 		n := func(tag string, u, w, z float64, flow bool) string {
 			return b.node(b.in.ID+"_"+label+"_"+tag, xy(u, w), z, flow)
 		}
@@ -263,7 +265,7 @@ func (b *builder) diamond() {
 		t := n("terminal", 0, sign*terminal, 0, false)
 		off := b.way(u, t, 1, "exit_ramp")
 		on := b.way(t, w, 1, "entry_ramp")
-		transform := func(p road.Vec3) road.Vec3 { return xy(p.X, p.Y) }
+		transform := func(p maths.Vec3) maths.Vec3 { return xy(p.X, p.Y) }
 		b.out.Ways[len(b.out.Ways)-2].Alignment = spatialBend(v(-sign*split, sign*offset), v(-sign*(split-100), sign*offset), v(-sign*80, sign*terminal), v(0, sign*terminal), height, 0, transform)
 		b.out.Ways[len(b.out.Ways)-1].Alignment = spatialBend(v(0, sign*terminal), v(sign*80, sign*terminal), v(sign*(split-100), sign*offset), v(sign*split, sign*offset), 0, height, transform)
 		b.route(label, "terminal "+label, "exit", []string{main[0], off})

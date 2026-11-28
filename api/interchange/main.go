@@ -11,6 +11,7 @@ import (
 	interchangeapi "traffic/api/algorithms/interchange"
 	roadapi "traffic/api/road"
 	road "traffic/core/infrastructure/road"
+	roadcompile "traffic/core/infrastructure/road/compile"
 	contract "traffic/core/infrastructure/road/interchange"
 	native "traffic/experiments/interchange"
 	spatial "traffic/experiments/road"
@@ -52,7 +53,7 @@ func run() error {
 			return err
 		}
 		in.Assess = func(result contract.Result) error {
-			return road.AssessFacility(result.Nodes, result.Ways, in.Constraints, spatial.NewRegion(), 22)
+			return roadcompile.AssessFacility(result.Nodes, result.Ways, in.Constraints, spatial.NewRegion(), 22)
 		}
 		out, err := contract.Generate(context.Background(), interchangeapi.Guard(native.New()), in)
 		if err != nil {

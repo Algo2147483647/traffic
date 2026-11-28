@@ -1,24 +1,25 @@
-package model
+package junction
 
 import (
 	"math"
 	"traffic/core/infrastructure/road/geometry"
+	"traffic/core/utils/maths"
 )
 
-// compileRegionSurface derives a smooth chart from road mouths, then tessellates it.
+// CompileRegionSurface derives a smooth chart from road mouths, then tessellates it.
 // Lane curves and rendering retain the same evaluator; neither reads mesh heights.
-func compileRegionSurface(request RegionRequest, r *JunctionRegion) {
+func CompileRegionSurface(request RegionRequest, r *JunctionRegion) {
 	if len(r.Triangles) == 0 {
 		return
 	}
-	normal := Vec3{}
+	normal := maths.Vec3{}
 	for _, p := range request.Ports {
 		normal = normal.Add(p.Path.Sample(p.Station(r.Trims[p.WayID])).Normal)
 	}
 	normal = normal.Unit()
-	u := Vec3{X: 1}
+	u := maths.Vec3{X: 1}
 	if math.Abs(normal.X) > .9 {
-		u = Vec3{Y: 1}
+		u = maths.Vec3{Y: 1}
 	}
 	u = u.Sub(normal.Mul(u.Dot(normal))).Unit()
 	surface := &geometry.Surface{Origin: request.Position, U: u, V: normal.Cross(u), N: normal}
@@ -33,7 +34,7 @@ func compileRegionSurface(request RegionRequest, r *JunctionRegion) {
 		if n.Dot(normal) < 0 {
 			n = n.Mul(-1)
 		}
-		gradient := Vec3{X: -n.Dot(surface.U) / n.Dot(normal), Y: -n.Dot(surface.V) / n.Dot(normal)}
+		gradient := maths.Vec3{X: -n.Dot(surface.U) / n.Dot(normal), Y: -n.Dot(surface.V) / n.Dot(normal)}
 		lo, hi := math.Max(0, station-.25), math.Min(port.Length, station+.25)
 		p, q := port.Path.Sample(lo), port.Path.Sample(hi)
 		k := q.Tangent.Sub(p.Tangent).Mul(1 / q.Position.Sub(p.Position).Length())
@@ -44,7 +45,7 @@ func compileRegionSurface(request RegionRequest, r *JunctionRegion) {
 	}
 	r.Surface = surface
 	// Boundary samples and interior vertices are all evaluations of the same chart.
-	lift := func(p Vec3) Vec3 { q := surface.Coordinates(p); return surface.Point(q.X, q.Y) }
+	lift := func(p maths.Vec3) maths.Vec3 { q := surface.Coordinates(p); return surface.Point(q.X, q.Y) }
 	for i, p := range r.Vertices {
 		r.Vertices[i] = lift(p)
 	}
@@ -53,7 +54,7 @@ func compileRegionSurface(request RegionRequest, r *JunctionRegion) {
 			r.Boundary[i].Points[j] = lift(p)
 		}
 	}
-	r.footprintVertices = make([]Vec3, len(r.Vertices))
+	r.footprintVertices = make([]maths.Vec3, len(r.Vertices))
 	for i, p := range r.Vertices {
 		r.footprintVertices[i] = surface.Coordinates(p)
 	}

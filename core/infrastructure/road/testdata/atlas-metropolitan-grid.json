@@ -27,9 +27,8 @@
     "intersection_radius": 55,
     "arrival_dwell_seconds": 6
   },
-  "intersections": [
-    {
-      "id": "N00_00",
+  "intersections": {
+    "N00_00": {
       "name": "Atlas 00-00 Junction",
       "position": {
         "x": 0,
@@ -39,8 +38,7 @@
         "offset_seconds": 0
       }
     },
-    {
-      "id": "N00_01",
+    "N00_01": {
       "name": "Atlas 00-01 Junction",
       "position": {
         "x": 2000,
@@ -50,8 +48,7 @@
         "offset_seconds": 7
       }
     },
-    {
-      "id": "N00_02",
+    "N00_02": {
       "name": "Atlas 00-02 Junction",
       "position": {
         "x": 4000,
@@ -61,8 +58,7 @@
         "offset_seconds": 14
       }
     },
-    {
-      "id": "N00_03",
+    "N00_03": {
       "name": "Atlas 00-03 Junction",
       "position": {
         "x": 6000,
@@ -72,8 +68,7 @@
         "offset_seconds": 21
       }
     },
-    {
-      "id": "N00_04",
+    "N00_04": {
       "name": "Atlas 00-04 Junction",
       "position": {
         "x": 8000,
@@ -83,8 +78,7 @@
         "offset_seconds": 28
       }
     },
-    {
-      "id": "N00_05",
+    "N00_05": {
       "name": "Atlas 00-05 Junction",
       "position": {
         "x": 10000,
@@ -94,8 +88,7 @@
         "offset_seconds": 4
       }
     },
-    {
-      "id": "N00_06",
+    "N00_06": {
       "name": "Atlas 00-06 Junction",
       "position": {
         "x": 12000,
@@ -105,8 +98,7 @@
         "offset_seconds": 11
       }
     },
-    {
-      "id": "N00_07",
+    "N00_07": {
       "name": "Atlas 00-07 Junction",
       "position": {
         "x": 14000,
@@ -116,8 +108,7 @@
         "offset_seconds": 18
       }
     },
-    {
-      "id": "N00_08",
+    "N00_08": {
       "name": "Atlas 00-08 Junction",
       "position": {
         "x": 16000,
@@ -127,8 +118,7 @@
         "offset_seconds": 25
       }
     },
-    {
-      "id": "N01_00",
+    "N01_00": {
       "name": "Atlas 01-00 Junction",
       "position": {
         "x": 0,
@@ -138,8 +128,7 @@
         "offset_seconds": 1
       }
     },
-    {
-      "id": "N01_01",
+    "N01_01": {
       "name": "Atlas 01-01 Junction",
       "position": {
         "x": 2000,
@@ -149,8 +138,7 @@
         "offset_seconds": 8
       }
     },
-    {
-      "id": "N01_02",
+    "N01_02": {
       "name": "Atlas 01-02 Junction",
       "position": {
         "x": 4000,
@@ -160,8 +148,7 @@
         "offset_seconds": 15
       }
     },
-    {
-      "id": "N01_03",
+    "N01_03": {
       "name": "Atlas 01-03 Junction",
       "position": {
         "x": 6000,
@@ -171,8 +158,7 @@
         "offset_seconds": 22
       }
     },
-    {
-      "id": "N01_04",
+    "N01_04": {
       "name": "Atlas 01-04 Junction",
       "position": {
         "x": 8000,
@@ -182,8 +168,7 @@
         "offset_seconds": 29
       }
     },
-    {
-      "id": "N01_05",
+    "N01_05": {
       "name": "Atlas 01-05 Junction",
       "position": {
         "x": 10000,
@@ -193,8 +178,7 @@
         "offset_seconds": 5
       }
     },
-    {
-      "id": "N01_06",
+    "N01_06": {
       "name": "Atlas 01-06 Junction",
       "position": {
         "x": 12000,
@@ -204,8 +188,7 @@
         "offset_seconds": 12
       }
     },
-    {
-      "id": "N01_07",
+    "N01_07": {
       "name": "Atlas 01-07 Junction",
       "position": {
         "x": 14000,
@@ -215,8 +198,7 @@
         "offset_seconds": 19
       }
     },
-    {
-      "id": "N01_08",
+    "N01_08": {
       "name": "Atlas 01-08 Junction",
       "position": {
         "x": 16000,
@@ -226,8 +208,7 @@
         "offset_seconds": 26
       }
     },
-    {
-      "id": "N02_00",
+    "N02_00": {
       "name": "Atlas 02-00 Junction",
       "position": {
         "x": 0,
@@ -237,8 +218,7 @@
         "offset_seconds": 2
       }
     },
-    {
-      "id": "N02_01",
+    "N02_01": {
       "name": "Atlas 02-01 Junction",
       "position": {
         "x": 2000,
@@ -248,8 +228,7 @@
         "offset_seconds": 9
       }
     },
-    {
-      "id": "N02_02",
+    "N02_02": {
       "name": "Atlas 02-02 Junction",
       "position": {
         "x": 4000,
@@ -259,8 +238,7 @@
         "offset_seconds": 16
       }
     },
-    {
-      "id": "N02_03",
+    "N02_03": {
       "name": "Atlas 02-03 Junction",
       "position": {
         "x": 6000,
@@ -270,8 +248,7 @@
         "offset_seconds": 23
       }
     },
-    {
-      "id": "N02_04",
+    "N02_04": {
       "name": "Atlas 02-04 Junction",
       "position": {
         "x": 8000,
@@ -281,8 +258,7 @@
         "offset_seconds": 30
       }
     },
-    {
-      "id": "N02_05",
+    "N02_05": {
       "name": "Atlas 02-05 Junction",
       "position": {
         "x": 10000,
@@ -292,8 +268,7 @@
         "offset_seconds": 6
       }
     },
-    {
-      "id": "N02_06",
+    "N02_06": {
       "name": "Atlas 02-06 Junction",
       "position": {
         "x": 12000,
@@ -303,8 +278,7 @@
         "offset_seconds": 13
       }
     },
-    {
-      "id": "N02_07",
+    "N02_07": {
       "name": "Atlas 02-07 Junction",
       "position": {
         "x": 14000,
@@ -314,8 +288,7 @@
         "offset_seconds": 20
       }
     },
-    {
-      "id": "N02_08",
+    "N02_08": {
       "name": "Atlas 02-08 Junction",
       "position": {
         "x": 16000,
@@ -325,8 +298,7 @@
         "offset_seconds": 27
       }
     },
-    {
-      "id": "N03_00",
+    "N03_00": {
       "name": "Atlas 03-00 Junction",
       "position": {
         "x": 0,
@@ -336,8 +308,7 @@
         "offset_seconds": 3
       }
     },
-    {
-      "id": "N03_01",
+    "N03_01": {
       "name": "Atlas 03-01 Junction",
       "position": {
         "x": 2000,
@@ -347,8 +318,7 @@
         "offset_seconds": 10
       }
     },
-    {
-      "id": "N03_02",
+    "N03_02": {
       "name": "Atlas 03-02 Junction",
       "position": {
         "x": 4000,
@@ -358,8 +328,7 @@
         "offset_seconds": 17
       }
     },
-    {
-      "id": "N03_03",
+    "N03_03": {
       "name": "Atlas 03-03 Junction",
       "position": {
         "x": 6000,
@@ -369,8 +338,7 @@
         "offset_seconds": 24
       }
     },
-    {
-      "id": "N03_04",
+    "N03_04": {
       "name": "Atlas 03-04 Junction",
       "position": {
         "x": 8000,
@@ -380,8 +348,7 @@
         "offset_seconds": 0
       }
     },
-    {
-      "id": "N03_05",
+    "N03_05": {
       "name": "Atlas 03-05 Junction",
       "position": {
         "x": 10000,
@@ -391,8 +358,7 @@
         "offset_seconds": 7
       }
     },
-    {
-      "id": "N03_06",
+    "N03_06": {
       "name": "Atlas 03-06 Junction",
       "position": {
         "x": 12000,
@@ -402,8 +368,7 @@
         "offset_seconds": 14
       }
     },
-    {
-      "id": "N03_07",
+    "N03_07": {
       "name": "Atlas 03-07 Junction",
       "position": {
         "x": 14000,
@@ -413,8 +378,7 @@
         "offset_seconds": 21
       }
     },
-    {
-      "id": "N03_08",
+    "N03_08": {
       "name": "Atlas 03-08 Junction",
       "position": {
         "x": 16000,
@@ -424,8 +388,7 @@
         "offset_seconds": 28
       }
     },
-    {
-      "id": "N04_00",
+    "N04_00": {
       "name": "Atlas 04-00 Junction",
       "position": {
         "x": 0,
@@ -435,8 +398,7 @@
         "offset_seconds": 4
       }
     },
-    {
-      "id": "N04_01",
+    "N04_01": {
       "name": "Atlas 04-01 Junction",
       "position": {
         "x": 2000,
@@ -446,8 +408,7 @@
         "offset_seconds": 11
       }
     },
-    {
-      "id": "N04_02",
+    "N04_02": {
       "name": "Atlas 04-02 Junction",
       "position": {
         "x": 4000,
@@ -457,8 +418,7 @@
         "offset_seconds": 18
       }
     },
-    {
-      "id": "N04_03",
+    "N04_03": {
       "name": "Atlas 04-03 Junction",
       "position": {
         "x": 6000,
@@ -468,8 +428,7 @@
         "offset_seconds": 25
       }
     },
-    {
-      "id": "N04_04",
+    "N04_04": {
       "name": "Atlas 04-04 Junction",
       "position": {
         "x": 8000,
@@ -479,8 +438,7 @@
         "offset_seconds": 1
       }
     },
-    {
-      "id": "N04_05",
+    "N04_05": {
       "name": "Atlas 04-05 Junction",
       "position": {
         "x": 10000,
@@ -490,8 +448,7 @@
         "offset_seconds": 8
       }
     },
-    {
-      "id": "N04_06",
+    "N04_06": {
       "name": "Atlas 04-06 Junction",
       "position": {
         "x": 12000,
@@ -501,8 +458,7 @@
         "offset_seconds": 15
       }
     },
-    {
-      "id": "N04_07",
+    "N04_07": {
       "name": "Atlas 04-07 Junction",
       "position": {
         "x": 14000,
@@ -512,8 +468,7 @@
         "offset_seconds": 22
       }
     },
-    {
-      "id": "N04_08",
+    "N04_08": {
       "name": "Atlas 04-08 Junction",
       "position": {
         "x": 16000,
@@ -523,8 +478,7 @@
         "offset_seconds": 29
       }
     },
-    {
-      "id": "N05_00",
+    "N05_00": {
       "name": "Atlas 05-00 Junction",
       "position": {
         "x": 0,
@@ -534,8 +488,7 @@
         "offset_seconds": 5
       }
     },
-    {
-      "id": "N05_01",
+    "N05_01": {
       "name": "Atlas 05-01 Junction",
       "position": {
         "x": 2000,
@@ -545,8 +498,7 @@
         "offset_seconds": 12
       }
     },
-    {
-      "id": "N05_02",
+    "N05_02": {
       "name": "Atlas 05-02 Junction",
       "position": {
         "x": 4000,
@@ -556,8 +508,7 @@
         "offset_seconds": 19
       }
     },
-    {
-      "id": "N05_03",
+    "N05_03": {
       "name": "Atlas 05-03 Junction",
       "position": {
         "x": 6000,
@@ -567,8 +518,7 @@
         "offset_seconds": 26
       }
     },
-    {
-      "id": "N05_04",
+    "N05_04": {
       "name": "Atlas 05-04 Junction",
       "position": {
         "x": 8000,
@@ -578,8 +528,7 @@
         "offset_seconds": 2
       }
     },
-    {
-      "id": "N05_05",
+    "N05_05": {
       "name": "Atlas 05-05 Junction",
       "position": {
         "x": 10000,
@@ -589,8 +538,7 @@
         "offset_seconds": 9
       }
     },
-    {
-      "id": "N05_06",
+    "N05_06": {
       "name": "Atlas 05-06 Junction",
       "position": {
         "x": 12000,
@@ -600,8 +548,7 @@
         "offset_seconds": 16
       }
     },
-    {
-      "id": "N05_07",
+    "N05_07": {
       "name": "Atlas 05-07 Junction",
       "position": {
         "x": 14000,
@@ -611,8 +558,7 @@
         "offset_seconds": 23
       }
     },
-    {
-      "id": "N05_08",
+    "N05_08": {
       "name": "Atlas 05-08 Junction",
       "position": {
         "x": 16000,
@@ -622,8 +568,7 @@
         "offset_seconds": 30
       }
     },
-    {
-      "id": "N06_00",
+    "N06_00": {
       "name": "Atlas 06-00 Junction",
       "position": {
         "x": 0,
@@ -633,8 +578,7 @@
         "offset_seconds": 6
       }
     },
-    {
-      "id": "N06_01",
+    "N06_01": {
       "name": "Atlas 06-01 Junction",
       "position": {
         "x": 2000,
@@ -644,8 +588,7 @@
         "offset_seconds": 13
       }
     },
-    {
-      "id": "N06_02",
+    "N06_02": {
       "name": "Atlas 06-02 Junction",
       "position": {
         "x": 4000,
@@ -655,8 +598,7 @@
         "offset_seconds": 20
       }
     },
-    {
-      "id": "N06_03",
+    "N06_03": {
       "name": "Atlas 06-03 Junction",
       "position": {
         "x": 6000,
@@ -666,8 +608,7 @@
         "offset_seconds": 27
       }
     },
-    {
-      "id": "N06_04",
+    "N06_04": {
       "name": "Atlas 06-04 Junction",
       "position": {
         "x": 8000,
@@ -677,8 +618,7 @@
         "offset_seconds": 3
       }
     },
-    {
-      "id": "N06_05",
+    "N06_05": {
       "name": "Atlas 06-05 Junction",
       "position": {
         "x": 10000,
@@ -688,8 +628,7 @@
         "offset_seconds": 10
       }
     },
-    {
-      "id": "N06_06",
+    "N06_06": {
       "name": "Atlas 06-06 Junction",
       "position": {
         "x": 12000,
@@ -699,8 +638,7 @@
         "offset_seconds": 17
       }
     },
-    {
-      "id": "N06_07",
+    "N06_07": {
       "name": "Atlas 06-07 Junction",
       "position": {
         "x": 14000,
@@ -710,8 +648,7 @@
         "offset_seconds": 24
       }
     },
-    {
-      "id": "N06_08",
+    "N06_08": {
       "name": "Atlas 06-08 Junction",
       "position": {
         "x": 16000,
@@ -721,8 +658,7 @@
         "offset_seconds": 0
       }
     },
-    {
-      "id": "N07_00",
+    "N07_00": {
       "name": "Atlas 07-00 Junction",
       "position": {
         "x": 0,
@@ -732,8 +668,7 @@
         "offset_seconds": 7
       }
     },
-    {
-      "id": "N07_01",
+    "N07_01": {
       "name": "Atlas 07-01 Junction",
       "position": {
         "x": 2000,
@@ -743,8 +678,7 @@
         "offset_seconds": 14
       }
     },
-    {
-      "id": "N07_02",
+    "N07_02": {
       "name": "Atlas 07-02 Junction",
       "position": {
         "x": 4000,
@@ -754,8 +688,7 @@
         "offset_seconds": 21
       }
     },
-    {
-      "id": "N07_03",
+    "N07_03": {
       "name": "Atlas 07-03 Junction",
       "position": {
         "x": 6000,
@@ -765,8 +698,7 @@
         "offset_seconds": 28
       }
     },
-    {
-      "id": "N07_04",
+    "N07_04": {
       "name": "Atlas 07-04 Junction",
       "position": {
         "x": 8000,
@@ -776,8 +708,7 @@
         "offset_seconds": 4
       }
     },
-    {
-      "id": "N07_05",
+    "N07_05": {
       "name": "Atlas 07-05 Junction",
       "position": {
         "x": 10000,
@@ -787,8 +718,7 @@
         "offset_seconds": 11
       }
     },
-    {
-      "id": "N07_06",
+    "N07_06": {
       "name": "Atlas 07-06 Junction",
       "position": {
         "x": 12000,
@@ -798,8 +728,7 @@
         "offset_seconds": 18
       }
     },
-    {
-      "id": "N07_07",
+    "N07_07": {
       "name": "Atlas 07-07 Junction",
       "position": {
         "x": 14000,
@@ -809,8 +738,7 @@
         "offset_seconds": 25
       }
     },
-    {
-      "id": "N07_08",
+    "N07_08": {
       "name": "Atlas 07-08 Junction",
       "position": {
         "x": 16000,
@@ -820,8 +748,7 @@
         "offset_seconds": 1
       }
     },
-    {
-      "id": "N08_00",
+    "N08_00": {
       "name": "Atlas 08-00 Junction",
       "position": {
         "x": 0,
@@ -831,8 +758,7 @@
         "offset_seconds": 8
       }
     },
-    {
-      "id": "N08_01",
+    "N08_01": {
       "name": "Atlas 08-01 Junction",
       "position": {
         "x": 2000,
@@ -842,8 +768,7 @@
         "offset_seconds": 15
       }
     },
-    {
-      "id": "N08_02",
+    "N08_02": {
       "name": "Atlas 08-02 Junction",
       "position": {
         "x": 4000,
@@ -853,8 +778,7 @@
         "offset_seconds": 22
       }
     },
-    {
-      "id": "N08_03",
+    "N08_03": {
       "name": "Atlas 08-03 Junction",
       "position": {
         "x": 6000,
@@ -864,8 +788,7 @@
         "offset_seconds": 29
       }
     },
-    {
-      "id": "N08_04",
+    "N08_04": {
       "name": "Atlas 08-04 Junction",
       "position": {
         "x": 8000,
@@ -875,8 +798,7 @@
         "offset_seconds": 5
       }
     },
-    {
-      "id": "N08_05",
+    "N08_05": {
       "name": "Atlas 08-05 Junction",
       "position": {
         "x": 10000,
@@ -886,8 +808,7 @@
         "offset_seconds": 12
       }
     },
-    {
-      "id": "N08_06",
+    "N08_06": {
       "name": "Atlas 08-06 Junction",
       "position": {
         "x": 12000,
@@ -897,8 +818,7 @@
         "offset_seconds": 19
       }
     },
-    {
-      "id": "N08_07",
+    "N08_07": {
       "name": "Atlas 08-07 Junction",
       "position": {
         "x": 14000,
@@ -908,8 +828,7 @@
         "offset_seconds": 26
       }
     },
-    {
-      "id": "N08_08",
+    "N08_08": {
       "name": "Atlas 08-08 Junction",
       "position": {
         "x": 16000,
@@ -919,7 +838,7 @@
         "offset_seconds": 2
       }
     }
-  ],
+  },
   "ways": [
     {
       "id": "N00_00-N00_01",

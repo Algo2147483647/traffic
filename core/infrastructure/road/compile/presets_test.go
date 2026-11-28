@@ -1,10 +1,12 @@
-package model
+package compile
 
 import (
 	"math"
 	"os"
 	"path/filepath"
 	"testing"
+	. "traffic/core/infrastructure/road"
+	"traffic/core/utils/maths"
 )
 
 func TestMetropolitanGridPresetStructure(t *testing.T) {
@@ -97,7 +99,7 @@ func TestLoadPresetDirectoryUsesJSONFilenamesAsStableIDs(t *testing.T) {
 }
 
 func TestExampleFoldersLoadRoadAndMetro(t *testing.T) {
-	entries, err := LoadPresetDirectory("../../../public/example")
+	entries, err := LoadPresetDirectory("../../../../public/example")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -109,7 +111,7 @@ func TestExampleFoldersLoadRoadAndMetro(t *testing.T) {
 			if len(entry.Config.Interchanges) != 13 {
 				t.Fatal("replacement map did not load its facilities")
 			}
-			if entry.Config.Interchanges[0].Type != "stack" || entry.Config.Interchanges[0].Center != (Vec3{}) {
+			if entry.Config.Interchanges[0].Type != "stack" || entry.Config.Interchanges[0].Center != (maths.Vec3{}) {
 				t.Fatal("central cloverleaf origin")
 			}
 		}

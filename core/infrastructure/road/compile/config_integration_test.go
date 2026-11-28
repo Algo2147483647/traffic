@@ -1,4 +1,6 @@
-package model
+package compile
+
+import . "traffic/core/infrastructure/road"
 
 import (
 	"math"
@@ -6,7 +8,7 @@ import (
 )
 
 func TestMeridianCityConfig(t *testing.T) {
-	config, err := LoadConfig("../../testdata/signal-network/road.json")
+	config, err := LoadConfig("../../../testdata/signal-network/road.json")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -5,7 +5,9 @@ import (
 	"testing"
 	roadapi "traffic/api/road"
 	road "traffic/core/infrastructure/road"
+	roadcompile "traffic/core/infrastructure/road/compile"
 	contract "traffic/core/infrastructure/road/interchange"
+	"traffic/core/infrastructure/road/junction"
 )
 
 func nativeLegacyCity(t *testing.T) road.CityConfig {
@@ -30,7 +32,7 @@ func nativeLegacyCity(t *testing.T) road.CityConfig {
 		if e != nil {
 			t.Fatal(e)
 		}
-		nodes := []road.IntersectionConfig{}
+		nodes := []junction.IntersectionConfig{}
 		for _, n := range c.Intersections {
 			if !members[n.ID] {
 				nodes = append(nodes, n)
@@ -48,7 +50,7 @@ func nativeLegacyCity(t *testing.T) road.CityConfig {
 	return c
 }
 func TestNativeCloverleafTrumpetNetwork(t *testing.T) {
-	g, e := road.BuildGraph(nativeLegacyCity(t))
+	g, e := roadcompile.BuildGraph(nativeLegacyCity(t))
 	if e != nil {
 		t.Fatal(e)
 	}

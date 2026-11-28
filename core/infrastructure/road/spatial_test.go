@@ -3,11 +3,14 @@ package model
 import (
 	"math"
 	"testing"
+	"traffic/core/infrastructure/road/geometry"
+	"traffic/core/infrastructure/road/signals"
+	"traffic/core/utils/maths"
 )
 
 func TestSpatialArcAndLaneDistance(t *testing.T) {
-	c := QuinticHermite(Vec3{}, Vec3{X: 120, Z: 50}, Vec3{X: 120, Z: 50}, Vec3{X: 120, Z: 50}, 26)
-	p, e := CompilePath3D([]Curve3D{c}, 1)
+	c := QuinticHermite(maths.Vec3{}, maths.Vec3{X: 120, Z: 50}, maths.Vec3{X: 120, Z: 50}, maths.Vec3{X: 120, Z: 50}, 26)
+	p, e := CompilePath3D([]geometry.Curve{c}, 1)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -24,8 +27,8 @@ func TestSpatialArcAndLaneDistance(t *testing.T) {
 		}
 	}
 	w := Way{Lanes: 3, LaneWidth: 3.5}
-	curve := QuinticHermite(Vec3{}, Vec3{X: 100, Y: 100, Z: 10}, Vec3{X: 1}, Vec3{Y: 1}, 30)
-	if e := compileWaySpatial(&w, []Curve3D{curve}); e != nil {
+	curve := QuinticHermite(maths.Vec3{}, maths.Vec3{X: 100, Y: 100, Z: 10}, maths.Vec3{X: 1}, maths.Vec3{Y: 1}, 30)
+	if e := compileWaySpatial(&w, []geometry.Curve{curve}); e != nil {
 		t.Fatal(e)
 	}
 	for lane := 0; lane < 3; lane++ {
@@ -39,32 +42,32 @@ func TestSpatialArcAndLaneDistance(t *testing.T) {
 	}
 }
 func TestSpatialRejectsBrokenAndNonfiniteCurves(t *testing.T) {
-	a := QuinticHermite(Vec3{}, Vec3{X: 10}, Vec3{X: 1}, Vec3{X: 1}, 2)
-	b := QuinticHermite(Vec3{X: 11}, Vec3{X: 20}, Vec3{X: 1}, Vec3{X: 1}, 2)
-	if _, e := CompilePath3D([]Curve3D{a, b}, 1); e == nil {
+	a := QuinticHermite(maths.Vec3{}, maths.Vec3{X: 10}, maths.Vec3{X: 1}, maths.Vec3{X: 1}, 2)
+	b := QuinticHermite(maths.Vec3{X: 11}, maths.Vec3{X: 20}, maths.Vec3{X: 1}, maths.Vec3{X: 1}, 2)
+	if _, e := CompilePath3D([]geometry.Curve{a, b}, 1); e == nil {
 		t.Fatal("accepted position gap")
 	}
 	a.Controls[2].Z = math.NaN()
-	if _, e := CompilePath3D([]Curve3D{a}, 1); e == nil {
+	if _, e := CompilePath3D([]geometry.Curve{a}, 1); e == nil {
 		t.Fatal("accepted nonfinite XYZ")
 	}
 }
 func TestSpatialConflictRespectsVerticalSeparation(t *testing.T) {
-	a := []Vec3{{X: -10}, {X: 10}}
-	b := []Vec3{{Y: -10, Z: 5}, {Y: 10, Z: 5}}
-	if spatialPathsConflict(a, b, 2, 2.5) {
+	a := []maths.Vec3{{X: -10}, {X: 10}}
+	b := []maths.Vec3{{Y: -10, Z: 5}, {Y: 10, Z: 5}}
+	if signals.SpatialPathsConflict(a, b, 2, 2.5) {
 		t.Fatal("overpass treated as a crossing")
 	}
 	b[0].Z = 1
 	b[1].Z = 1
-	if !spatialPathsConflict(a, b, 2, 2.5) {
+	if !signals.SpatialPathsConflict(a, b, 2, 2.5) {
 		t.Fatal("missed same-height conflict")
 	}
 }
 
 func TestSpatialBankDoesNotAccumulateTorsion(t *testing.T) {
-	curve := Curve3D{Controls: []Vec3{{}, {X: 70}, {X: 100, Y: 100, Z: 25}, {X: 100, Y: 180, Z: 25}}, BankStart: 0, BankEnd: 0}
-	p, e := CompilePath3D([]Curve3D{curve}, 1)
+	curve := geometry.Curve{Controls: []maths.Vec3{{}, {X: 70}, {X: 100, Y: 100, Z: 25}, {X: 100, Y: 180, Z: 25}}, BankStart: 0, BankEnd: 0}
+	p, e := CompilePath3D([]geometry.Curve{curve}, 1)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -75,7 +78,7 @@ func TestSpatialBankDoesNotAccumulateTorsion(t *testing.T) {
 	}
 	curve.BankStart = .1
 	curve.BankEnd = .2
-	p, e = CompilePath3D([]Curve3D{curve}, 1)
+	p, e = CompilePath3D([]geometry.Curve{curve}, 1)
 	if e != nil {
 		t.Fatal(e)
 	}

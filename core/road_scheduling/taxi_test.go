@@ -7,6 +7,7 @@ import (
 	defaults "traffic/api/protocol/config"
 	roadapi "traffic/api/road"
 	model "traffic/core/infrastructure/road"
+	roadcompile "traffic/core/infrastructure/road/compile"
 	"traffic/core/operations/taxi/dispatch"
 )
 
@@ -17,7 +18,7 @@ func taxiGraph(t *testing.T) *model.Graph {
 		t.Fatal(e)
 	}
 	c.Simulation.People = 1
-	g, e := model.BuildGraph(c)
+	g, e := roadcompile.BuildGraph(c)
 	if e != nil {
 		t.Fatal(e)
 	}

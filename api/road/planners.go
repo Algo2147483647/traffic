@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"sync"
 	"traffic/core/algorithms"
-	domain "traffic/core/infrastructure/road"
+	"traffic/core/infrastructure/road/junction"
 	"traffic/core/utils/clone"
 )
 
@@ -51,19 +51,22 @@ func applyPlanner(id string, c CityConfig) (CityConfig, error) {
 		if m.Capability == "phases" {
 			// A phase worker cannot modify topology, dimensions or metro data.
 			baseline := CityDocument(c)
-			baseline.Intersections = append([]domain.IntersectionConfig(nil), c.Intersections...)
+			baseline.Intersections = append([]junction.IntersectionConfig(nil), c.Intersections...)
 			baseline.GeometryAlgorithm = ""
 			baseline.PhaseAlgorithm = ""
-			for i := range candidate.Intersections {
-				if i >= len(baseline.Intersections) || candidate.Intersections[i].ID != baseline.Intersections[i].ID {
-					return c, fmt.Errorf("phase worker changed junction identities")
-				}
-			}
 			if len(candidate.Intersections) != len(baseline.Intersections) {
 				return c, fmt.Errorf("phase worker changed junction count")
 			}
-			for i := range baseline.Intersections {
-				baseline.Intersections[i].Traffic = candidate.Intersections[i].Traffic
+			byID := make(map[string]junction.IntersectionConfig, len(candidate.Intersections))
+			for _, node := range candidate.Intersections {
+				byID[node.ID] = node
+			}
+			for i, node := range baseline.Intersections {
+				updated, ok := byID[node.ID]
+				if !ok {
+					return c, fmt.Errorf("phase worker changed junction %q", node.ID)
+				}
+				baseline.Intersections[i].Traffic = updated.Traffic
 			}
 			candidate = baseline
 		}

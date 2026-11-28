@@ -8,35 +8,13 @@ import (
 	"traffic/core/utils/maths"
 )
 
-type Vec3 = maths.Vec3
-
-type Curve3D = geometry.Curve
-
-type Pose3D struct {
-	CurveIndex int     `json:"-"`
-	Parameter  float64 `json:"-"`
-	S          float64 `json:"s"`
-	Position   Vec3    `json:"position"`
-	Tangent    Vec3    `json:"tangent"`
-	Lateral    Vec3    `json:"lateral"`
-	Normal     Vec3    `json:"normal"`
-	Grade      float64 `json:"grade"`
-	Curvature  float64 `json:"curvature"`
-}
-type Path3D struct {
-	Curves  []Curve3D `json:"-"`
-	Length  float64   `json:"length"`
-	Samples []Pose3D  `json:"samples"`
-}
-
-// QuinticHermite has zero endpoint second derivatives and prescribed spatial tangents.
-func QuinticHermite(a, b, ta, tb Vec3, handle float64) Curve3D {
+func QuinticHermite(a, b, ta, tb maths.Vec3, handle float64) geometry.Curve {
 	da, db := ta.Unit().Mul(handle), tb.Unit().Mul(handle)
-	return Curve3D{Controls: []Vec3{a, a.Add(da), a.Add(da.Mul(2)), b.Sub(db.Mul(2)), b.Sub(db), b}}
+	return geometry.Curve{Controls: []maths.Vec3{a, a.Add(da), a.Add(da.Mul(2)), b.Sub(db.Mul(2)), b.Sub(db), b}}
 }
-func CompilePath3D(curves []Curve3D, spacing float64) (Path3D, error) {
-	out := Path3D{}
-	var lateral Vec3
+func CompilePath3D(curves []geometry.Curve, spacing float64) (geometry.Path3D, error) {
+	out := geometry.Path3D{}
+	var lateral maths.Vec3
 	for curveIndex, c := range curves {
 		length := 0.
 		for i, p := range c.Controls {
@@ -76,53 +54,19 @@ func CompilePath3D(curves []Curve3D, spacing float64) (Path3D, error) {
 			// crossfall accumulates torsion around a 3D loop and leaves its exit
 			// tilted even when the specified bank is zero.
 			if math.Hypot(t.X, t.Y) > 1e-9 {
-				lateral = Vec3{-t.Y, t.X, 0}.Unit()
+				lateral = maths.Vec3{-t.Y, t.X, 0}.Unit()
 			} else {
 				lateral = lateral.Sub(t.Mul(lateral.Dot(t))).Unit()
 			}
 			bank := c.BankStart + (c.BankEnd-c.BankStart)*float64(i)/float64(count)
 			up := t.Cross(lateral).Unit()
 			side := lateral.Mul(math.Cos(bank)).Add(up.Mul(math.Sin(bank)))
-			out.Samples = append(out.Samples, Pose3D{CurveIndex: curveIndex, Parameter: float64(i) / float64(count), S: out.Length, Position: p, Tangent: t, Lateral: side, Normal: t.Cross(side).Unit(), Grade: t.Z / math.Max(1e-9, math.Hypot(t.X, t.Y)), Curvature: d.Cross(dd).Length() / math.Pow(d.Length(), 3)})
+			out.Samples = append(out.Samples, geometry.Pose3D{CurveIndex: curveIndex, Parameter: float64(i) / float64(count), S: out.Length, Position: p, Tangent: t, Lateral: side, Normal: t.Cross(side).Unit(), Grade: t.Z / math.Max(1e-9, math.Hypot(t.X, t.Y)), Curvature: d.Cross(dd).Length() / math.Pow(d.Length(), 3)})
 		}
 	}
 	return out, nil
 }
-func (p *Path3D) Sample(s float64) Pose3D {
-	if len(p.Samples) == 0 {
-		return Pose3D{}
-	}
-	s = math.Max(0, math.Min(p.Length, s))
-	i := sort.Search(len(p.Samples), func(i int) bool { return p.Samples[i].S >= s })
-	if i == 0 {
-		return p.Samples[0]
-	}
-	if i >= len(p.Samples) {
-		return p.Samples[len(p.Samples)-1]
-	}
-	a, b := p.Samples[i-1], p.Samples[i]
-	u := (s - a.S) / math.Max(1e-12, b.S-a.S)
-	mix := func(a, b Vec3) Vec3 { return a.Mul(1 - u).Add(b.Mul(u)) }
-	position := mix(a.Position, b.Position)
-	curvature := a.Curvature + (b.Curvature-a.Curvature)*u
-	t := mix(a.Tangent, b.Tangent).Unit()
-	if len(p.Curves) > 0 {
-		index := b.CurveIndex
-		start := a.Parameter
-		if a.CurveIndex != index {
-			start = 0
-		}
-		parameter := start + (b.Parameter-start)*u
-		point, d, dd := p.Curves[index].Eval(parameter)
-		position = point
-		t = d.Unit()
-		curvature = geometry.Curvature(d, dd).Length()
-	}
-	l := mix(a.Lateral, b.Lateral)
-	l = l.Sub(t.Mul(l.Dot(t))).Unit()
-	return Pose3D{S: s, Position: position, Tangent: t, Lateral: l, Normal: t.Cross(l).Unit(), Grade: t.Z / math.Max(1e-9, math.Hypot(t.X, t.Y)), Curvature: curvature}
-}
-func (w *Way) Sample3D(s, lane float64) Pose3D {
+func (w *Way) Sample3D(s, lane float64) geometry.Pose3D {
 	if len(w.Spatial.Samples) == 0 {
 		panic("road spatial path was not compiled")
 	}
@@ -165,20 +109,19 @@ func (w *Way) LaneAdvance(s, lane, distance float64) float64 {
 	}
 	return s + distance
 }
-func compileWaySpatial(w *Way, curves []Curve3D) error {
-	w.connectorCache = map[connectorKey]Path3D{}
-	if len(curves) == 0 {
-		return fmt.Errorf("alignment_3d is required")
-	}
+func compileWaySpatial(w *Way, curves []geometry.Curve) error {
+	w.connectorCache = map[connectorKey]geometry.Path3D{}
 	path, err := CompilePath3D(curves, 2)
 	if err != nil {
 		return err
 	}
+
 	w.Spatial = path
 	w.Length = path.Length
-	if err := w.compileCrossSections(); err != nil {
+	if err = w.compileCrossSections(); err != nil {
 		return err
 	}
+
 	w.compileSurface()
 	path = w.Spatial
 	w.cumulative = nil

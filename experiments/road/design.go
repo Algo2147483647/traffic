@@ -5,8 +5,11 @@ import (
 	"fmt"
 	"traffic/core/algorithms"
 	road "traffic/core/infrastructure/road"
+	roadcompile "traffic/core/infrastructure/road/compile"
 	contract "traffic/core/infrastructure/road/interchange"
+	"traffic/core/infrastructure/road/junction"
 	"traffic/core/infrastructure/road/network"
+	"traffic/core/utils/maths"
 	interchangeAlgorithm "traffic/experiments/interchange"
 )
 
@@ -128,7 +131,7 @@ func NewFacility(generate contract.Generator) network.Capability {
 		for _, p := range spec.Design.Ports {
 			explicit[p.ID] = true
 		}
-		nodeByID := map[string]road.IntersectionConfig{}
+		nodeByID := map[string]junction.IntersectionConfig{}
 		for _, n := range c.Intersections {
 			nodeByID[n.ID] = n
 		}
@@ -153,12 +156,12 @@ func NewFacility(generate contract.Generator) network.Capability {
 					_, d, _ := curve.Eval(t)
 					direction = d.Unit()
 				}
-				spec.Design.Ports = append(spec.Design.Ports, contract.SpatialPort{PositionOnly: true, ID: id, Position: nodeByID[id].Position, Forward: direction, Up: road.Vec3{Z: 1}, Lanes: w.Lanes, LaneWidth: w.LaneWidth})
+				spec.Design.Ports = append(spec.Design.Ports, contract.SpatialPort{PositionOnly: true, ID: id, Position: nodeByID[id].Position, Forward: direction, Up: maths.Vec3{Z: 1}, Lanes: w.Lanes, LaneWidth: w.LaneWidth})
 				explicit[id] = true
 			}
 		}
 		spec.Design.Assess = func(result contract.Result) error {
-			return road.AssessFacility(result.Nodes, result.Ways, spec.Design.Constraints, NewRegion(), c.Simulation.Intersection)
+			return roadcompile.AssessFacility(result.Nodes, result.Ways, spec.Design.Constraints, NewRegion(), c.Simulation.Intersection)
 		}
 		out, err := contract.Generate(ctx, generate, spec.Design)
 		if err != nil {
@@ -202,8 +205,8 @@ func NewFacility(generate contract.Generator) network.Capability {
 			out.Interchange.Routes = spec.Routes
 		}
 		next.Interchanges = append(next.Interchanges, out.Interchange)
-		oldNodes := map[string]road.IntersectionConfig{}
-		newNodes := map[string]road.IntersectionConfig{}
+		oldNodes := map[string]junction.IntersectionConfig{}
+		newNodes := map[string]junction.IntersectionConfig{}
 		for _, n := range c.Intersections {
 			oldNodes[n.ID] = n
 		}

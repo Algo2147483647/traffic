@@ -10,6 +10,9 @@ import (
 	roadapi "traffic/api/road"
 	road "traffic/core/infrastructure/road"
 	contract "traffic/core/infrastructure/road/interchange"
+	"traffic/core/infrastructure/road/junction"
+	"traffic/core/infrastructure/road/signals"
+	"traffic/core/utils/maths"
 )
 
 func legacyInputs(t *testing.T) []contract.Input {
@@ -25,7 +28,7 @@ func legacyInputs(t *testing.T) []contract.Input {
 	if e = json.Unmarshal(data, &profiles); e != nil {
 		t.Fatal(e)
 	}
-	out := []contract.Input{{ID: "C", Type: "cloverleaf", Center: road.Vec3{X: 3000, Y: 3000}, Conditions: legacyFixtureConditions(profiles.Cloverleaf)}}
+	out := []contract.Input{{ID: "C", Type: "cloverleaf", Center: maths.Vec3{X: 3000, Y: 3000}, Conditions: legacyFixtureConditions(profiles.Cloverleaf)}}
 	for _, item := range []struct {
 		id          string
 		x, y, angle float64
@@ -37,7 +40,7 @@ func legacyInputs(t *testing.T) []contract.Input {
 		p["rotation_radians"] = item.angle
 		p["lane_width"] = profiles.Cloverleaf["lane_width"]
 		p["deck_height"] = profiles.Cloverleaf["deck_height"]
-		out = append(out, contract.Input{ID: item.id, Type: "trumpet", Center: road.Vec3{X: item.x, Y: item.y}, Conditions: legacyFixtureConditions(p)})
+		out = append(out, contract.Input{ID: item.id, Type: "trumpet", Center: maths.Vec3{X: item.x, Y: item.y}, Conditions: legacyFixtureConditions(p)})
 	}
 	return out
 }
@@ -46,7 +49,7 @@ func TestNativeTopologyParity(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	nodes := map[string]road.IntersectionConfig{}
+	nodes := map[string]junction.IntersectionConfig{}
 	ways := map[string]road.WayConfig{}
 	groups := map[string]road.Interchange{}
 	for _, n := range city.Intersections {
@@ -92,8 +95,8 @@ func TestNativeTopologyParity(t *testing.T) {
 				if n.Position.Sub(o.Position).Length() > 1e-5 || n.Position.Z != o.Position.Z {
 					t.Fatalf("node mismatch %s", n.ID)
 				}
-				movements := func(cs []road.TrafficMovementConfig) map[string][]road.LaneConnectionConfig {
-					m := map[string][]road.LaneConnectionConfig{}
+				movements := func(cs []signals.TrafficMovementConfig) map[string][]signals.LaneConnectionConfig {
+					m := map[string][]signals.LaneConnectionConfig{}
 					for _, c := range cs {
 						m[c.FromWayID+"/"+c.ToWayID] = c.LaneConnections
 					}
@@ -136,7 +139,7 @@ func TestLegacyConstraints(t *testing.T) {
 	}
 }
 func TestSpatialArcJets(t *testing.T) {
-	curves := spatialArc(v(77, 77), 55, -math.Pi/2, 1.5*math.Pi, 5, 0, func(p road.Vec3) road.Vec3 { return p })
+	curves := spatialArc(v(77, 77), 55, -math.Pi/2, 1.5*math.Pi, 5, 0, func(p maths.Vec3) maths.Vec3 { return p })
 	path, e := road.CompilePath3D(curves, 1)
 	if e != nil {
 		t.Fatal(e)

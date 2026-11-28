@@ -4,14 +4,14 @@ import (
 	"context"
 	"fmt"
 	"math"
-	domain "traffic/core/infrastructure/road"
+	"traffic/core/infrastructure/road/junction"
 )
 
-func GuardRegions(generate domain.RegionGenerator) domain.RegionGenerator {
+func GuardRegions(generate junction.RegionGenerator) junction.RegionGenerator {
 	if generate == nil {
 		return nil
 	}
-	return func(ctx context.Context, in domain.RegionRequest) (domain.JunctionRegion, error) {
+	return func(ctx context.Context, in junction.RegionRequest) (junction.JunctionRegion, error) {
 		out, e := generate(ctx, in)
 		if e != nil {
 			return out, e
@@ -25,7 +25,7 @@ func GuardRegions(generate domain.RegionGenerator) domain.RegionGenerator {
 		return out, validateRegion(in, out)
 	}
 }
-func validateRegion(r domain.RegionRequest, region domain.JunctionRegion) error {
+func validateRegion(r junction.RegionRequest, region junction.JunctionRegion) error {
 	fail := func(reason string) error { return fmt.Errorf("region %s: %s", r.ID, reason) }
 	if region.ID != r.ID {
 		return fail("identity mismatch")
