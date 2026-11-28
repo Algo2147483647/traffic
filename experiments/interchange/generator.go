@@ -121,7 +121,7 @@ type builder struct {
 }
 
 func (b *builder) node(id string, p road.Vec3, z float64, flow bool) string {
-	n := road.IntersectionConfig{ID: id, Name: id, Position: road.Vec3{X: p.X, Y: p.Y, Z: z}, Layer: int(z / 5), Interchange: b.in.ID}
+	n := road.IntersectionConfig{ID: id, Name: id, Position: road.Vec3{X: p.X, Y: p.Y, Z: z}, Interchange: b.in.ID}
 	if flow {
 		n.Traffic.Mode = "flow"
 	}

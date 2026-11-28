@@ -89,7 +89,7 @@ func TestRadialMap1CornerEntriesAndUndergroundSeparation(t *testing.T) {
 	for _, w := range g.Ways {
 		if w.Structure == "tunnel" {
 			tunnels++
-			if w.StartLayer != -1 || w.EndLayer != -1 || w.StartPosition.Z != -5 || w.EndPosition.Z != -5 {
+			if w.StartPosition.Z != -5 || w.EndPosition.Z != -5 {
 				t.Fatal("wrong tunnel layer")
 			}
 		}

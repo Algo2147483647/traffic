@@ -38,7 +38,7 @@ func compileGraphWay(graph *Graph, cfg CityConfig, input WayConfig, directedPair
 
 	tripAccess := input.TripAccess == nil || *input.TripAccess
 	way := &Way{connectorLimits: cfg.ConnectorLimits, CrossSections: input.CrossSections, TripAccess: tripAccess, Role: input.Role,
-		Geometry: input.Geometry, Structure: input.Structure, StartLayer: from.Layer, EndLayer: to.Layer,
+		Geometry: input.Geometry, Structure: input.Structure,
 		StartPosition: from.Position, EndPosition: to.Position, ID: input.ID, Name: input.Name, From: input.From, To: input.To, Lanes: input.Lanes,
 		LaneWidth: input.LaneWidth, CarriagewayOffset: carriagewayOffset,
 		SpeedLimit: input.SpeedLimit, RoadClass: input.RoadClass, Demand: input.Demand,

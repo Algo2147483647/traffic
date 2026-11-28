@@ -3,14 +3,12 @@ package model
 import (
 	"context"
 	"fmt"
-	"math"
 	"sort"
 	"traffic/core/utils/maths"
 )
 
 func newGraph(cfg CityConfig) *Graph {
 	return &Graph{
-
 		WorldUnitsPerKM: cfg.WorldUnitsPerKM,
 		Interchanges:    cfg.Interchanges,
 		Name:            cfg.Name,
@@ -29,44 +27,65 @@ func newGraph(cfg CityConfig) *Graph {
 
 // BuildGraph publishes the graph after geometry and traffic validation.
 func BuildGraph(cfg CityConfig) (*Graph, error) {
-	g, e := CompileGeometry(cfg)
-	if e != nil {
-		return nil, e
+	g, err := CompileGeometry(cfg)
+	if err != nil {
+		return nil, err
 	}
-	if e = CompileTraffic(g, cfg); e != nil {
-		return nil, e
+	if err = CompileTraffic(g, cfg); err != nil {
+		return nil, err
 	}
-	if e = FinishGraph(g, cfg.SpatialConstraints); e != nil {
-		return nil, e
+	if err = FinishGraph(g, cfg.SpatialConstraints); err != nil {
+		return nil, err
 	}
 	return g, nil
 }
 
-// CompileGeometry prepares immutable cross sections and junction mouths before
-// any lane connectivity is derived. The API accepts explicit traffic next.
+// CompileGeometry builds spatial roads and regions before traffic acceptance.
 func CompileGeometry(cfg CityConfig) (*Graph, error) {
 	g := newGraph(cfg)
-	if _, e := compileGraphNodes(g, cfg); e != nil {
-		return nil, e
+	if _, err := compileGraphNodes(g, cfg); err != nil {
+		return nil, err
 	}
-	if e := compileGraphWays(g, cfg); e != nil {
-		return nil, e
+	if err := compileGraphWays(g, cfg); err != nil {
+		return nil, err
 	}
-	if e := compileRegions(g, cfg.RegionGenerator); e != nil {
-		return nil, e
+	if err := compileRegions(g, cfg.RegionGenerator); err != nil {
+		return nil, err
 	}
 	return g, nil
 }
-
 func compileGraphNodes(graph *Graph, cfg CityConfig) (map[string]TrafficControlConfig, error) {
 	trafficInputs := make(map[string]TrafficControlConfig, len(cfg.Intersections))
 	for _, intersection := range cfg.Intersections {
-		angle := intersection.Rotation * math.Pi / 180
-		tangent := Vec3{X: math.Cos(angle), Y: math.Sin(angle)}
+		// Prefer an outgoing road, choosing by ID so document order has no effect.
+		tangent := Vec3{X: 1}
+		selected := ""
+		outgoing := false
+		for _, w := range cfg.Ways {
+			starts, ends := w.From == intersection.ID, w.To == intersection.ID
+			if (!starts && !ends) || len(w.Alignment) == 0 {
+				continue
+			}
+			if selected != "" && ((!starts && outgoing) || (starts == outgoing && w.ID >= selected)) {
+				continue
+			}
+			curve, t := w.Alignment[0], 0.
+			if !starts {
+				curve = w.Alignment[len(w.Alignment)-1]
+				t = 1
+			}
+			_, direction, _ := curve.Eval(t)
+			if direction.Length() < 1e-9 {
+				continue
+			}
+			tangent = direction.Unit()
+			selected = w.ID
+			outgoing = starts
+		}
 		graph.Intersections[intersection.ID] = &Intersection{
 			ID: intersection.ID, Name: intersection.Name, Position: intersection.Position,
-			Layer: intersection.Layer, Interchange: intersection.Interchange,
-			Transform: maths.Transform(intersection.Position, tangent),
+			Interchange: intersection.Interchange,
+			Transform:   maths.Transform(intersection.Position, tangent),
 		}
 		trafficInputs[intersection.ID] = intersection.Traffic
 	}
@@ -115,14 +134,6 @@ func makeSegment(way *Way, index int, start, end Vec3) Segment {
 		})
 	}
 	return segment
-}
-
-func laneOffset(lane, lanes int, width float64) float64 {
-	return lanePositionOffset(float64(lane), lanes, width)
-}
-
-func lanePositionOffset(lane float64, lanes int, width float64) float64 {
-	return (lane - float64(lanes-1)/2) * width
 }
 
 func (g *Graph) SortedWays() []*Way {

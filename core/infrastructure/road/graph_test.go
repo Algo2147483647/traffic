@@ -23,7 +23,6 @@ func testConfig() CityConfig {
 func TestMultipleElevatedLevels(t *testing.T) {
 	c := testConfig()
 	for i := range c.Intersections {
-		c.Intersections[i].Layer = 2
 		c.Intersections[i].Position.Z = 13
 	}
 	for i := range c.Ways {
@@ -35,12 +34,12 @@ func TestMultipleElevatedLevels(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if g.Ways["AB"].StartLayer != 2 || g.Ways["AB"].EndLayer != 2 {
-		t.Fatal("lost numeric deck levels")
+	if g.Ways["AB"].StartPosition.Z != 13 || g.Ways["AB"].EndPosition.Z != 13 {
+		t.Fatal("lost actual deck elevations")
 	}
-	c.Intersections[1].Layer = 1
+	c.Intersections[1].Position.Z = 8
 	if _, err = BuildGraph(c); err == nil {
-		t.Fatal("bridge connected different floors without a ramp")
+		t.Fatal("bridge connected different elevations without a ramp")
 	}
 }
 

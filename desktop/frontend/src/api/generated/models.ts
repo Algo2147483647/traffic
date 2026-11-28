@@ -500,7 +500,6 @@ export interface RoadIntersection {
   "region"?: RoadJunctionRegion;
   "spatial_connections": Array<RoadSpatialConnection>;
   "kind": string;
-  "layer": number;
   "interchange"?: string;
   "id": string;
   "name": string;
@@ -789,8 +788,6 @@ export interface RoadWay {
   "role"?: string;
   "geometry"?: string;
   "structure": string;
-  "start_layer": number;
-  "end_layer": number;
   "start_position": MathsVec3;
   "end_position": MathsVec3;
   "id": string;

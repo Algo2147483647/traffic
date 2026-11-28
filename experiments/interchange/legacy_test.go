@@ -89,7 +89,7 @@ func TestNativeTopologyParity(t *testing.T) {
 			}
 			for _, n := range out.Nodes {
 				o := nodes[n.ID]
-				if n.Position.Sub(o.Position).Length() > 1e-5 || n.Position.Z != o.Position.Z || n.Layer != o.Layer {
+				if n.Position.Sub(o.Position).Length() > 1e-5 || n.Position.Z != o.Position.Z {
 					t.Fatalf("node mismatch %s", n.ID)
 				}
 				movements := func(cs []road.TrafficMovementConfig) map[string][]road.LaneConnectionConfig {

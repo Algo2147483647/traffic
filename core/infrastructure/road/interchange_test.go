@@ -59,11 +59,11 @@ func TestFourCellInterchanges(t *testing.T) {
 		t.Fatal("pedestrian access uses elevated road")
 	}
 }
-func TestVec3LayerDoesNotControlGeometry(t *testing.T) {
+func TestVec3DefinesRoadGeometry(t *testing.T) {
 	a, b := Vec3{Z: 7}, Vec3{X: 100, Z: 12}
 	cfg := CityConfig{DrivingSide: DrivingSideRight}
 	graph := &Graph{Ways: map[string]*Way{}, Intersections: map[string]*Intersection{
-		"a": {ID: "a", Position: a, Layer: -99}, "b": {ID: "b", Position: b, Layer: 77},
+		"a": {ID: "a", Position: a}, "b": {ID: "b", Position: b},
 	}}
 	way, err := compileGraphWay(graph, cfg, WayConfig{ID: "ab", From: "a", To: "b", Alignment: []Curve3D{{Controls: []Vec3{a, b}}}, Lanes: 1, LaneWidth: 3.5, Structure: "ground"}, map[utils.DirectedPair]bool{})
 	if err != nil {

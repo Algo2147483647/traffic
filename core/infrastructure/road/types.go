@@ -20,13 +20,12 @@ type TrafficMovementConfig = signals.TrafficMovementConfig
 type TrafficControlConfig = signals.TrafficControlConfig
 
 type IntersectionConfig struct {
-	Layer       int                  `json:"layer,omitempty"`
-	Interchange string               `json:"interchange,omitempty"`
-	ID          string               `json:"id"`
-	Name        string               `json:"name"`
-	Position    Vec3                 `json:"position"`
-	Rotation    float64              `json:"rotation_degrees,omitempty"`
-	Traffic     TrafficControlConfig `json:"traffic_control,omitempty"`
+	Interchange string `json:"interchange,omitempty"`
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Position    Vec3   `json:"position"`
+
+	Traffic TrafficControlConfig `json:"traffic_control,omitempty"`
 }
 
 type WayConfig struct {
@@ -132,14 +131,14 @@ type Intersection struct {
 	Region             *JunctionRegion     `json:"region,omitempty"`
 	SpatialConnections []SpatialConnection `json:"spatial_connections"`
 	Kind               string              `json:"kind"`
-	Layer              int                 `json:"layer"`
-	Interchange        string              `json:"interchange,omitempty"`
-	ID                 string              `json:"id"`
-	Name               string              `json:"name"`
-	Position           Vec3                `json:"position"`
-	Transform          Matrix3             `json:"transform"`
-	Approaches         []Approach          `json:"approaches"`
-	TrafficControl     TrafficControl      `json:"traffic_control"`
+
+	Interchange    string         `json:"interchange,omitempty"`
+	ID             string         `json:"id"`
+	Name           string         `json:"name"`
+	Position       Vec3           `json:"position"`
+	Transform      Matrix3        `json:"transform"`
+	Approaches     []Approach     `json:"approaches"`
+	TrafficControl TrafficControl `json:"traffic_control"`
 }
 
 type TrafficControl = signals.TrafficControl
@@ -153,15 +152,14 @@ type Way struct {
 	geometrySealed  bool
 	laneCumulative  [][]float64
 
-	Spatial       Path3D  `json:"spatial"`
-	StartTrim     float64 `json:"start_trim"`
-	EndTrim       float64 `json:"end_trim"`
-	TripAccess    bool    `json:"trip_access"`
-	Role          string  `json:"role,omitempty"`
-	Geometry      string  `json:"geometry,omitempty"`
-	Structure     string  `json:"structure"`
-	StartLayer    int     `json:"start_layer"`
-	EndLayer      int     `json:"end_layer"`
+	Spatial    Path3D  `json:"spatial"`
+	StartTrim  float64 `json:"start_trim"`
+	EndTrim    float64 `json:"end_trim"`
+	TripAccess bool    `json:"trip_access"`
+	Role       string  `json:"role,omitempty"`
+	Geometry   string  `json:"geometry,omitempty"`
+	Structure  string  `json:"structure"`
+
 	StartPosition Vec3    `json:"start_position"`
 	EndPosition   Vec3    `json:"end_position"`
 	ID            string  `json:"id"`

@@ -41,7 +41,6 @@ func validateCloverleaf(p map[string]float64) error {
 
 func (b *builder) profileNode(id string, p road.Vec3, layer int) string {
 	name := b.node(id, p, float64(layer)*b.in.Parameters["deck_height"], true)
-	b.out.Nodes[len(b.out.Nodes)-1].Layer = layer
 	return name
 }
 func (b *builder) profileWay(a, c string, lanes int, role, structure string, speed float64, curves []road.Curve3D) string {
