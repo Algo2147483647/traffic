@@ -3,6 +3,7 @@ package model
 import (
 	"sync"
 	"traffic/core/config"
+	"traffic/core/infrastructure/road/signals"
 	"traffic/core/utils/maths"
 )
 
@@ -13,48 +14,10 @@ type Bounds = config.Bounds
 
 type SimulationConfig = config.SimulationConfig
 
-type TrafficPhaseConfig struct {
-	ID               string                  `json:"id"`
-	Name             string                  `json:"name"`
-	DurationSeconds  float64                 `json:"duration_seconds"`
-	MinGreenSeconds  float64                 `json:"min_green_seconds,omitempty"`
-	MaxGreenSeconds  float64                 `json:"max_green_seconds,omitempty"`
-	AmberSeconds     float64                 `json:"amber_seconds,omitempty"`
-	AllRedSeconds    float64                 `json:"all_red_seconds,omitempty"`
-	DemandScore      float64                 `json:"demand_score,omitempty"`
-	FlowRatio        float64                 `json:"critical_flow_ratio,omitempty"`
-	AllowedIncoming  []string                `json:"allowed_incoming_way_ids,omitempty"`
-	AllowedMovements []TrafficMovementConfig `json:"allowed_movements,omitempty"`
-}
-
-// LaneConnectionConfig is one traversable lane-centre connector through an
-// intersection. Lane indices are zero based from the driver's left to right in
-// the direction of travel.
-type LaneConnectionConfig struct {
-	FromLane int `json:"from_lane"`
-	ToLane   int `json:"to_lane"`
-}
-
-// TrafficMovementConfig is a protected movement from one directed approach to
-// one directed exit. FromLanes and ToLanes are convenient unions used by the
-// signal controller; LaneConnections is the authoritative lane-to-lane
-// topology used by routing and vehicle turns.
-type TrafficMovementConfig struct {
-	FromWayID       string                 `json:"from_way_id"`
-	ToWayID         string                 `json:"to_way_id"`
-	FromLanes       []int                  `json:"from_lanes"`
-	ToLanes         []int                  `json:"to_lanes"`
-	LaneConnections []LaneConnectionConfig `json:"lane_connections"`
-	Turn            string                 `json:"turn"`
-	DemandScore     float64                `json:"demand_score,omitempty"`
-}
-
-type TrafficControlConfig struct {
-	Connections   []TrafficMovementConfig `json:"connections,omitempty"`
-	Mode          string                  `json:"mode,omitempty"`
-	OffsetSeconds float64                 `json:"offset_seconds"`
-	Phases        []TrafficPhaseConfig    `json:"phases"`
-}
+type TrafficPhaseConfig = signals.TrafficPhaseConfig
+type LaneConnectionConfig = signals.LaneConnectionConfig
+type TrafficMovementConfig = signals.TrafficMovementConfig
+type TrafficControlConfig = signals.TrafficControlConfig
 
 type IntersectionConfig struct {
 	Layer       int                  `json:"layer,omitempty"`
@@ -101,7 +64,16 @@ type InterchangeRoute struct {
 	Turn        string   `json:"turn"`
 	WayIDs      []string `json:"way_ids"`
 }
+type LayoutMetrics struct {
+	EnvelopeArea float64 `json:"envelope_area_m2"`
+	RampLength   float64 `json:"ramp_length_m"`
+	MaxGrade     float64 `json:"max_grade"`
+	MinRadius    float64 `json:"min_radius_m"`
+	Candidates   int     `json:"candidates"`
+}
+
 type Interchange struct {
+	Layout *LayoutMetrics     `json:"layout,omitempty"`
 	ID     string             `json:"id"`
 	Name   string             `json:"name"`
 	Type   string             `json:"type"`
@@ -110,6 +82,7 @@ type Interchange struct {
 }
 
 type CityConfig struct {
+	ConnectorLimits    ConnectorLimits      `json:"connector_constraints"`
 	TaxiDefaults       config.TaxiConfig    `json:"-"`
 	RegionGenerator    RegionGenerator      `json:"-"`
 	SchemaVersion      string               `json:"schema_version,omitempty"`
@@ -170,48 +143,34 @@ type Intersection struct {
 	TrafficControl     TrafficControl      `json:"traffic_control"`
 }
 
-type TrafficControl struct {
-	Mode          string               `json:"mode,omitempty"`
-	OffsetSeconds float64              `json:"offset_seconds"`
-	CycleSeconds  float64              `json:"cycle_seconds"`
-	Phases        []TrafficPhaseConfig `json:"phases"`
-	Generated     bool                 `json:"generated"`
-	PlanningBasis string               `json:"planning_basis"`
-	TimingMethod  string               `json:"timing_method"`
-	Adaptive      bool                 `json:"adaptive"`
-	LostTime      float64              `json:"lost_time_seconds"`
-	VolumeRatio   float64              `json:"design_volume_ratio"`
-	// MaxRedSeconds bounds phase starvation in generated max-pressure plans.
-	// Explicit fixed-time plans leave it at zero because their configured cycle
-	// already provides the red-time bound.
-	MaxRedSeconds float64 `json:"max_red_seconds"`
-}
+type TrafficControl = signals.TrafficControl
 
 type Way struct {
-	CrossSections  []CrossSection   `json:"cross_sections"`
-	Surface        []SurfaceSection `json:"surface"`
-	connectorCache map[connectorKey]Path3D
-	exitRegion     *JunctionRegion
-	geometrySealed bool
-	laneCumulative [][]float64
-	Native3D       bool    `json:"native_3d"`
-	Spatial        Path3D  `json:"spatial"`
-	StartTrim      float64 `json:"start_trim"`
-	EndTrim        float64 `json:"end_trim"`
-	TripAccess     bool    `json:"trip_access"`
-	Role           string  `json:"role,omitempty"`
-	Geometry       string  `json:"geometry,omitempty"`
-	Structure      string  `json:"structure"`
-	StartLayer     int     `json:"start_layer"`
-	EndLayer       int     `json:"end_layer"`
-	StartPosition  Vec3    `json:"start_position"`
-	EndPosition    Vec3    `json:"end_position"`
-	ID             string  `json:"id"`
-	Name           string  `json:"name"`
-	From           string  `json:"from"`
-	To             string  `json:"to"`
-	Lanes          int     `json:"lanes"`
-	LaneWidth      float64 `json:"lane_width"`
+	connectorLimits ConnectorLimits
+	CrossSections   []CrossSection   `json:"cross_sections"`
+	Surface         []SurfaceSection `json:"surface"`
+	connectorCache  map[connectorKey]Path3D
+	exitRegion      *JunctionRegion
+	geometrySealed  bool
+	laneCumulative  [][]float64
+	Native3D        bool    `json:"native_3d"`
+	Spatial         Path3D  `json:"spatial"`
+	StartTrim       float64 `json:"start_trim"`
+	EndTrim         float64 `json:"end_trim"`
+	TripAccess      bool    `json:"trip_access"`
+	Role            string  `json:"role,omitempty"`
+	Geometry        string  `json:"geometry,omitempty"`
+	Structure       string  `json:"structure"`
+	StartLayer      int     `json:"start_layer"`
+	EndLayer        int     `json:"end_layer"`
+	StartPosition   Vec3    `json:"start_position"`
+	EndPosition     Vec3    `json:"end_position"`
+	ID              string  `json:"id"`
+	Name            string  `json:"name"`
+	From            string  `json:"from"`
+	To              string  `json:"to"`
+	Lanes           int     `json:"lanes"`
+	LaneWidth       float64 `json:"lane_width"`
 	// CarriagewayOffset separates opposite directed ways while keeping every
 	// lane transform relative to the configured road centre line.
 	CarriagewayOffset float64   `json:"carriageway_offset"`

@@ -1,7 +1,6 @@
 package model
 
 import (
-	"fmt"
 	"math"
 	"traffic/core/utils/maths"
 )
@@ -27,9 +26,6 @@ func newGraph(cfg CityConfig) *Graph {
 func compileGraphNodes(graph *Graph, cfg CityConfig) (map[string]TrafficControlConfig, error) {
 	trafficInputs := make(map[string]TrafficControlConfig, len(cfg.Intersections))
 	for _, intersection := range cfg.Intersections {
-		if _, exists := graph.Intersections[intersection.ID]; exists {
-			return nil, fmt.Errorf("duplicate intersection %q", intersection.ID)
-		}
 		angle := intersection.Rotation * math.Pi / 180
 		tangent := Vec3{X: math.Cos(angle), Y: math.Sin(angle)}
 		graph.Intersections[intersection.ID] = &Intersection{
@@ -38,9 +34,6 @@ func compileGraphNodes(graph *Graph, cfg CityConfig) (map[string]TrafficControlC
 			Transform: maths.Transform(intersection.Position, tangent),
 		}
 		trafficInputs[intersection.ID] = intersection.Traffic
-	}
-	if len(graph.Intersections) < 2 {
-		return nil, fmt.Errorf("at least two intersections are required")
 	}
 
 	return trafficInputs, nil

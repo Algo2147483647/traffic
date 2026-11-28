@@ -9,12 +9,6 @@ import (
 )
 
 func (s *Simulation) setDemand(c demand.Config) error {
-	if math.IsNaN(c.Rate) || math.IsInf(c.Rate, 0) || c.Rate < 0 || math.IsNaN(c.TaxiShare) || c.TaxiShare < 0 || c.TaxiShare > 1 {
-		return fmt.Errorf("invalid shared demand")
-	}
-	if math.IsNaN(c.MetroShare) || math.IsInf(c.MetroShare, 0) || c.MetroShare < 0 || c.MetroShare+c.TaxiShare > 1 {
-		return fmt.Errorf("invalid mode shares")
-	}
 	if c.MetroShare > 0 && len(s.metro.ServedPairs()) == 0 {
 		return fmt.Errorf("map has no served metro journeys")
 	}

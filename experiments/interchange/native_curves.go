@@ -81,6 +81,13 @@ func (b *builder) finishSpatial() error {
 			for _, w := range index {
 				if w.From == port.ID {
 					c := &w.Alignment[0]
+					if port.PositionOnly {
+						delta := port.Position.Sub(c.Controls[0])
+						for i := 0; i < 3; i++ {
+							c.Controls[i] = c.Controls[i].Add(delta)
+						}
+						continue
+					}
 					_, d, _ := c.Eval(0)
 					v := port.Forward.Mul(d.Length() / 5)
 					c.Controls[0] = port.Position
@@ -89,6 +96,13 @@ func (b *builder) finishSpatial() error {
 				}
 				if w.To == port.ID {
 					c := &w.Alignment[len(w.Alignment)-1]
+					if port.PositionOnly {
+						delta := port.Position.Sub(c.Controls[len(c.Controls)-1])
+						for i := len(c.Controls) - 3; i < len(c.Controls); i++ {
+							c.Controls[i] = c.Controls[i].Add(delta)
+						}
+						continue
+					}
 					_, d, _ := c.Eval(1)
 					v := port.Forward.Mul(d.Length() / 5)
 					n := len(c.Controls)

@@ -35,6 +35,15 @@ func TestDependencyBoundaries(t *testing.T) {
 			if strings.HasPrefix(imp, "traffic/api") || strings.HasPrefix(imp, "traffic/desktop") || strings.HasPrefix(imp, "traffic/experiments") {
 				t.Errorf("core must not import outer layer: %s -> %s", rel, imp)
 			}
+			if strings.HasPrefix(rel, "core/infrastructure/road/") && (strings.Contains(imp, "/metro") || strings.Contains(imp, "/communications")) {
+				t.Errorf("road depends on another facility: %s -> %s", rel, imp)
+			}
+			if strings.HasPrefix(rel, "core/infrastructure/road/signals/") && (imp == "traffic/core/infrastructure/road" || strings.Contains(imp, "/road/geometry")) {
+				t.Errorf("signals must not own road geometry: %s", imp)
+			}
+			if strings.HasPrefix(rel, "core/infrastructure/road/geometry/") && strings.Contains(imp, "/signals") {
+				t.Errorf("geometry must not depend on phases: %s", imp)
+			}
 			runtime := strings.Contains(imp, "_scheduling") || strings.HasPrefix(imp, "traffic/core/simulation") || strings.HasPrefix(imp, "traffic/api/server") || strings.HasPrefix(imp, "traffic/api/app")
 			if (strings.HasPrefix(rel, "core/infrastructure/") || strings.HasPrefix(rel, "core/operations/") || strings.HasPrefix(rel, "core/algorithms/")) && runtime {
 				t.Errorf("%s imports higher layer %s", rel, imp)

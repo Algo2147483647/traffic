@@ -64,7 +64,7 @@ func TestVec3LayerDoesNotControlGeometry(t *testing.T) {
 	graph := &Graph{Ways: map[string]*Way{}, Intersections: map[string]*Intersection{
 		"a": {ID: "a", Position: a, Layer: -99}, "b": {ID: "b", Position: b, Layer: 77},
 	}}
-	way, err := compileGraphWay(graph, cfg, WayConfig{ID: "ab", From: "a", To: "b", Lanes: 1, LaneWidth: 3.5, Structure: "ground"}, map[string]bool{})
+	way, err := compileGraphWay(graph, cfg, WayConfig{ID: "ab", From: "a", To: "b", Lanes: 1, LaneWidth: 3.5, Structure: "ground"}, map[DirectedPair]bool{})
 	if err != nil {
 		t.Fatal(err)
 	}

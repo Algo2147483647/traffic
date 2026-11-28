@@ -4,6 +4,7 @@ import (
 	"math"
 	"reflect"
 	"testing"
+	radioapi "traffic/api/communications"
 	"traffic/core/foundation"
 	infra "traffic/core/infrastructure/communications"
 )
@@ -85,16 +86,16 @@ func TestDeterministicAssociationUnsupportedAndConservation(t *testing.T) {
 }
 func TestInvalidLayoutsRejected(t *testing.T) {
 	l := fixture()
-	if e := l.Validate(); e != nil {
+	if e := radioapi.ValidateLayout(l); e != nil {
 		t.Fatal(e)
 	}
 	l.Sites[0].Sectors = append(l.Sites[0].Sectors, l.Sites[0].Sectors[0])
-	if l.Validate() == nil {
+	if radioapi.ValidateLayout(l) == nil {
 		t.Fatal("duplicate cells accepted")
 	}
 	l = fixture()
 	l.Profile.NoiseFigure = math.NaN()
-	if l.Validate() == nil {
+	if radioapi.ValidateLayout(l) == nil {
 		t.Fatal("NaN accepted")
 	}
 }

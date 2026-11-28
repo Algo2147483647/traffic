@@ -12,7 +12,12 @@ func validateCommand(c sim.Command) error {
 		return fmt.Errorf("command value must be finite")
 	}
 	switch c.Kind {
-	case "pause", "resume", "reset", "set_mode", "step", "set_algorithms", "set_demand", "set_taxi_config", "set_metro":
+	case "pause", "resume", "reset", "set_mode", "step", "set_algorithms", "set_taxi_config", "set_metro":
+	case "set_demand":
+		d := c.Demand
+		if math.IsNaN(d.Rate+d.TaxiShare+d.MetroShare) || math.IsInf(d.Rate+d.TaxiShare+d.MetroShare, 0) || d.Rate < 0 || d.TaxiShare < 0 || d.MetroShare < 0 || d.TaxiShare+d.MetroShare > 1 {
+			return fmt.Errorf("invalid demand rate or mode shares")
+		}
 	case "set_taxi_load":
 		if c.Taxi.Fleet < 1 || c.Taxi.Demand < 0 || math.IsNaN(c.Taxi.Demand) || math.IsInf(c.Taxi.Demand, 0) {
 			return fmt.Errorf("invalid taxi load")

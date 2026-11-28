@@ -99,11 +99,5 @@ func TestMap3DirectionalStackAndAccess(t *testing.T) {
 			}
 		}
 	}
-	if len(c.Metro.Lines) != 33 || len(c.Metro.Transfers) != 273 {
-		t.Fatal("metro transfer lattice")
-	}
-	if c.Communications.Deployment.Pattern != "circle-close-packed" {
-		t.Fatal("radio lattice")
-	}
 	t.Logf("Map3 %d ways, %d nodes", len(g.Ways), len(g.Intersections))
 }

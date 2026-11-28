@@ -3,7 +3,13 @@ package maths
 import "math"
 
 func Bezier3(p []Vec3, t float64) Vec3 {
-	q := append([]Vec3(nil), p...)
+	var local [8]Vec3
+	q := local[:]
+	if len(p) > len(local) {
+		q = make([]Vec3, len(p))
+	}
+	q = q[:len(p)]
+	copy(q, p)
 	for n := len(q) - 1; n > 0; n-- {
 		for i := 0; i < n; i++ {
 			q[i] = q[i].Mul(1 - t).Add(q[i+1].Mul(t))

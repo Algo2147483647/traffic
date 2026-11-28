@@ -1,19 +1,6 @@
 // Generated from Go JSON contracts by go run ./api/typegen. Do not hand edit.
-export interface City {
-  "spatial_audit": RoadSpatialAudit;
+export interface City extends RoadSchedulingCityView {
   "communications"?: ConfigLayout;
-  "macro_interchanges"?: Array<InterchangeNode>;
-  "world_units_per_km": number;
-  "interchanges"?: Array<RoadInterchange>;
-  "name": string;
-  "description": string;
-  "driving_side": string;
-  "movement_rules": ConfigMovementRulesConfig;
-  "bounds": ConfigBounds;
-  "simulation": ConfigSimulationConfig;
-  "intersections": Array<RoadIntersection>;
-  "ways": Array<RoadWay>;
-  "edges": Array<RoadEdge>;
 }
 
 export interface CommunicationsSchedulingCell {
@@ -274,7 +261,7 @@ export interface IntersectionsMovementPressure {
   "to_way_id": string;
   "from_lanes": Array<number>;
   "to_lanes": Array<number>;
-  "lane_connections": Array<RoadLaneConnectionConfig>;
+  "lane_connections": Array<SignalsLaneConnectionConfig>;
   "incoming_queue": number;
   "outgoing_queue": number;
   "pressure": number;
@@ -519,7 +506,7 @@ export interface RoadIntersection {
   "position": MathsVec3;
   "transform": Array<Array<number>>;
   "approaches": Array<RoadApproach>;
-  "traffic_control": RoadTrafficControl;
+  "traffic_control": SignalsTrafficControl;
 }
 
 export interface RoadJunctionRegion {
@@ -529,11 +516,6 @@ export interface RoadJunctionRegion {
   "vertices": Array<MathsVec3>;
   "triangles": Array<Array<number>>;
   "boundary": Array<RoadRegionBoundary>;
-}
-
-export interface RoadLaneConnectionConfig {
-  "from_lane": number;
-  "to_lane": number;
 }
 
 export interface RoadPath3D {
@@ -578,6 +560,22 @@ export interface RoadSchedulingAlgorithmView {
   "last_error": string;
 }
 
+export interface RoadSchedulingCityView {
+  "spatial_audit": RoadSpatialAudit;
+  "macro_interchanges"?: Array<InterchangeNode>;
+  "world_units_per_km": number;
+  "interchanges"?: Array<RoadInterchange>;
+  "name": string;
+  "description": string;
+  "driving_side": string;
+  "movement_rules": ConfigMovementRulesConfig;
+  "bounds": ConfigBounds;
+  "simulation": ConfigSimulationConfig;
+  "intersections": Array<RoadIntersection>;
+  "ways": Array<RoadWay>;
+  "edges": Array<RoadEdge>;
+}
+
 export interface RoadSchedulingControlPerformance {
   "algorithm": string;
   "vehicle_delay_seconds": number;
@@ -609,7 +607,7 @@ export interface RoadSchedulingMovement {
   "to_way_id": string;
   "from_lanes": Array<number>;
   "to_lanes": Array<number>;
-  "lane_connections": Array<RoadLaneConnectionConfig>;
+  "lane_connections": Array<SignalsLaneConnectionConfig>;
   "turn": string;
   "demand_score": number;
 }
@@ -772,44 +770,6 @@ export interface RoadSurfaceSection {
   "edges": Array<MathsVec3>;
 }
 
-export interface RoadTrafficControl {
-  "mode"?: string;
-  "offset_seconds": number;
-  "cycle_seconds": number;
-  "phases": Array<RoadTrafficPhaseConfig>;
-  "generated": boolean;
-  "planning_basis": string;
-  "timing_method": string;
-  "adaptive": boolean;
-  "lost_time_seconds": number;
-  "design_volume_ratio": number;
-  "max_red_seconds": number;
-}
-
-export interface RoadTrafficMovementConfig {
-  "from_way_id": string;
-  "to_way_id": string;
-  "from_lanes": Array<number>;
-  "to_lanes": Array<number>;
-  "lane_connections": Array<RoadLaneConnectionConfig>;
-  "turn": string;
-  "demand_score"?: number;
-}
-
-export interface RoadTrafficPhaseConfig {
-  "id": string;
-  "name": string;
-  "duration_seconds": number;
-  "min_green_seconds"?: number;
-  "max_green_seconds"?: number;
-  "amber_seconds"?: number;
-  "all_red_seconds"?: number;
-  "demand_score"?: number;
-  "critical_flow_ratio"?: number;
-  "allowed_incoming_way_ids"?: Array<string>;
-  "allowed_movements"?: Array<RoadTrafficMovementConfig>;
-}
-
 export interface RoadWay {
   "cross_sections": Array<RoadCrossSection>;
   "surface": Array<RoadSurfaceSection>;
@@ -839,6 +799,49 @@ export interface RoadWay {
   "length": number;
   "points": Array<MathsVec3>;
   "segments": Array<RoadSegment>;
+}
+
+export interface SignalsLaneConnectionConfig {
+  "from_lane": number;
+  "to_lane": number;
+}
+
+export interface SignalsTrafficControl {
+  "mode"?: string;
+  "offset_seconds": number;
+  "cycle_seconds": number;
+  "phases": Array<SignalsTrafficPhaseConfig>;
+  "generated": boolean;
+  "planning_basis": string;
+  "timing_method": string;
+  "adaptive": boolean;
+  "lost_time_seconds": number;
+  "design_volume_ratio": number;
+  "max_red_seconds": number;
+}
+
+export interface SignalsTrafficMovementConfig {
+  "from_way_id": string;
+  "to_way_id": string;
+  "from_lanes": Array<number>;
+  "to_lanes": Array<number>;
+  "lane_connections": Array<SignalsLaneConnectionConfig>;
+  "turn": string;
+  "demand_score"?: number;
+}
+
+export interface SignalsTrafficPhaseConfig {
+  "id": string;
+  "name": string;
+  "duration_seconds": number;
+  "min_green_seconds"?: number;
+  "max_green_seconds"?: number;
+  "amber_seconds"?: number;
+  "all_red_seconds"?: number;
+  "demand_score"?: number;
+  "critical_flow_ratio"?: number;
+  "allowed_incoming_way_ids"?: Array<string>;
+  "allowed_movements"?: Array<SignalsTrafficMovementConfig>;
 }
 
 export interface Snapshot extends RoadSchedulingSnapshot {

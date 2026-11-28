@@ -2,6 +2,7 @@ package model
 
 import (
 	"sort"
+	"traffic/core/infrastructure/road/signals"
 )
 
 func compileGraphTraffic(graph *Graph, trafficInputs map[string]TrafficControlConfig) error {
@@ -55,8 +56,8 @@ func continuousTrafficInput(graph *Graph, intersection *Intersection) TrafficCon
 				}
 			}
 			if len(m.LaneConnections) > 0 {
-				m.FromLanes = connectionLaneUnion(m.LaneConnections, true)
-				m.ToLanes = connectionLaneUnion(m.LaneConnections, false)
+				m.FromLanes = signals.ConnectionLaneUnion(m.LaneConnections, true)
+				m.ToLanes = signals.ConnectionLaneUnion(m.LaneConnections, false)
 				input.Connections = append(input.Connections, m)
 			}
 		}

@@ -3,6 +3,7 @@ package network
 import (
 	"encoding/json"
 	"fmt"
+	interchangeapi "traffic/api/algorithms/interchange"
 	protocol "traffic/api/protocol"
 	domain "traffic/core/infrastructure/road/network"
 )
@@ -55,6 +56,9 @@ func DecodePlan(data []byte) (domain.Plan, error) {
 		}
 		switch p := v.(type) {
 		case *domain.Facility:
+			if err := interchangeapi.NormalizeDesign(&p.Design); err != nil {
+				return out, fmt.Errorf("step %s: %w", s.ID, err)
+			}
 			v = *p
 		case *domain.Grid:
 			v = *p

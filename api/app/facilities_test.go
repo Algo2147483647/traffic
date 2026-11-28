@@ -97,7 +97,7 @@ func TestFacilityCacheRevisionAndLoadDedup(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	if metroChanged == changed || metroChanged.Metro.Defaults.Headway != 240 || changed.Metro.Defaults.Headway == 240 {
+	if metroChanged != changed || loader.Facilities()[metroChanged].Metro.Defaults.Headway != 240 {
 		t.Fatal("dependency refresh or isolation failed")
 	}
 	changed = metroChanged

@@ -150,9 +150,16 @@ func newServer(simulation *sim.Simulation, logger *slog.Logger, current string, 
 			server.writeError(w, 400, err.Error())
 			return
 		}
+		graph, metro := server.simulation.PlanningInputs()
+		for _, p := range []journey.Point{request.Origin, request.Destination} {
+			if !p.Finite() || p.Z != 0 || p.X < graph.Bounds.MinX || p.X > graph.Bounds.MaxX || p.Y < graph.Bounds.MinY || p.Y > graph.Bounds.MaxY {
+				server.writeError(w, 400, "route endpoints must be finite ground positions within map bounds")
+				return
+			}
+		}
 		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 		defer cancel()
-		result, err := journey.Plan(ctx, server.simulation.PlanningGraph(), request, server.simulation.PlanningMetro())
+		result, err := journey.Plan(ctx, graph, request, metro)
 		if err != nil {
 			server.writeError(w, 422, err.Error())
 			return

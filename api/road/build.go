@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"traffic/api/protocol/config"
 	domain "traffic/core/infrastructure/road"
+	"traffic/core/utils/maths"
 )
 
 func BuildGraph(c domain.CityConfig) (*domain.Graph, error) {
@@ -18,6 +19,17 @@ func BuildGraph(c domain.CityConfig) (*domain.Graph, error) {
 	}
 	c.WorldUnitsPerKM, c.DrivingSide = s.WorldUnitsPerKM, s.DrivingSide
 	c.Simulation, c.MovementRules = s.Simulation, s.MovementRules
+	if c.ConnectorLimits.Spacing == 0 {
+		c.ConnectorLimits.Spacing = .5
+	}
+	for _, v := range []float64{c.ConnectorLimits.Spacing, c.ConnectorLimits.MinRadius, c.ConnectorLimits.MaxGrade} {
+		if !maths.Finite(v) || v < 0 {
+			return nil, fmt.Errorf("invalid connector constraints")
+		}
+	}
+	if c.ConnectorLimits.Spacing < .25 {
+		return nil, fmt.Errorf("connector spacing must be at least 0.25m")
+	}
 	c.Ways = append([]domain.WayConfig(nil), c.Ways...)
 	for i := range c.Ways {
 		w := &c.Ways[i]
@@ -38,10 +50,8 @@ func BuildGraph(c domain.CityConfig) (*domain.Graph, error) {
 		c.SpatialConstraints.DeckThickness = .8
 	}
 
-	for _, n := range c.Intersections {
-		if n.ID == "" || !n.Position.Finite() {
-			return nil, fmt.Errorf("invalid node id or XYZ position: %q", n.ID)
-		}
+	if err := validateRoadInput(c); err != nil {
+		return nil, err
 	}
 	c.Intersections = append([]domain.IntersectionConfig(nil), c.Intersections...)
 	for i := range c.Intersections {
@@ -65,4 +75,25 @@ func BuildGraph(c domain.CityConfig) (*domain.Graph, error) {
 	}
 	c.TaxiDefaults = config.DefaultTaxiConfig()
 	return domain.BuildGraph(c)
+}
+
+func validateRoadInput(c domain.CityConfig) error {
+	nodes := map[string]bool{}
+	ways := map[string]bool{}
+	if len(c.Intersections) < 2 || len(c.Ways) == 0 {
+		return fmt.Errorf("road network requires nodes and directed ways")
+	}
+	for _, n := range c.Intersections {
+		if n.ID == "" || nodes[n.ID] || !n.Position.Finite() {
+			return fmt.Errorf("invalid or duplicate node %q", n.ID)
+		}
+		nodes[n.ID] = true
+	}
+	for _, w := range c.Ways {
+		if ways[w.ID] || !nodes[w.From] || !nodes[w.To] || w.From == w.To || w.Lanes < 1 {
+			return fmt.Errorf("way %s: duplicate ID, invalid endpoints or lanes", w.ID)
+		}
+		ways[w.ID] = true
+	}
+	return nil
 }

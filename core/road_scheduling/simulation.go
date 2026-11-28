@@ -1115,3 +1115,10 @@ func (s *Simulation) Events() []foundation.Event {
 
 // PlanningGraph returns the immutable topology revision. Replacing a preset does not mutate it.
 func (s *Simulation) PlanningGraph() *model.Graph { s.mu.RLock(); defer s.mu.RUnlock(); return s.graph }
+
+// Infrastructure returns one coherent immutable road revision and its public view.
+func (s *Simulation) Infrastructure() (*model.Graph, CityView) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.graph, s.cityLocked()
+}

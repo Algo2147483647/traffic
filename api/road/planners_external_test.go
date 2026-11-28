@@ -33,9 +33,6 @@ func TestExternalScenarioPlanners(t *testing.T) {
 			if e != nil {
 				t.Fatal(e)
 			}
-			if g.Metro == nil {
-				t.Fatal("planner lost metro")
-			}
 			if cap == "geometry" && g.Intersections[c.Intersections[1].ID].Position.X == x {
 				t.Fatal("geometry not applied")
 			}

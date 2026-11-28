@@ -35,7 +35,7 @@ func TestMap1HexDeployment(t *testing.T) {
 		}
 	}
 	l.Sites[0].Position.X++
-	if l.Validate() == nil {
+	if ValidateLayout(l) == nil {
 		t.Fatal("off-lattice site accepted")
 	}
 }

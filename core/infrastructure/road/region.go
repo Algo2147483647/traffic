@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"traffic/core/infrastructure/road/geometry"
 )
 
 // RegionPort is one immutable physical approach, independent of signals.
@@ -27,12 +28,15 @@ type RegionBoundary struct {
 	Mouth  bool   `json:"mouth"`
 }
 type JunctionRegion struct {
-	ID        string             `json:"id"`
-	Kind      string             `json:"kind"`
-	Trims     map[string]float64 `json:"trims"`
-	Vertices  []Vec3             `json:"vertices"`
-	Triangles [][3]int           `json:"triangles"`
-	Boundary  []RegionBoundary   `json:"boundary"`
+	Surface            *geometry.Surface `json:"-"`
+	footprintVertices  []Vec3
+	footprintTriangles [][3]int
+	ID                 string             `json:"id"`
+	Kind               string             `json:"kind"`
+	Trims              map[string]float64 `json:"trims"`
+	Vertices           []Vec3             `json:"vertices"`
+	Triangles          [][3]int           `json:"triangles"`
+	Boundary           []RegionBoundary   `json:"boundary"`
 }
 type RegionGenerator func(context.Context, RegionRequest) (JunctionRegion, error)
 
@@ -109,6 +113,7 @@ func compileRegions(g *Graph, generate RegionGenerator) error {
 				return err
 			}
 		}
+		compileRegionSurface(r, &region)
 		if err := validateRegion(r, region); err != nil {
 			return err
 		}
@@ -165,7 +170,7 @@ func validateRegion(r RegionRequest, region JunctionRegion) error {
 				u := float64(j) / 4
 				v := edges[i].Mul(1 - u).Add(edges[i+1].Mul(u))
 				z, inside := region.HeightAt(v)
-				if !inside || math.Abs(z-v.Z) > .02 {
+				if !inside || math.Abs(z-v.Z) > 1e-7 {
 					return fail("surface does not share the complete approach mouth")
 				}
 			}
@@ -175,9 +180,27 @@ func validateRegion(r RegionRequest, region JunctionRegion) error {
 }
 
 // RegionHeight queries the compiled surface; route geometry cannot invent height.
+func (r *JunctionRegion) Contains(p Vec3) bool {
+	_, ok := r.footprintAt(p)
+	return ok
+}
 func (r *JunctionRegion) HeightAt(p Vec3) (float64, bool) {
-	for _, t := range r.Triangles {
-		a, b, c := r.Vertices[t[0]], r.Vertices[t[1]], r.Vertices[t[2]]
+	z, ok := r.footprintAt(p)
+	if ok && r.Surface != nil {
+		return r.Surface.Height(p), true
+	}
+	return z, ok
+}
+func (r *JunctionRegion) footprintAt(p Vec3) (float64, bool) {
+	vertices, triangles := r.Vertices, r.Triangles
+	if r.Surface != nil {
+		vertices, triangles = r.footprintVertices, r.footprintTriangles
+	}
+	if r.Surface != nil {
+		p = r.Surface.Coordinates(p)
+	}
+	for _, t := range triangles {
+		a, b, c := vertices[t[0]], vertices[t[1]], vertices[t[2]]
 		d := (b.Y-c.Y)*(a.X-c.X) + (c.X-b.X)*(a.Y-c.Y)
 		if math.Abs(d) < 1e-10 {
 			continue

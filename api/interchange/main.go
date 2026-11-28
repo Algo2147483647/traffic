@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	interchangeapi "traffic/api/algorithms/interchange"
 	roadapi "traffic/api/road"
 	road "traffic/core/infrastructure/road"
 	contract "traffic/core/infrastructure/road/interchange"
@@ -45,6 +46,12 @@ func run() error {
 		var in contract.Input
 		if err := decoder.Decode(&in); err != nil {
 			return err
+		}
+		if err := interchangeapi.NormalizeDesign(&in); err != nil {
+			return err
+		}
+		in.Assess = func(result contract.Result) error {
+			return road.AssessFacility(result.Nodes, result.Ways, in.Constraints, spatial.NewRegion(), 22)
 		}
 		out, err := contract.Generate(context.Background(), native.New(), in)
 		if err != nil {

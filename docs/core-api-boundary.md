@@ -23,3 +23,9 @@ Sampling spacing is rejected when invalid rather than silently clamped. Degenera
 ## Verification scope
 
 Compile all Go packages and test sources. Run targeted API/worker/default/registry and Map3 geometry/atomicity/boundary tests, plus packaged desktop smoke. Full historical regression is deferred. Tests referencing previously removed legacy maps still require fixture replacement; fixture readers in test-only files are not runtime code.
+
+## Independent facilities and XYZ
+
+Road configuration and Graph contain no metro/radio layouts or filenames. `preset.json` is the application manifest; road, metro and communications JSON are independent inputs. FacilityLoader assembles immutable facilities, and simulation owns their coordination. Journey planning receives road and metro separately; its cache includes the metro identity. Metro-only changes preserve the compiled road revision. World queries capture one road revision before choosing its associated facilities.
+
+All physical positions use maths.Vec3. Independent elevation fields and Layer-to-Z conversion are removed. Layer is metadata. Closest-point queries use XYZ dot products. Explicit XY helpers are reserved for planar projections. API owns radio/metro layout validation, topology input references, scalar defaults and command validation. Core retains computation failures, topology/clearance results and live occupancy constraints. Repeated full curve precompilation was removed.

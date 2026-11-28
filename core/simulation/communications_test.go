@@ -13,14 +13,14 @@ import (
 )
 
 func TestRadioCarrierBinding(t *testing.T) {
-	s := road.Snapshot{Kernel: foundation.Stamp{Run: 3, Topology: 2}, RadioLayout: &infra.Layout{Profile: infra.Profile{ReceiverHeight: 1.5}}, Metro: rail.View{Journeys: []rail.NetworkJourney{{ID: 10, Train: 101, Car: 2, Position: rail.Point{X: 20, Y: 30, Z: -55}, Speed: 5}}}}
-	u := mobility(s)
+	s := road.Snapshot{Kernel: foundation.Stamp{Run: 3, Topology: 2}, Metro: rail.View{Journeys: []rail.NetworkJourney{{ID: 10, Train: 101, Car: 2, Position: rail.Point{X: 20, Y: 30, Z: -55}, Speed: 5}}}}
+	u := mobility(s, &infra.Layout{Profile: infra.Profile{ReceiverHeight: 1.5}})
 	if len(u) != 1 || u[0].ID != "3:2:metro-passenger:10" || u[0].Carrier != "3:2:train:101/car:2" || u[0].Position.Z != -53.5 || !u[0].Underground {
 		t.Fatal("carrier binding", u)
 	}
 	s.Metro.Journeys[0].Train = 0
 	s.Metro.Journeys[0].State = "transferring"
-	if mobility(s)[0].ID != u[0].ID {
+	if mobility(s, &infra.Layout{Profile: infra.Profile{ReceiverHeight: 1.5}})[0].ID != u[0].ID {
 		t.Fatal("transfer changed identity")
 	}
 }

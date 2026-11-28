@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"sync"
 	road "traffic/core/infrastructure/road"
 	contract "traffic/core/infrastructure/road/interchange"
 )
@@ -11,6 +12,53 @@ import (
 // New returns a stateless native capability. Type selection belongs to this
 // algorithm, never to the infrastructure contract or external-process host.
 func New() contract.Generator {
+	var mutex sync.Mutex
+	solved := map[string]map[string]float64{}
+	return func(ctx context.Context, in contract.Input) (contract.Result, error) {
+		if err := ctx.Err(); err != nil {
+			return contract.Result{}, err
+		}
+		if in.Conditions == nil {
+			return contract.Result{}, fmt.Errorf("interchange design conditions are required")
+		}
+		if in.Assess == nil {
+			return contract.Result{}, fmt.Errorf("interchange pavement assessor is required")
+		}
+		conditions := *in.Conditions
+		conditions.Rotation = 0
+		key := fmt.Sprintf("%s/%+v/%+v", in.Type, conditions, in.Constraints)
+		mutex.Lock()
+		cached := solved[key]
+		mutex.Unlock()
+		if cached != nil {
+			p := map[string]float64{}
+			for k, v := range cached {
+				p[k] = v
+			}
+			p["rotation_radians"] = in.Conditions.Rotation
+			candidate := in
+			candidate.Parameters = p
+			if out, e := buildLayout()(ctx, candidate); e == nil {
+				if e = in.Assess(out); e == nil {
+					m := MeasureLayout(out)
+					m.Candidates = 1
+					out.Layout = &m
+					out.Interchange.Layout = &m
+					out.SolvedLayout = p
+					return out, nil
+				}
+			}
+		}
+		out, err := solveLayout(ctx, in)
+		if err == nil {
+			mutex.Lock()
+			solved[key] = out.SolvedLayout
+			mutex.Unlock()
+		}
+		return out, err
+	}
+}
+func buildLayout() contract.Generator {
 	return func(ctx context.Context, in contract.Input) (contract.Result, error) {
 		if err := ctx.Err(); err != nil {
 			return contract.Result{}, err
@@ -122,7 +170,7 @@ func (b *builder) way(a, c string, lanes int, role string, points []road.Vec3) s
 		speed = 40 / 3.6
 	}
 	class := "local"
-	if lanes == 4 {
+	if lanes >= 3 {
 		class = "arterial"
 	}
 	w := road.WayConfig{ID: id, Name: a + " to " + c, From: a, To: c, Lanes: lanes, LaneWidth: b.in.Parameters["lane_width_m"], SpeedLimit: speed, Role: role, Geometry: "sampled", Structure: structure, RoadClass: class, TripAccess: &no}
@@ -143,13 +191,18 @@ func (b *builder) route(from, to, turn string, ways []string) {
 }
 func (b *builder) stack() {
 	p := b.in.Parameters
+	lanes := int(p["mainline_lanes"])
+	if lanes == 0 {
+		lanes = 4
+	}
 	portal, s, right, o, deck := p["portal_m"], p["turn_station_m"], p["right_station_m"], p["carriageway_offset_m"], p["deck_spacing_m"]
 	b.spatialDirections = map[string][2]road.Vec3{}
 	arrivals := []string{"W", "N", "E", "S"}
 	departures := []string{"E", "S", "W", "N"}
 	type dir struct {
-		a, c string
-		path []string
+		a, c                string
+		path                []string
+		approach, departure string
 	}
 	dirs := []dir{}
 	for k := 0; k < 4; k++ {
@@ -160,7 +213,24 @@ func (b *builder) stack() {
 		a, c := n("in", -portal, o, deck), n("out", portal, o, deck)
 		h := deck * float64(1+k%2)
 		u, w := n("through_in", -s, o, h), n("through_out", s, o, h)
-		dirs = append(dirs, dir{a, c, []string{b.way(a, u, 4, "mainline", nil), b.way(u, w, 4, "mainline", nil), b.way(w, c, 4, "mainline", nil)}})
+		split := p["split_station_m"]
+		if split == 0 {
+			split = portal
+		}
+		entrance, departure := a, c
+		prefix, suffix := "", ""
+		if split < portal {
+			entrance = n("split", -split, o, deck)
+			departure = n("merge", split, o, deck)
+			prefix = b.way(a, entrance, lanes, "mainline", nil)
+			suffix = b.way(departure, c, lanes, "mainline", nil)
+		}
+		path := []string{b.way(entrance, u, lanes, "mainline", nil), b.way(u, w, lanes, "mainline", nil), b.way(w, departure, lanes, "mainline", nil)}
+		if prefix != "" {
+			path = append([]string{prefix}, path...)
+			path = append(path, suffix)
+		}
+		dirs = append(dirs, dir{entrance, departure, path, prefix, suffix})
 	}
 	for k, d := range dirs {
 		b.route(arrivals[k], departures[k], "through", d.path)
@@ -184,13 +254,22 @@ func (b *builder) stack() {
 			b.spatialDirections[entry] = [2]road.Vec3{forward, forward}
 			b.spatialDirections[turnWay] = [2]road.Vec3{forward, onward}
 			b.spatialDirections[exit] = [2]road.Vec3{onward, onward}
-			b.route(arrivals[k], departures[target], turn, []string{entry, turnWay, exit})
+			path := []string{entry, turnWay, exit}
+			if d.approach != "" {
+				path = append([]string{d.approach}, path...)
+				path = append(path, dirs[target].departure)
+			}
+			b.route(arrivals[k], departures[target], turn, path)
 		}
 	}
 	b.out.Interchange.Name = "Central directional stack"
 }
 func (b *builder) diamond() {
 	p := b.in.Parameters
+	lanes := int(p["mainline_lanes"])
+	if lanes == 0 {
+		lanes = 4
+	}
 	end, split, offset, terminal, height := p["portal_m"], p["split_m"], p["carriageway_offset_m"], p["terminal_offset_m"], p["deck_height_m"]
 	xy := func(u, w float64) road.Vec3 {
 		d := b.in.Direction
@@ -206,7 +285,7 @@ func (b *builder) diamond() {
 			return b.node(b.in.ID+"_"+label+"_"+tag, xy(u, w), z, flow)
 		}
 		a, u, w, c := n("in", -sign*end, sign*offset, height, true), n("split", -sign*split, sign*offset, height, true), n("merge", sign*split, sign*offset, height, true), n("out", sign*end, sign*offset, height, true)
-		main := []string{b.way(a, u, 4, "mainline", nil), b.way(u, w, 4, "mainline", nil), b.way(w, c, 4, "mainline", nil)}
+		main := []string{b.way(a, u, lanes, "mainline", nil), b.way(u, w, lanes, "mainline", nil), b.way(w, c, lanes, "mainline", nil)}
 		b.route(label, label, "through", main)
 		t := n("terminal", 0, sign*terminal, 0, false)
 		off := b.way(u, t, 1, "exit_ramp", nil)

@@ -6,7 +6,7 @@ import (
 	road "traffic/core/infrastructure/road"
 )
 
-const GeometryVersion = "interchange-spatial-4"
+const GeometryVersion = "interchange-layout-5"
 
 // stackSpatial creates spatial Hermite alignments with horizontal, zero-curvature
 // endpoint jets. Entry/exit ports lie on the receiving outer lane, not the road centre.
@@ -44,42 +44,25 @@ func (b *builder) stackSpatial() error {
 		}
 		ramp := w.Lanes == 1
 		entry, exit := false, false
-		for _, n := range []string{"S0_in", "S1_in", "S2_in", "S3_in"} {
+		for _, n := range []string{"S0_in", "S1_in", "S2_in", "S3_in", "S0_split", "S1_split", "S2_split", "S3_split"} {
 			entry = entry || w.From == n
 		}
-		for _, n := range []string{"S0_out", "S1_out", "S2_out", "S3_out"} {
+		for _, n := range []string{"S0_out", "S1_out", "S2_out", "S3_out", "S0_merge", "S1_merge", "S2_merge", "S3_merge"} {
 			exit = exit || w.To == n
 		}
 		if ramp && entry {
-			start = start.Add(road.Vec3{X: -ta.Y, Y: ta.X}.Mul(1.5 * w.LaneWidth))
+			start = start.Add(road.Vec3{X: -ta.Y, Y: ta.X}.Mul((b.in.Parameters["mainline_lanes"] - 1) / 2 * w.LaneWidth))
 		}
 		if ramp && exit {
-			end = end.Add(road.Vec3{X: -tb.Y, Y: tb.X}.Mul(1.5 * w.LaneWidth))
+			end = end.Add(road.Vec3{X: -tb.Y, Y: tb.X}.Mul((b.in.Parameters["mainline_lanes"] - 1) / 2 * w.LaneWidth))
 		}
 		appendCurve := func(a, c, ta, tb road.Vec3) {
 			w.Alignment = append(w.Alignment, road.QuinticHermite(a, c, ta, tb, a.Sub(c).Length()/5))
 		}
 
-		if ramp && entry {
-			q := start.Add(ta.Mul(60))
-			normal := road.Vec3{X: -ta.Y, Y: ta.X}
-			p := start.Add(ta.Mul(200)).Add(normal.Mul(end.Sub(start).Dot(normal)))
-			appendCurve(start, q, ta, ta)
-			appendCurve(q, p, ta, ta)
-			start = p
-		}
-		tail := end
-		if ramp && exit {
-			normal := road.Vec3{X: -tb.Y, Y: tb.X}
-			end = tail.Sub(tb.Mul(200)).Add(normal.Mul(start.Sub(tail).Dot(normal)))
-		}
+		// Elevation and lateral movement share one spatial curve; there is no
+		// fixed lead-in or separate level lateral shift.
 		appendCurve(start, end, ta, tb)
-		if ramp && exit {
-			q := tail.Sub(tb.Mul(60))
-			appendCurve(end, q, tb, tb)
-			appendCurve(q, tail, tb, tb)
-		}
-
 	}
 	return nil
 }

@@ -24,16 +24,6 @@
             "y": 0,
             "z": 0
           },
-          "parameters": {
-            "portal_m": 850,
-            "turn_station_m": 350,
-            "right_station_m": 550,
-            "carriageway_offset_m": 9,
-            "deck_spacing_m": 5,
-            "sample_spacing_m": 10,
-            "lane_width_m": 3.5,
-            "speed_limit_kmh": 60
-          },
           "constraints": {
             "max_grade": 0.1,
             "min_radius_m": 50,
@@ -201,7 +191,14 @@
               "lanes": 4,
               "lane_width": 3.5
             }
-          ]
+          ],
+          "conditions": {
+            "approach_reach_m": 850,
+            "carriageway_offset_m": 9,
+            "lane_width_m": 3.5,
+            "speed_limit_kmh": 60,
+            "mainline_lanes": 4
+          }
         },
         "replace_nodes": [
           "S0_in",
@@ -285,128 +282,6 @@
           "S3_out__DN2000_outbound_in",
           "DN2000_inbound_out__S1_in"
         ],
-        "routes": [
-          {
-            "origin": "W",
-            "destination": "E",
-            "turn": "through",
-            "way_ids": [
-              "S0_in__S0_through_in",
-              "S0_through_in__S0_through_out",
-              "S0_through_out__S0_out"
-            ]
-          },
-          {
-            "origin": "W",
-            "destination": "N",
-            "turn": "left",
-            "way_ids": [
-              "S0_in__S0_left_in",
-              "S0_left_in__S0_left_out",
-              "S0_left_out__S3_out"
-            ]
-          },
-          {
-            "origin": "W",
-            "destination": "S",
-            "turn": "right",
-            "way_ids": [
-              "S0_in__S0_right_in",
-              "S0_right_in__S0_right_out",
-              "S0_right_out__S1_out"
-            ]
-          },
-          {
-            "origin": "N",
-            "destination": "S",
-            "turn": "through",
-            "way_ids": [
-              "S1_in__S1_through_in",
-              "S1_through_in__S1_through_out",
-              "S1_through_out__S1_out"
-            ]
-          },
-          {
-            "origin": "N",
-            "destination": "E",
-            "turn": "left",
-            "way_ids": [
-              "S1_in__S1_left_in",
-              "S1_left_in__S1_left_out",
-              "S1_left_out__S0_out"
-            ]
-          },
-          {
-            "origin": "N",
-            "destination": "W",
-            "turn": "right",
-            "way_ids": [
-              "S1_in__S1_right_in",
-              "S1_right_in__S1_right_out",
-              "S1_right_out__S2_out"
-            ]
-          },
-          {
-            "origin": "E",
-            "destination": "W",
-            "turn": "through",
-            "way_ids": [
-              "S2_in__S2_through_in",
-              "S2_through_in__S2_through_out",
-              "S2_through_out__S2_out"
-            ]
-          },
-          {
-            "origin": "E",
-            "destination": "S",
-            "turn": "left",
-            "way_ids": [
-              "S2_in__S2_left_in",
-              "S2_left_in__S2_left_out",
-              "S2_left_out__S1_out"
-            ]
-          },
-          {
-            "origin": "E",
-            "destination": "N",
-            "turn": "right",
-            "way_ids": [
-              "S2_in__S2_right_in",
-              "S2_right_in__S2_right_out",
-              "S2_right_out__S3_out"
-            ]
-          },
-          {
-            "origin": "S",
-            "destination": "N",
-            "turn": "through",
-            "way_ids": [
-              "S3_in__S3_through_in",
-              "S3_through_in__S3_through_out",
-              "S3_through_out__S3_out"
-            ]
-          },
-          {
-            "origin": "S",
-            "destination": "W",
-            "turn": "left",
-            "way_ids": [
-              "S3_in__S3_left_in",
-              "S3_left_in__S3_left_out",
-              "S3_left_out__S2_out"
-            ]
-          },
-          {
-            "origin": "S",
-            "destination": "E",
-            "turn": "right",
-            "way_ids": [
-              "S3_in__S3_right_in",
-              "S3_right_in__S3_right_out",
-              "S3_right_out__S0_out"
-            ]
-          }
-        ],
         "name": "Central directional stack"
       }
     },
@@ -427,16 +302,19 @@
             "y": 0.0,
             "z": 0
           },
-          "parameters": {
-            "portal_m": 400,
-            "split_m": 280,
-            "carriageway_offset_m": 9,
-            "terminal_offset_m": 100,
-            "deck_height_m": 5,
-            "lane_width_m": 3.5,
-            "speed_limit_kmh": 60
+          "constraints": {
+            "max_grade": 0.1,
+            "min_radius_m": 50,
+            "min_clearance_m": 3.8,
+            "deck_thickness_m": 0.8
           },
-          "constraints": {}
+          "conditions": {
+            "approach_reach_m": 400,
+            "carriageway_offset_m": 9,
+            "lane_width_m": 3.5,
+            "speed_limit_kmh": 60,
+            "mainline_lanes": 4
+          }
         },
         "replace_nodes": [
           "DE2000_inbound_in",
@@ -474,132 +352,6 @@
           "DE2000_outbound_out__DE4000_outbound_in",
           "DE4000_inbound_out__DE2000_inbound_in"
         ],
-        "routes": [
-          {
-            "origin": "outbound",
-            "destination": "outbound",
-            "turn": "through",
-            "way_ids": [
-              "DE2000_outbound_in__DE2000_outbound_split",
-              "DE2000_outbound_split__DE2000_outbound_merge",
-              "DE2000_outbound_merge__DE2000_outbound_out"
-            ]
-          },
-          {
-            "origin": "inbound",
-            "destination": "inbound",
-            "turn": "through",
-            "way_ids": [
-              "DE2000_inbound_in__DE2000_inbound_split",
-              "DE2000_inbound_split__DE2000_inbound_merge",
-              "DE2000_inbound_merge__DE2000_inbound_out"
-            ]
-          },
-          {
-            "origin": "crossroad 1",
-            "destination": "crossroad -1",
-            "turn": "through",
-            "way_ids": [
-              "G2000_1000__DE2000_outbound_terminal",
-              "DE2000_outbound_terminal__DE2000_inbound_terminal",
-              "DE2000_inbound_terminal__G2000_-1000"
-            ]
-          },
-          {
-            "origin": "outbound",
-            "destination": "crossroad 1",
-            "turn": "exit",
-            "way_ids": [
-              "DE2000_outbound_in__DE2000_outbound_split",
-              "DE2000_outbound_split__DE2000_outbound_terminal",
-              "DE2000_outbound_terminal__G2000_1000"
-            ]
-          },
-          {
-            "origin": "crossroad 1",
-            "destination": "outbound",
-            "turn": "entry",
-            "way_ids": [
-              "G2000_1000__DE2000_outbound_terminal",
-              "DE2000_outbound_terminal__DE2000_outbound_merge",
-              "DE2000_outbound_merge__DE2000_outbound_out"
-            ]
-          },
-          {
-            "origin": "inbound",
-            "destination": "crossroad 1",
-            "turn": "exit",
-            "way_ids": [
-              "DE2000_inbound_in__DE2000_inbound_split",
-              "DE2000_inbound_split__DE2000_inbound_terminal",
-              "DE2000_inbound_terminal__DE2000_outbound_terminal",
-              "DE2000_outbound_terminal__G2000_1000"
-            ]
-          },
-          {
-            "origin": "crossroad 1",
-            "destination": "inbound",
-            "turn": "entry",
-            "way_ids": [
-              "G2000_1000__DE2000_outbound_terminal",
-              "DE2000_outbound_terminal__DE2000_inbound_terminal",
-              "DE2000_inbound_terminal__DE2000_inbound_merge",
-              "DE2000_inbound_merge__DE2000_inbound_out"
-            ]
-          },
-          {
-            "origin": "crossroad -1",
-            "destination": "crossroad 1",
-            "turn": "through",
-            "way_ids": [
-              "G2000_-1000__DE2000_inbound_terminal",
-              "DE2000_inbound_terminal__DE2000_outbound_terminal",
-              "DE2000_outbound_terminal__G2000_1000"
-            ]
-          },
-          {
-            "origin": "outbound",
-            "destination": "crossroad -1",
-            "turn": "exit",
-            "way_ids": [
-              "DE2000_outbound_in__DE2000_outbound_split",
-              "DE2000_outbound_split__DE2000_outbound_terminal",
-              "DE2000_outbound_terminal__DE2000_inbound_terminal",
-              "DE2000_inbound_terminal__G2000_-1000"
-            ]
-          },
-          {
-            "origin": "crossroad -1",
-            "destination": "outbound",
-            "turn": "entry",
-            "way_ids": [
-              "G2000_-1000__DE2000_inbound_terminal",
-              "DE2000_inbound_terminal__DE2000_outbound_terminal",
-              "DE2000_outbound_terminal__DE2000_outbound_merge",
-              "DE2000_outbound_merge__DE2000_outbound_out"
-            ]
-          },
-          {
-            "origin": "inbound",
-            "destination": "crossroad -1",
-            "turn": "exit",
-            "way_ids": [
-              "DE2000_inbound_in__DE2000_inbound_split",
-              "DE2000_inbound_split__DE2000_inbound_terminal",
-              "DE2000_inbound_terminal__G2000_-1000"
-            ]
-          },
-          {
-            "origin": "crossroad -1",
-            "destination": "inbound",
-            "turn": "entry",
-            "way_ids": [
-              "G2000_-1000__DE2000_inbound_terminal",
-              "DE2000_inbound_terminal__DE2000_inbound_merge",
-              "DE2000_inbound_merge__DE2000_inbound_out"
-            ]
-          }
-        ],
         "name": "E 2 km diamond"
       }
     },
@@ -620,16 +372,19 @@
             "y": 0.0,
             "z": 0
           },
-          "parameters": {
-            "portal_m": 400,
-            "split_m": 280,
-            "carriageway_offset_m": 9,
-            "terminal_offset_m": 100,
-            "deck_height_m": 5,
-            "lane_width_m": 3.5,
-            "speed_limit_kmh": 60
+          "constraints": {
+            "max_grade": 0.1,
+            "min_radius_m": 50,
+            "min_clearance_m": 3.8,
+            "deck_thickness_m": 0.8
           },
-          "constraints": {}
+          "conditions": {
+            "approach_reach_m": 400,
+            "carriageway_offset_m": 9,
+            "lane_width_m": 3.5,
+            "speed_limit_kmh": 60,
+            "mainline_lanes": 4
+          }
         },
         "replace_nodes": [
           "DE4000_inbound_in",
@@ -667,132 +422,6 @@
           "DE4000_outbound_out__DE6000_S_in",
           "DE6000_S_out__DE4000_inbound_in"
         ],
-        "routes": [
-          {
-            "origin": "outbound",
-            "destination": "outbound",
-            "turn": "through",
-            "way_ids": [
-              "DE4000_outbound_in__DE4000_outbound_split",
-              "DE4000_outbound_split__DE4000_outbound_merge",
-              "DE4000_outbound_merge__DE4000_outbound_out"
-            ]
-          },
-          {
-            "origin": "inbound",
-            "destination": "inbound",
-            "turn": "through",
-            "way_ids": [
-              "DE4000_inbound_in__DE4000_inbound_split",
-              "DE4000_inbound_split__DE4000_inbound_merge",
-              "DE4000_inbound_merge__DE4000_inbound_out"
-            ]
-          },
-          {
-            "origin": "crossroad 1",
-            "destination": "crossroad -1",
-            "turn": "through",
-            "way_ids": [
-              "G4000_1000__DE4000_outbound_terminal",
-              "DE4000_outbound_terminal__DE4000_inbound_terminal",
-              "DE4000_inbound_terminal__G4000_-1000"
-            ]
-          },
-          {
-            "origin": "outbound",
-            "destination": "crossroad 1",
-            "turn": "exit",
-            "way_ids": [
-              "DE4000_outbound_in__DE4000_outbound_split",
-              "DE4000_outbound_split__DE4000_outbound_terminal",
-              "DE4000_outbound_terminal__G4000_1000"
-            ]
-          },
-          {
-            "origin": "crossroad 1",
-            "destination": "outbound",
-            "turn": "entry",
-            "way_ids": [
-              "G4000_1000__DE4000_outbound_terminal",
-              "DE4000_outbound_terminal__DE4000_outbound_merge",
-              "DE4000_outbound_merge__DE4000_outbound_out"
-            ]
-          },
-          {
-            "origin": "inbound",
-            "destination": "crossroad 1",
-            "turn": "exit",
-            "way_ids": [
-              "DE4000_inbound_in__DE4000_inbound_split",
-              "DE4000_inbound_split__DE4000_inbound_terminal",
-              "DE4000_inbound_terminal__DE4000_outbound_terminal",
-              "DE4000_outbound_terminal__G4000_1000"
-            ]
-          },
-          {
-            "origin": "crossroad 1",
-            "destination": "inbound",
-            "turn": "entry",
-            "way_ids": [
-              "G4000_1000__DE4000_outbound_terminal",
-              "DE4000_outbound_terminal__DE4000_inbound_terminal",
-              "DE4000_inbound_terminal__DE4000_inbound_merge",
-              "DE4000_inbound_merge__DE4000_inbound_out"
-            ]
-          },
-          {
-            "origin": "crossroad -1",
-            "destination": "crossroad 1",
-            "turn": "through",
-            "way_ids": [
-              "G4000_-1000__DE4000_inbound_terminal",
-              "DE4000_inbound_terminal__DE4000_outbound_terminal",
-              "DE4000_outbound_terminal__G4000_1000"
-            ]
-          },
-          {
-            "origin": "outbound",
-            "destination": "crossroad -1",
-            "turn": "exit",
-            "way_ids": [
-              "DE4000_outbound_in__DE4000_outbound_split",
-              "DE4000_outbound_split__DE4000_outbound_terminal",
-              "DE4000_outbound_terminal__DE4000_inbound_terminal",
-              "DE4000_inbound_terminal__G4000_-1000"
-            ]
-          },
-          {
-            "origin": "crossroad -1",
-            "destination": "outbound",
-            "turn": "entry",
-            "way_ids": [
-              "G4000_-1000__DE4000_inbound_terminal",
-              "DE4000_inbound_terminal__DE4000_outbound_terminal",
-              "DE4000_outbound_terminal__DE4000_outbound_merge",
-              "DE4000_outbound_merge__DE4000_outbound_out"
-            ]
-          },
-          {
-            "origin": "inbound",
-            "destination": "crossroad -1",
-            "turn": "exit",
-            "way_ids": [
-              "DE4000_inbound_in__DE4000_inbound_split",
-              "DE4000_inbound_split__DE4000_inbound_terminal",
-              "DE4000_inbound_terminal__G4000_-1000"
-            ]
-          },
-          {
-            "origin": "crossroad -1",
-            "destination": "inbound",
-            "turn": "entry",
-            "way_ids": [
-              "G4000_-1000__DE4000_inbound_terminal",
-              "DE4000_inbound_terminal__DE4000_inbound_merge",
-              "DE4000_inbound_merge__DE4000_inbound_out"
-            ]
-          }
-        ],
         "name": "E 4 km diamond"
       }
     },
@@ -813,27 +442,20 @@
             "y": 0.0,
             "z": 0
           },
-          "parameters": {
-            "loop_radius": 80,
-            "carriageway_offset": 8,
-            "sample_spacing": 2,
-            "mainline_station": 780,
-            "mainline_portal": 900,
-            "branch_station": 310,
-            "branch_portal": 430,
-            "bridge_start": 60,
-            "bridge_end": -150,
-            "semi_control_y": -650,
-            "semi_control_x": -680,
-            "right_control_x": 170,
-            "right_control_y": 130,
-            "lane_width": 3.75,
-            "deck_height": 5,
-            "rotation_radians": 1.5707963267948966
-          },
           "constraints": {
             "max_grade": 0.1,
-            "min_radius_m": 50
+            "min_radius_m": 50,
+            "min_clearance_m": 3.8,
+            "deck_thickness_m": 0.8
+          },
+          "conditions": {
+            "approach_reach_m": 900,
+            "carriageway_offset_m": 8,
+            "lane_width_m": 3.75,
+            "speed_limit_kmh": 80,
+            "mainline_lanes": 3,
+            "branch_reach_m": 430,
+            "rotation_radians": 1.5707963267948966
           }
         },
         "replace_nodes": [
@@ -899,16 +521,19 @@
             "y": 1.0,
             "z": 0
           },
-          "parameters": {
-            "portal_m": 400,
-            "split_m": 280,
-            "carriageway_offset_m": 9,
-            "terminal_offset_m": 100,
-            "deck_height_m": 5,
-            "lane_width_m": 3.5,
-            "speed_limit_kmh": 60
+          "constraints": {
+            "max_grade": 0.1,
+            "min_radius_m": 50,
+            "min_clearance_m": 3.8,
+            "deck_thickness_m": 0.8
           },
-          "constraints": {}
+          "conditions": {
+            "approach_reach_m": 400,
+            "carriageway_offset_m": 9,
+            "lane_width_m": 3.5,
+            "speed_limit_kmh": 60,
+            "mainline_lanes": 4
+          }
         },
         "replace_nodes": [
           "DS2000_inbound_in",
@@ -946,132 +571,6 @@
           "DS2000_outbound_out__DS4000_outbound_in",
           "DS4000_inbound_out__DS2000_inbound_in"
         ],
-        "routes": [
-          {
-            "origin": "outbound",
-            "destination": "outbound",
-            "turn": "through",
-            "way_ids": [
-              "DS2000_outbound_in__DS2000_outbound_split",
-              "DS2000_outbound_split__DS2000_outbound_merge",
-              "DS2000_outbound_merge__DS2000_outbound_out"
-            ]
-          },
-          {
-            "origin": "inbound",
-            "destination": "inbound",
-            "turn": "through",
-            "way_ids": [
-              "DS2000_inbound_in__DS2000_inbound_split",
-              "DS2000_inbound_split__DS2000_inbound_merge",
-              "DS2000_inbound_merge__DS2000_inbound_out"
-            ]
-          },
-          {
-            "origin": "crossroad 1",
-            "destination": "crossroad -1",
-            "turn": "through",
-            "way_ids": [
-              "G-1000_2000__DS2000_outbound_terminal",
-              "DS2000_outbound_terminal__DS2000_inbound_terminal",
-              "DS2000_inbound_terminal__G1000_2000"
-            ]
-          },
-          {
-            "origin": "outbound",
-            "destination": "crossroad 1",
-            "turn": "exit",
-            "way_ids": [
-              "DS2000_outbound_in__DS2000_outbound_split",
-              "DS2000_outbound_split__DS2000_outbound_terminal",
-              "DS2000_outbound_terminal__G-1000_2000"
-            ]
-          },
-          {
-            "origin": "crossroad 1",
-            "destination": "outbound",
-            "turn": "entry",
-            "way_ids": [
-              "G-1000_2000__DS2000_outbound_terminal",
-              "DS2000_outbound_terminal__DS2000_outbound_merge",
-              "DS2000_outbound_merge__DS2000_outbound_out"
-            ]
-          },
-          {
-            "origin": "inbound",
-            "destination": "crossroad 1",
-            "turn": "exit",
-            "way_ids": [
-              "DS2000_inbound_in__DS2000_inbound_split",
-              "DS2000_inbound_split__DS2000_inbound_terminal",
-              "DS2000_inbound_terminal__DS2000_outbound_terminal",
-              "DS2000_outbound_terminal__G-1000_2000"
-            ]
-          },
-          {
-            "origin": "crossroad 1",
-            "destination": "inbound",
-            "turn": "entry",
-            "way_ids": [
-              "G-1000_2000__DS2000_outbound_terminal",
-              "DS2000_outbound_terminal__DS2000_inbound_terminal",
-              "DS2000_inbound_terminal__DS2000_inbound_merge",
-              "DS2000_inbound_merge__DS2000_inbound_out"
-            ]
-          },
-          {
-            "origin": "crossroad -1",
-            "destination": "crossroad 1",
-            "turn": "through",
-            "way_ids": [
-              "G1000_2000__DS2000_inbound_terminal",
-              "DS2000_inbound_terminal__DS2000_outbound_terminal",
-              "DS2000_outbound_terminal__G-1000_2000"
-            ]
-          },
-          {
-            "origin": "outbound",
-            "destination": "crossroad -1",
-            "turn": "exit",
-            "way_ids": [
-              "DS2000_outbound_in__DS2000_outbound_split",
-              "DS2000_outbound_split__DS2000_outbound_terminal",
-              "DS2000_outbound_terminal__DS2000_inbound_terminal",
-              "DS2000_inbound_terminal__G1000_2000"
-            ]
-          },
-          {
-            "origin": "crossroad -1",
-            "destination": "outbound",
-            "turn": "entry",
-            "way_ids": [
-              "G1000_2000__DS2000_inbound_terminal",
-              "DS2000_inbound_terminal__DS2000_outbound_terminal",
-              "DS2000_outbound_terminal__DS2000_outbound_merge",
-              "DS2000_outbound_merge__DS2000_outbound_out"
-            ]
-          },
-          {
-            "origin": "inbound",
-            "destination": "crossroad -1",
-            "turn": "exit",
-            "way_ids": [
-              "DS2000_inbound_in__DS2000_inbound_split",
-              "DS2000_inbound_split__DS2000_inbound_terminal",
-              "DS2000_inbound_terminal__G1000_2000"
-            ]
-          },
-          {
-            "origin": "crossroad -1",
-            "destination": "inbound",
-            "turn": "entry",
-            "way_ids": [
-              "G1000_2000__DS2000_inbound_terminal",
-              "DS2000_inbound_terminal__DS2000_inbound_merge",
-              "DS2000_inbound_merge__DS2000_inbound_out"
-            ]
-          }
-        ],
         "name": "S 2 km diamond"
       }
     },
@@ -1092,16 +591,19 @@
             "y": 1.0,
             "z": 0
           },
-          "parameters": {
-            "portal_m": 400,
-            "split_m": 280,
-            "carriageway_offset_m": 9,
-            "terminal_offset_m": 100,
-            "deck_height_m": 5,
-            "lane_width_m": 3.5,
-            "speed_limit_kmh": 60
+          "constraints": {
+            "max_grade": 0.1,
+            "min_radius_m": 50,
+            "min_clearance_m": 3.8,
+            "deck_thickness_m": 0.8
           },
-          "constraints": {}
+          "conditions": {
+            "approach_reach_m": 400,
+            "carriageway_offset_m": 9,
+            "lane_width_m": 3.5,
+            "speed_limit_kmh": 60,
+            "mainline_lanes": 4
+          }
         },
         "replace_nodes": [
           "DS4000_inbound_in",
@@ -1139,132 +641,6 @@
           "DS4000_outbound_out__DS6000_S_in",
           "DS6000_S_out__DS4000_inbound_in"
         ],
-        "routes": [
-          {
-            "origin": "outbound",
-            "destination": "outbound",
-            "turn": "through",
-            "way_ids": [
-              "DS4000_outbound_in__DS4000_outbound_split",
-              "DS4000_outbound_split__DS4000_outbound_merge",
-              "DS4000_outbound_merge__DS4000_outbound_out"
-            ]
-          },
-          {
-            "origin": "inbound",
-            "destination": "inbound",
-            "turn": "through",
-            "way_ids": [
-              "DS4000_inbound_in__DS4000_inbound_split",
-              "DS4000_inbound_split__DS4000_inbound_merge",
-              "DS4000_inbound_merge__DS4000_inbound_out"
-            ]
-          },
-          {
-            "origin": "crossroad 1",
-            "destination": "crossroad -1",
-            "turn": "through",
-            "way_ids": [
-              "G-1000_4000__DS4000_outbound_terminal",
-              "DS4000_outbound_terminal__DS4000_inbound_terminal",
-              "DS4000_inbound_terminal__G1000_4000"
-            ]
-          },
-          {
-            "origin": "outbound",
-            "destination": "crossroad 1",
-            "turn": "exit",
-            "way_ids": [
-              "DS4000_outbound_in__DS4000_outbound_split",
-              "DS4000_outbound_split__DS4000_outbound_terminal",
-              "DS4000_outbound_terminal__G-1000_4000"
-            ]
-          },
-          {
-            "origin": "crossroad 1",
-            "destination": "outbound",
-            "turn": "entry",
-            "way_ids": [
-              "G-1000_4000__DS4000_outbound_terminal",
-              "DS4000_outbound_terminal__DS4000_outbound_merge",
-              "DS4000_outbound_merge__DS4000_outbound_out"
-            ]
-          },
-          {
-            "origin": "inbound",
-            "destination": "crossroad 1",
-            "turn": "exit",
-            "way_ids": [
-              "DS4000_inbound_in__DS4000_inbound_split",
-              "DS4000_inbound_split__DS4000_inbound_terminal",
-              "DS4000_inbound_terminal__DS4000_outbound_terminal",
-              "DS4000_outbound_terminal__G-1000_4000"
-            ]
-          },
-          {
-            "origin": "crossroad 1",
-            "destination": "inbound",
-            "turn": "entry",
-            "way_ids": [
-              "G-1000_4000__DS4000_outbound_terminal",
-              "DS4000_outbound_terminal__DS4000_inbound_terminal",
-              "DS4000_inbound_terminal__DS4000_inbound_merge",
-              "DS4000_inbound_merge__DS4000_inbound_out"
-            ]
-          },
-          {
-            "origin": "crossroad -1",
-            "destination": "crossroad 1",
-            "turn": "through",
-            "way_ids": [
-              "G1000_4000__DS4000_inbound_terminal",
-              "DS4000_inbound_terminal__DS4000_outbound_terminal",
-              "DS4000_outbound_terminal__G-1000_4000"
-            ]
-          },
-          {
-            "origin": "outbound",
-            "destination": "crossroad -1",
-            "turn": "exit",
-            "way_ids": [
-              "DS4000_outbound_in__DS4000_outbound_split",
-              "DS4000_outbound_split__DS4000_outbound_terminal",
-              "DS4000_outbound_terminal__DS4000_inbound_terminal",
-              "DS4000_inbound_terminal__G1000_4000"
-            ]
-          },
-          {
-            "origin": "crossroad -1",
-            "destination": "outbound",
-            "turn": "entry",
-            "way_ids": [
-              "G1000_4000__DS4000_inbound_terminal",
-              "DS4000_inbound_terminal__DS4000_outbound_terminal",
-              "DS4000_outbound_terminal__DS4000_outbound_merge",
-              "DS4000_outbound_merge__DS4000_outbound_out"
-            ]
-          },
-          {
-            "origin": "inbound",
-            "destination": "crossroad -1",
-            "turn": "exit",
-            "way_ids": [
-              "DS4000_inbound_in__DS4000_inbound_split",
-              "DS4000_inbound_split__DS4000_inbound_terminal",
-              "DS4000_inbound_terminal__G1000_4000"
-            ]
-          },
-          {
-            "origin": "crossroad -1",
-            "destination": "inbound",
-            "turn": "entry",
-            "way_ids": [
-              "G1000_4000__DS4000_inbound_terminal",
-              "DS4000_inbound_terminal__DS4000_inbound_merge",
-              "DS4000_inbound_merge__DS4000_inbound_out"
-            ]
-          }
-        ],
         "name": "S 4 km diamond"
       }
     },
@@ -1285,27 +661,20 @@
             "y": 1.0,
             "z": 0
           },
-          "parameters": {
-            "loop_radius": 80,
-            "carriageway_offset": 8,
-            "sample_spacing": 2,
-            "mainline_station": 780,
-            "mainline_portal": 900,
-            "branch_station": 310,
-            "branch_portal": 430,
-            "bridge_start": 60,
-            "bridge_end": -150,
-            "semi_control_y": -650,
-            "semi_control_x": -680,
-            "right_control_x": 170,
-            "right_control_y": 130,
-            "lane_width": 3.75,
-            "deck_height": 5,
-            "rotation_radians": 3.141592653589793
-          },
           "constraints": {
             "max_grade": 0.1,
-            "min_radius_m": 50
+            "min_radius_m": 50,
+            "min_clearance_m": 3.8,
+            "deck_thickness_m": 0.8
+          },
+          "conditions": {
+            "approach_reach_m": 900,
+            "carriageway_offset_m": 8,
+            "lane_width_m": 3.75,
+            "speed_limit_kmh": 80,
+            "mainline_lanes": 3,
+            "branch_reach_m": 430,
+            "rotation_radians": 3.141592653589793
           }
         },
         "replace_nodes": [
@@ -1371,16 +740,19 @@
             "y": 0.0,
             "z": 0
           },
-          "parameters": {
-            "portal_m": 400,
-            "split_m": 280,
-            "carriageway_offset_m": 9,
-            "terminal_offset_m": 100,
-            "deck_height_m": 5,
-            "lane_width_m": 3.5,
-            "speed_limit_kmh": 60
+          "constraints": {
+            "max_grade": 0.1,
+            "min_radius_m": 50,
+            "min_clearance_m": 3.8,
+            "deck_thickness_m": 0.8
           },
-          "constraints": {}
+          "conditions": {
+            "approach_reach_m": 400,
+            "carriageway_offset_m": 9,
+            "lane_width_m": 3.5,
+            "speed_limit_kmh": 60,
+            "mainline_lanes": 4
+          }
         },
         "replace_nodes": [
           "DW2000_inbound_in",
@@ -1418,132 +790,6 @@
           "DW2000_outbound_out__DW4000_outbound_in",
           "DW4000_inbound_out__DW2000_inbound_in"
         ],
-        "routes": [
-          {
-            "origin": "outbound",
-            "destination": "outbound",
-            "turn": "through",
-            "way_ids": [
-              "DW2000_outbound_in__DW2000_outbound_split",
-              "DW2000_outbound_split__DW2000_outbound_merge",
-              "DW2000_outbound_merge__DW2000_outbound_out"
-            ]
-          },
-          {
-            "origin": "inbound",
-            "destination": "inbound",
-            "turn": "through",
-            "way_ids": [
-              "DW2000_inbound_in__DW2000_inbound_split",
-              "DW2000_inbound_split__DW2000_inbound_merge",
-              "DW2000_inbound_merge__DW2000_inbound_out"
-            ]
-          },
-          {
-            "origin": "crossroad 1",
-            "destination": "crossroad -1",
-            "turn": "through",
-            "way_ids": [
-              "G-2000_-1000__DW2000_outbound_terminal",
-              "DW2000_outbound_terminal__DW2000_inbound_terminal",
-              "DW2000_inbound_terminal__G-2000_1000"
-            ]
-          },
-          {
-            "origin": "outbound",
-            "destination": "crossroad 1",
-            "turn": "exit",
-            "way_ids": [
-              "DW2000_outbound_in__DW2000_outbound_split",
-              "DW2000_outbound_split__DW2000_outbound_terminal",
-              "DW2000_outbound_terminal__G-2000_-1000"
-            ]
-          },
-          {
-            "origin": "crossroad 1",
-            "destination": "outbound",
-            "turn": "entry",
-            "way_ids": [
-              "G-2000_-1000__DW2000_outbound_terminal",
-              "DW2000_outbound_terminal__DW2000_outbound_merge",
-              "DW2000_outbound_merge__DW2000_outbound_out"
-            ]
-          },
-          {
-            "origin": "inbound",
-            "destination": "crossroad 1",
-            "turn": "exit",
-            "way_ids": [
-              "DW2000_inbound_in__DW2000_inbound_split",
-              "DW2000_inbound_split__DW2000_inbound_terminal",
-              "DW2000_inbound_terminal__DW2000_outbound_terminal",
-              "DW2000_outbound_terminal__G-2000_-1000"
-            ]
-          },
-          {
-            "origin": "crossroad 1",
-            "destination": "inbound",
-            "turn": "entry",
-            "way_ids": [
-              "G-2000_-1000__DW2000_outbound_terminal",
-              "DW2000_outbound_terminal__DW2000_inbound_terminal",
-              "DW2000_inbound_terminal__DW2000_inbound_merge",
-              "DW2000_inbound_merge__DW2000_inbound_out"
-            ]
-          },
-          {
-            "origin": "crossroad -1",
-            "destination": "crossroad 1",
-            "turn": "through",
-            "way_ids": [
-              "G-2000_1000__DW2000_inbound_terminal",
-              "DW2000_inbound_terminal__DW2000_outbound_terminal",
-              "DW2000_outbound_terminal__G-2000_-1000"
-            ]
-          },
-          {
-            "origin": "outbound",
-            "destination": "crossroad -1",
-            "turn": "exit",
-            "way_ids": [
-              "DW2000_outbound_in__DW2000_outbound_split",
-              "DW2000_outbound_split__DW2000_outbound_terminal",
-              "DW2000_outbound_terminal__DW2000_inbound_terminal",
-              "DW2000_inbound_terminal__G-2000_1000"
-            ]
-          },
-          {
-            "origin": "crossroad -1",
-            "destination": "outbound",
-            "turn": "entry",
-            "way_ids": [
-              "G-2000_1000__DW2000_inbound_terminal",
-              "DW2000_inbound_terminal__DW2000_outbound_terminal",
-              "DW2000_outbound_terminal__DW2000_outbound_merge",
-              "DW2000_outbound_merge__DW2000_outbound_out"
-            ]
-          },
-          {
-            "origin": "inbound",
-            "destination": "crossroad -1",
-            "turn": "exit",
-            "way_ids": [
-              "DW2000_inbound_in__DW2000_inbound_split",
-              "DW2000_inbound_split__DW2000_inbound_terminal",
-              "DW2000_inbound_terminal__G-2000_1000"
-            ]
-          },
-          {
-            "origin": "crossroad -1",
-            "destination": "inbound",
-            "turn": "entry",
-            "way_ids": [
-              "G-2000_1000__DW2000_inbound_terminal",
-              "DW2000_inbound_terminal__DW2000_inbound_merge",
-              "DW2000_inbound_merge__DW2000_inbound_out"
-            ]
-          }
-        ],
         "name": "W 2 km diamond"
       }
     },
@@ -1564,16 +810,19 @@
             "y": 0.0,
             "z": 0
           },
-          "parameters": {
-            "portal_m": 400,
-            "split_m": 280,
-            "carriageway_offset_m": 9,
-            "terminal_offset_m": 100,
-            "deck_height_m": 5,
-            "lane_width_m": 3.5,
-            "speed_limit_kmh": 60
+          "constraints": {
+            "max_grade": 0.1,
+            "min_radius_m": 50,
+            "min_clearance_m": 3.8,
+            "deck_thickness_m": 0.8
           },
-          "constraints": {}
+          "conditions": {
+            "approach_reach_m": 400,
+            "carriageway_offset_m": 9,
+            "lane_width_m": 3.5,
+            "speed_limit_kmh": 60,
+            "mainline_lanes": 4
+          }
         },
         "replace_nodes": [
           "DW4000_inbound_in",
@@ -1611,132 +860,6 @@
           "DW4000_outbound_out__DW6000_S_in",
           "DW6000_S_out__DW4000_inbound_in"
         ],
-        "routes": [
-          {
-            "origin": "outbound",
-            "destination": "outbound",
-            "turn": "through",
-            "way_ids": [
-              "DW4000_outbound_in__DW4000_outbound_split",
-              "DW4000_outbound_split__DW4000_outbound_merge",
-              "DW4000_outbound_merge__DW4000_outbound_out"
-            ]
-          },
-          {
-            "origin": "inbound",
-            "destination": "inbound",
-            "turn": "through",
-            "way_ids": [
-              "DW4000_inbound_in__DW4000_inbound_split",
-              "DW4000_inbound_split__DW4000_inbound_merge",
-              "DW4000_inbound_merge__DW4000_inbound_out"
-            ]
-          },
-          {
-            "origin": "crossroad 1",
-            "destination": "crossroad -1",
-            "turn": "through",
-            "way_ids": [
-              "G-4000_-1000__DW4000_outbound_terminal",
-              "DW4000_outbound_terminal__DW4000_inbound_terminal",
-              "DW4000_inbound_terminal__G-4000_1000"
-            ]
-          },
-          {
-            "origin": "outbound",
-            "destination": "crossroad 1",
-            "turn": "exit",
-            "way_ids": [
-              "DW4000_outbound_in__DW4000_outbound_split",
-              "DW4000_outbound_split__DW4000_outbound_terminal",
-              "DW4000_outbound_terminal__G-4000_-1000"
-            ]
-          },
-          {
-            "origin": "crossroad 1",
-            "destination": "outbound",
-            "turn": "entry",
-            "way_ids": [
-              "G-4000_-1000__DW4000_outbound_terminal",
-              "DW4000_outbound_terminal__DW4000_outbound_merge",
-              "DW4000_outbound_merge__DW4000_outbound_out"
-            ]
-          },
-          {
-            "origin": "inbound",
-            "destination": "crossroad 1",
-            "turn": "exit",
-            "way_ids": [
-              "DW4000_inbound_in__DW4000_inbound_split",
-              "DW4000_inbound_split__DW4000_inbound_terminal",
-              "DW4000_inbound_terminal__DW4000_outbound_terminal",
-              "DW4000_outbound_terminal__G-4000_-1000"
-            ]
-          },
-          {
-            "origin": "crossroad 1",
-            "destination": "inbound",
-            "turn": "entry",
-            "way_ids": [
-              "G-4000_-1000__DW4000_outbound_terminal",
-              "DW4000_outbound_terminal__DW4000_inbound_terminal",
-              "DW4000_inbound_terminal__DW4000_inbound_merge",
-              "DW4000_inbound_merge__DW4000_inbound_out"
-            ]
-          },
-          {
-            "origin": "crossroad -1",
-            "destination": "crossroad 1",
-            "turn": "through",
-            "way_ids": [
-              "G-4000_1000__DW4000_inbound_terminal",
-              "DW4000_inbound_terminal__DW4000_outbound_terminal",
-              "DW4000_outbound_terminal__G-4000_-1000"
-            ]
-          },
-          {
-            "origin": "outbound",
-            "destination": "crossroad -1",
-            "turn": "exit",
-            "way_ids": [
-              "DW4000_outbound_in__DW4000_outbound_split",
-              "DW4000_outbound_split__DW4000_outbound_terminal",
-              "DW4000_outbound_terminal__DW4000_inbound_terminal",
-              "DW4000_inbound_terminal__G-4000_1000"
-            ]
-          },
-          {
-            "origin": "crossroad -1",
-            "destination": "outbound",
-            "turn": "entry",
-            "way_ids": [
-              "G-4000_1000__DW4000_inbound_terminal",
-              "DW4000_inbound_terminal__DW4000_outbound_terminal",
-              "DW4000_outbound_terminal__DW4000_outbound_merge",
-              "DW4000_outbound_merge__DW4000_outbound_out"
-            ]
-          },
-          {
-            "origin": "inbound",
-            "destination": "crossroad -1",
-            "turn": "exit",
-            "way_ids": [
-              "DW4000_inbound_in__DW4000_inbound_split",
-              "DW4000_inbound_split__DW4000_inbound_terminal",
-              "DW4000_inbound_terminal__G-4000_1000"
-            ]
-          },
-          {
-            "origin": "crossroad -1",
-            "destination": "inbound",
-            "turn": "entry",
-            "way_ids": [
-              "G-4000_1000__DW4000_inbound_terminal",
-              "DW4000_inbound_terminal__DW4000_inbound_merge",
-              "DW4000_inbound_merge__DW4000_inbound_out"
-            ]
-          }
-        ],
         "name": "W 4 km diamond"
       }
     },
@@ -1757,27 +880,20 @@
             "y": 0.0,
             "z": 0
           },
-          "parameters": {
-            "loop_radius": 80,
-            "carriageway_offset": 8,
-            "sample_spacing": 2,
-            "mainline_station": 780,
-            "mainline_portal": 900,
-            "branch_station": 310,
-            "branch_portal": 430,
-            "bridge_start": 60,
-            "bridge_end": -150,
-            "semi_control_y": -650,
-            "semi_control_x": -680,
-            "right_control_x": 170,
-            "right_control_y": 130,
-            "lane_width": 3.75,
-            "deck_height": 5,
-            "rotation_radians": -1.5707963267948966
-          },
           "constraints": {
             "max_grade": 0.1,
-            "min_radius_m": 50
+            "min_radius_m": 50,
+            "min_clearance_m": 3.8,
+            "deck_thickness_m": 0.8
+          },
+          "conditions": {
+            "approach_reach_m": 900,
+            "carriageway_offset_m": 8,
+            "lane_width_m": 3.75,
+            "speed_limit_kmh": 80,
+            "mainline_lanes": 3,
+            "branch_reach_m": 430,
+            "rotation_radians": -1.5707963267948966
           }
         },
         "replace_nodes": [
@@ -1843,16 +959,19 @@
             "y": -1.0,
             "z": 0
           },
-          "parameters": {
-            "portal_m": 400,
-            "split_m": 280,
-            "carriageway_offset_m": 9,
-            "terminal_offset_m": 100,
-            "deck_height_m": 5,
-            "lane_width_m": 3.5,
-            "speed_limit_kmh": 60
+          "constraints": {
+            "max_grade": 0.1,
+            "min_radius_m": 50,
+            "min_clearance_m": 3.8,
+            "deck_thickness_m": 0.8
           },
-          "constraints": {}
+          "conditions": {
+            "approach_reach_m": 400,
+            "carriageway_offset_m": 9,
+            "lane_width_m": 3.5,
+            "speed_limit_kmh": 60,
+            "mainline_lanes": 4
+          }
         },
         "replace_nodes": [
           "DN2000_inbound_in",
@@ -1890,132 +1009,6 @@
           "DN2000_outbound_out__DN4000_outbound_in",
           "DN4000_inbound_out__DN2000_inbound_in"
         ],
-        "routes": [
-          {
-            "origin": "outbound",
-            "destination": "outbound",
-            "turn": "through",
-            "way_ids": [
-              "DN2000_outbound_in__DN2000_outbound_split",
-              "DN2000_outbound_split__DN2000_outbound_merge",
-              "DN2000_outbound_merge__DN2000_outbound_out"
-            ]
-          },
-          {
-            "origin": "inbound",
-            "destination": "inbound",
-            "turn": "through",
-            "way_ids": [
-              "DN2000_inbound_in__DN2000_inbound_split",
-              "DN2000_inbound_split__DN2000_inbound_merge",
-              "DN2000_inbound_merge__DN2000_inbound_out"
-            ]
-          },
-          {
-            "origin": "crossroad 1",
-            "destination": "crossroad -1",
-            "turn": "through",
-            "way_ids": [
-              "G1000_-2000__DN2000_outbound_terminal",
-              "DN2000_outbound_terminal__DN2000_inbound_terminal",
-              "DN2000_inbound_terminal__G-1000_-2000"
-            ]
-          },
-          {
-            "origin": "outbound",
-            "destination": "crossroad 1",
-            "turn": "exit",
-            "way_ids": [
-              "DN2000_outbound_in__DN2000_outbound_split",
-              "DN2000_outbound_split__DN2000_outbound_terminal",
-              "DN2000_outbound_terminal__G1000_-2000"
-            ]
-          },
-          {
-            "origin": "crossroad 1",
-            "destination": "outbound",
-            "turn": "entry",
-            "way_ids": [
-              "G1000_-2000__DN2000_outbound_terminal",
-              "DN2000_outbound_terminal__DN2000_outbound_merge",
-              "DN2000_outbound_merge__DN2000_outbound_out"
-            ]
-          },
-          {
-            "origin": "inbound",
-            "destination": "crossroad 1",
-            "turn": "exit",
-            "way_ids": [
-              "DN2000_inbound_in__DN2000_inbound_split",
-              "DN2000_inbound_split__DN2000_inbound_terminal",
-              "DN2000_inbound_terminal__DN2000_outbound_terminal",
-              "DN2000_outbound_terminal__G1000_-2000"
-            ]
-          },
-          {
-            "origin": "crossroad 1",
-            "destination": "inbound",
-            "turn": "entry",
-            "way_ids": [
-              "G1000_-2000__DN2000_outbound_terminal",
-              "DN2000_outbound_terminal__DN2000_inbound_terminal",
-              "DN2000_inbound_terminal__DN2000_inbound_merge",
-              "DN2000_inbound_merge__DN2000_inbound_out"
-            ]
-          },
-          {
-            "origin": "crossroad -1",
-            "destination": "crossroad 1",
-            "turn": "through",
-            "way_ids": [
-              "G-1000_-2000__DN2000_inbound_terminal",
-              "DN2000_inbound_terminal__DN2000_outbound_terminal",
-              "DN2000_outbound_terminal__G1000_-2000"
-            ]
-          },
-          {
-            "origin": "outbound",
-            "destination": "crossroad -1",
-            "turn": "exit",
-            "way_ids": [
-              "DN2000_outbound_in__DN2000_outbound_split",
-              "DN2000_outbound_split__DN2000_outbound_terminal",
-              "DN2000_outbound_terminal__DN2000_inbound_terminal",
-              "DN2000_inbound_terminal__G-1000_-2000"
-            ]
-          },
-          {
-            "origin": "crossroad -1",
-            "destination": "outbound",
-            "turn": "entry",
-            "way_ids": [
-              "G-1000_-2000__DN2000_inbound_terminal",
-              "DN2000_inbound_terminal__DN2000_outbound_terminal",
-              "DN2000_outbound_terminal__DN2000_outbound_merge",
-              "DN2000_outbound_merge__DN2000_outbound_out"
-            ]
-          },
-          {
-            "origin": "inbound",
-            "destination": "crossroad -1",
-            "turn": "exit",
-            "way_ids": [
-              "DN2000_inbound_in__DN2000_inbound_split",
-              "DN2000_inbound_split__DN2000_inbound_terminal",
-              "DN2000_inbound_terminal__G-1000_-2000"
-            ]
-          },
-          {
-            "origin": "crossroad -1",
-            "destination": "inbound",
-            "turn": "entry",
-            "way_ids": [
-              "G-1000_-2000__DN2000_inbound_terminal",
-              "DN2000_inbound_terminal__DN2000_inbound_merge",
-              "DN2000_inbound_merge__DN2000_inbound_out"
-            ]
-          }
-        ],
         "name": "N 2 km diamond"
       }
     },
@@ -2036,16 +1029,19 @@
             "y": -1.0,
             "z": 0
           },
-          "parameters": {
-            "portal_m": 400,
-            "split_m": 280,
-            "carriageway_offset_m": 9,
-            "terminal_offset_m": 100,
-            "deck_height_m": 5,
-            "lane_width_m": 3.5,
-            "speed_limit_kmh": 60
+          "constraints": {
+            "max_grade": 0.1,
+            "min_radius_m": 50,
+            "min_clearance_m": 3.8,
+            "deck_thickness_m": 0.8
           },
-          "constraints": {}
+          "conditions": {
+            "approach_reach_m": 400,
+            "carriageway_offset_m": 9,
+            "lane_width_m": 3.5,
+            "speed_limit_kmh": 60,
+            "mainline_lanes": 4
+          }
         },
         "replace_nodes": [
           "DN4000_inbound_in",
@@ -2083,132 +1079,6 @@
           "DN4000_outbound_out__DN6000_S_in",
           "DN6000_S_out__DN4000_inbound_in"
         ],
-        "routes": [
-          {
-            "origin": "outbound",
-            "destination": "outbound",
-            "turn": "through",
-            "way_ids": [
-              "DN4000_outbound_in__DN4000_outbound_split",
-              "DN4000_outbound_split__DN4000_outbound_merge",
-              "DN4000_outbound_merge__DN4000_outbound_out"
-            ]
-          },
-          {
-            "origin": "inbound",
-            "destination": "inbound",
-            "turn": "through",
-            "way_ids": [
-              "DN4000_inbound_in__DN4000_inbound_split",
-              "DN4000_inbound_split__DN4000_inbound_merge",
-              "DN4000_inbound_merge__DN4000_inbound_out"
-            ]
-          },
-          {
-            "origin": "crossroad 1",
-            "destination": "crossroad -1",
-            "turn": "through",
-            "way_ids": [
-              "G1000_-4000__DN4000_outbound_terminal",
-              "DN4000_outbound_terminal__DN4000_inbound_terminal",
-              "DN4000_inbound_terminal__G-1000_-4000"
-            ]
-          },
-          {
-            "origin": "outbound",
-            "destination": "crossroad 1",
-            "turn": "exit",
-            "way_ids": [
-              "DN4000_outbound_in__DN4000_outbound_split",
-              "DN4000_outbound_split__DN4000_outbound_terminal",
-              "DN4000_outbound_terminal__G1000_-4000"
-            ]
-          },
-          {
-            "origin": "crossroad 1",
-            "destination": "outbound",
-            "turn": "entry",
-            "way_ids": [
-              "G1000_-4000__DN4000_outbound_terminal",
-              "DN4000_outbound_terminal__DN4000_outbound_merge",
-              "DN4000_outbound_merge__DN4000_outbound_out"
-            ]
-          },
-          {
-            "origin": "inbound",
-            "destination": "crossroad 1",
-            "turn": "exit",
-            "way_ids": [
-              "DN4000_inbound_in__DN4000_inbound_split",
-              "DN4000_inbound_split__DN4000_inbound_terminal",
-              "DN4000_inbound_terminal__DN4000_outbound_terminal",
-              "DN4000_outbound_terminal__G1000_-4000"
-            ]
-          },
-          {
-            "origin": "crossroad 1",
-            "destination": "inbound",
-            "turn": "entry",
-            "way_ids": [
-              "G1000_-4000__DN4000_outbound_terminal",
-              "DN4000_outbound_terminal__DN4000_inbound_terminal",
-              "DN4000_inbound_terminal__DN4000_inbound_merge",
-              "DN4000_inbound_merge__DN4000_inbound_out"
-            ]
-          },
-          {
-            "origin": "crossroad -1",
-            "destination": "crossroad 1",
-            "turn": "through",
-            "way_ids": [
-              "G-1000_-4000__DN4000_inbound_terminal",
-              "DN4000_inbound_terminal__DN4000_outbound_terminal",
-              "DN4000_outbound_terminal__G1000_-4000"
-            ]
-          },
-          {
-            "origin": "outbound",
-            "destination": "crossroad -1",
-            "turn": "exit",
-            "way_ids": [
-              "DN4000_outbound_in__DN4000_outbound_split",
-              "DN4000_outbound_split__DN4000_outbound_terminal",
-              "DN4000_outbound_terminal__DN4000_inbound_terminal",
-              "DN4000_inbound_terminal__G-1000_-4000"
-            ]
-          },
-          {
-            "origin": "crossroad -1",
-            "destination": "outbound",
-            "turn": "entry",
-            "way_ids": [
-              "G-1000_-4000__DN4000_inbound_terminal",
-              "DN4000_inbound_terminal__DN4000_outbound_terminal",
-              "DN4000_outbound_terminal__DN4000_outbound_merge",
-              "DN4000_outbound_merge__DN4000_outbound_out"
-            ]
-          },
-          {
-            "origin": "inbound",
-            "destination": "crossroad -1",
-            "turn": "exit",
-            "way_ids": [
-              "DN4000_inbound_in__DN4000_inbound_split",
-              "DN4000_inbound_split__DN4000_inbound_terminal",
-              "DN4000_inbound_terminal__G-1000_-4000"
-            ]
-          },
-          {
-            "origin": "crossroad -1",
-            "destination": "inbound",
-            "turn": "entry",
-            "way_ids": [
-              "G-1000_-4000__DN4000_inbound_terminal",
-              "DN4000_inbound_terminal__DN4000_inbound_merge",
-              "DN4000_inbound_merge__DN4000_inbound_out"
-            ]
-          }
-        ],
         "name": "N 4 km diamond"
       }
     },
@@ -2229,27 +1099,20 @@
             "y": -1.0,
             "z": 0
           },
-          "parameters": {
-            "loop_radius": 80,
-            "carriageway_offset": 8,
-            "sample_spacing": 2,
-            "mainline_station": 780,
-            "mainline_portal": 900,
-            "branch_station": 310,
-            "branch_portal": 430,
-            "bridge_start": 60,
-            "bridge_end": -150,
-            "semi_control_y": -650,
-            "semi_control_x": -680,
-            "right_control_x": 170,
-            "right_control_y": 130,
-            "lane_width": 3.75,
-            "deck_height": 5,
-            "rotation_radians": 0
-          },
           "constraints": {
             "max_grade": 0.1,
-            "min_radius_m": 50
+            "min_radius_m": 50,
+            "min_clearance_m": 3.8,
+            "deck_thickness_m": 0.8
+          },
+          "conditions": {
+            "approach_reach_m": 900,
+            "carriageway_offset_m": 8,
+            "lane_width_m": 3.75,
+            "speed_limit_kmh": 80,
+            "mainline_lanes": 3,
+            "branch_reach_m": 430,
+            "rotation_radians": 0
           }
         },
         "replace_nodes": [

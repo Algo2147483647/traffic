@@ -45,9 +45,10 @@ type Selection struct {
 	Choices    []Choice    `json:"choices"`
 }
 type Choice struct {
-	Type          string             `json:"type"`
-	ApproachCount int                `json:"approach_count"`
-	Parameters    map[string]float64 `json:"parameters"`
+	Type          string                        `json:"type"`
+	ApproachCount int                           `json:"approach_count"`
+	Conditions    *interchange.DesignConditions `json:"conditions,omitempty"`
+	Parameters    map[string]float64            `json:"-"`
 }
 type Grid struct {
 	Prefix     string    `json:"prefix"`

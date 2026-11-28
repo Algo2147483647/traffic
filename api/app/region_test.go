@@ -60,9 +60,22 @@ func TestJunctionRegionsCoverTrafficAndBoundaryFacilities(t *testing.T) {
 		if n.Region == nil || len(n.Region.Triangles) == 0 {
 			continue
 		}
+		for _, v := range n.Region.Vertices {
+			q := n.Region.Surface.Coordinates(v)
+			if v.Sub(n.Region.Surface.Point(q.X, q.Y)).Length() > 1e-7 {
+				t.Fatalf("mesh source mismatch: %s", n.ID)
+			}
+		}
 		for _, c := range n.SpatialConnections {
+			for i := 1; i < len(c.Path.Curves); i++ {
+				p, d, dd := c.Path.Curves[i-1].Eval(1)
+				q, e, ee := c.Path.Curves[i].Eval(0)
+				if p.Sub(q).Length() > 1e-7 || d.Sub(e).Length() > 1e-7 || dd.Sub(ee).Length() > 1e-6 {
+					t.Fatalf("non-C2 connector %s: %s -> %s", n.ID, c.FromWay, c.ToWay)
+				}
+			}
 			for _, p := range c.Path.Samples {
-				if z, ok := n.Region.HeightAt(p.Position); !ok || math.Abs(z-p.Position.Z) > 1e-6 {
+				if z, ok := n.Region.HeightAt(p.Position); !ok || math.Abs(z-p.Position.Z) > 1e-7 {
 					bad++
 					t.Errorf("outside %s %s/%s lane %d/%d", n.ID, c.FromWay, c.ToWay, c.FromLane, c.ToLane)
 					break

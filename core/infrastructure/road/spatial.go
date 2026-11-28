@@ -4,45 +4,29 @@ import (
 	"fmt"
 	"math"
 	"sort"
+	"traffic/core/infrastructure/road/geometry"
 	"traffic/core/utils/maths"
 )
 
 type Vec3 = maths.Vec3
 
-type Curve3D struct {
-	Controls  []Vec3  `json:"controls"`
-	BankStart float64 `json:"bank_start"`
-	BankEnd   float64 `json:"bank_end"`
-}
+type Curve3D = geometry.Curve
+
 type Pose3D struct {
-	S         float64 `json:"s"`
-	Position  Vec3    `json:"position"`
-	Tangent   Vec3    `json:"tangent"`
-	Lateral   Vec3    `json:"lateral"`
-	Normal    Vec3    `json:"normal"`
-	Grade     float64 `json:"grade"`
-	Curvature float64 `json:"curvature"`
+	CurveIndex int     `json:"-"`
+	Parameter  float64 `json:"-"`
+	S          float64 `json:"s"`
+	Position   Vec3    `json:"position"`
+	Tangent    Vec3    `json:"tangent"`
+	Lateral    Vec3    `json:"lateral"`
+	Normal     Vec3    `json:"normal"`
+	Grade      float64 `json:"grade"`
+	Curvature  float64 `json:"curvature"`
 }
 type Path3D struct {
-	Length  float64  `json:"length"`
-	Samples []Pose3D `json:"samples"`
-}
-
-func (c Curve3D) Eval(t float64) (Vec3, Vec3, Vec3) {
-	n := len(c.Controls) - 1
-	d := make([]Vec3, n)
-	for i := range d {
-		d[i] = c.Controls[i+1].Sub(c.Controls[i]).Mul(float64(n))
-	}
-	dd := make([]Vec3, n-1)
-	for i := range dd {
-		dd[i] = d[i+1].Sub(d[i]).Mul(float64(n - 1))
-	}
-	a := Vec3{}
-	if len(dd) > 0 {
-		a = maths.Bezier3(dd, t)
-	}
-	return maths.Bezier3(c.Controls, t), maths.Bezier3(d, t), a
+	Curves  []Curve3D `json:"-"`
+	Length  float64   `json:"length"`
+	Samples []Pose3D  `json:"samples"`
 }
 
 // QuinticHermite has zero endpoint second derivatives and prescribed spatial tangents.
@@ -56,7 +40,7 @@ func CompilePath3D(curves []Curve3D, spacing float64) (Path3D, error) {
 		return out, fmt.Errorf("sampling spacing must be finite and at least 0.25 metres")
 	}
 	var lateral Vec3
-	for _, c := range curves {
+	for curveIndex, c := range curves {
 		if len(c.Controls) < 2 || len(c.Controls) > 6 {
 			return out, fmt.Errorf("spatial curve requires 2 to 6 controls")
 		}
@@ -111,7 +95,7 @@ func CompilePath3D(curves []Curve3D, spacing float64) (Path3D, error) {
 			bank := c.BankStart + (c.BankEnd-c.BankStart)*float64(i)/float64(count)
 			up := t.Cross(lateral).Unit()
 			side := lateral.Mul(math.Cos(bank)).Add(up.Mul(math.Sin(bank)))
-			out.Samples = append(out.Samples, Pose3D{S: out.Length, Position: p, Tangent: t, Lateral: side, Normal: t.Cross(side).Unit(), Grade: t.Z / math.Max(1e-9, math.Hypot(t.X, t.Y)), Curvature: d.Cross(dd).Length() / math.Pow(d.Length(), 3)})
+			out.Samples = append(out.Samples, Pose3D{CurveIndex: curveIndex, Parameter: float64(i) / float64(count), S: out.Length, Position: p, Tangent: t, Lateral: side, Normal: t.Cross(side).Unit(), Grade: t.Z / math.Max(1e-9, math.Hypot(t.X, t.Y)), Curvature: d.Cross(dd).Length() / math.Pow(d.Length(), 3)})
 		}
 	}
 	return out, nil
@@ -131,10 +115,24 @@ func (p *Path3D) Sample(s float64) Pose3D {
 	a, b := p.Samples[i-1], p.Samples[i]
 	u := (s - a.S) / math.Max(1e-12, b.S-a.S)
 	mix := func(a, b Vec3) Vec3 { return a.Mul(1 - u).Add(b.Mul(u)) }
+	position := mix(a.Position, b.Position)
+	curvature := a.Curvature + (b.Curvature-a.Curvature)*u
 	t := mix(a.Tangent, b.Tangent).Unit()
+	if len(p.Curves) > 0 {
+		index := b.CurveIndex
+		start := a.Parameter
+		if a.CurveIndex != index {
+			start = 0
+		}
+		parameter := start + (b.Parameter-start)*u
+		point, d, dd := p.Curves[index].Eval(parameter)
+		position = point
+		t = d.Unit()
+		curvature = geometry.Curvature(d, dd).Length()
+	}
 	l := mix(a.Lateral, b.Lateral)
 	l = l.Sub(t.Mul(l.Dot(t))).Unit()
-	return Pose3D{S: s, Position: mix(a.Position, b.Position), Tangent: t, Lateral: l, Normal: t.Cross(l).Unit(), Grade: a.Grade + (b.Grade-a.Grade)*u, Curvature: a.Curvature + (b.Curvature-a.Curvature)*u}
+	return Pose3D{S: s, Position: position, Tangent: t, Lateral: l, Normal: t.Cross(l).Unit(), Grade: t.Z / math.Max(1e-9, math.Hypot(t.X, t.Y)), Curvature: curvature}
 }
 func (w *Way) Sample3D(s, lane float64) Pose3D {
 	if len(w.Spatial.Samples) == 0 {

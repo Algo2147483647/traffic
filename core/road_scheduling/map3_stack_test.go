@@ -58,7 +58,6 @@ func driveMap3Group(t *testing.T, target string, spatial ...bool) {
 		c.Ways = append(ways, result.Ways...)
 	}
 	c.Simulation.People = 0
-	c.Metro = nil
 	ids := map[string]bool{}
 	central := map[string]bool{}
 	for _, n := range c.Intersections {

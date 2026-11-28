@@ -6,6 +6,7 @@ import (
 	"math"
 	"sort"
 	m "traffic/core/infrastructure/road"
+	"traffic/core/infrastructure/road/geometry"
 )
 
 // NewRegion builds a single constrained contour in the approaches' local plane,
@@ -33,7 +34,7 @@ func NewRegion() m.RegionGenerator {
 		continuous := ins == outs
 		axis := r.Ports[0].Path.Sample(r.Ports[0].Station(0)).Tangent
 		for _, p := range r.Ports {
-			if math.Abs(axis.Dot(p.Path.Sample(p.Station(0)).Tangent)) < .999 {
+			if math.Abs(axis.Dot(p.Path.Sample(p.Station(0)).Tangent)) < 1-1e-8 {
 				continuous = false
 			}
 		}
@@ -50,10 +51,12 @@ func NewRegion() m.RegionGenerator {
 				}
 				be := b.Edges(0)
 				bp := b.Path.Sample(0)
-				if len(ae) != len(be) || ap.Tangent.Dot(bp.Tangent) < .999 {
+				if len(ae) != len(be) || ap.Tangent.Dot(bp.Tangent) < 1-1e-8 {
 					continue
 				}
-				same := true
+				ka := a.Path.Sample(a.Length).Tangent.Sub(a.Path.Sample(math.Max(0, a.Length-.25)).Tangent).Mul(4)
+				kb := b.Path.Sample(math.Min(.25, b.Length)).Tangent.Sub(b.Path.Sample(0).Tangent).Mul(4)
+				same := ka.Sub(kb).Length() < 1e-4
 				for k := range ae {
 					if ae[k].Sub(be[k]).Length() > .05 {
 						same = false
@@ -190,9 +193,23 @@ func NewRegion() m.RegionGenerator {
 			mouth := a.port == b.port || a.dir.Dot(b.dir) > .97
 			segment := m.RegionBoundary{Mouth: mouth, Points: []m.Vec3{a.v}}
 			if !mouth {
-				h := math.Min(a.v.Sub(b.v).Length()*.18, distance*.3)
-				curve := m.Curve3D{Controls: []m.Vec3{a.v, a.v.Sub(a.dir.Mul(h)), b.v.Sub(b.dir.Mul(h)), b.v}}
-				count := int(math.Max(2, math.Ceil(a.v.Sub(b.v).Length()/3)))
+				h := math.Min(a.v.Sub(b.v).Length()*.9, distance*1.5)
+				// Bound each endpoint handle independently in the local chart. A long
+				// merge must not pull the outside curb across through lanes.
+				chord := b.v.Sub(a.v)
+				limitHandle := func(tangent m.Vec3) float64 {
+					value := h
+					for _, axis := range []m.Vec3{u, v} {
+						span, component := chord.Dot(axis), tangent.Dot(axis)
+						if span*component > 1e-10 {
+							value = math.Min(value, math.Abs(span/component)*2.0)
+						}
+					}
+					return value
+				}
+				da, db := a.dir.Mul(-1), b.dir
+				curve := geometry.Quintic(a.v, b.v, da.Mul(limitHandle(da)), db.Mul(limitHandle(db)), m.Vec3{}, m.Vec3{})
+				count := int(math.Max(2, math.Ceil(a.v.Sub(b.v).Length()/1.5)))
 				for j := 1; j < count; j++ {
 					p, _, _ := curve.Eval(float64(j) / float64(count))
 					segment.Points = append(segment.Points, p)

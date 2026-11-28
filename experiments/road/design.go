@@ -10,7 +10,7 @@ import (
 	interchangeAlgorithm "traffic/experiments/interchange"
 )
 
-const DesignVersion = "road-design-2/" + interchangeAlgorithm.GeometryVersion
+const DesignVersion = "road-design-4-shared-surface/" + interchangeAlgorithm.GeometryVersion
 
 // NewDesign composes reusable capabilities. No map name, radial centre,
 // facility naming convention or concrete interchange type affects composition.
@@ -122,6 +122,44 @@ func NewFacility(generate contract.Generator) network.Capability {
 			}
 			spec.Design.BoundaryWays = append(spec.Design.BoundaryWays, w)
 		}
+		// Retained roads define immutable boundary ports, including local streets
+		// meeting diamond terminals. Layout solving cannot move those interfaces.
+		explicit := map[string]bool{}
+		for _, p := range spec.Design.Ports {
+			explicit[p.ID] = true
+		}
+		nodeByID := map[string]road.IntersectionConfig{}
+		for _, n := range c.Intersections {
+			nodeByID[n.ID] = n
+		}
+		for _, w := range c.Ways {
+			if removeWays[w.ID] {
+				continue
+			}
+			for _, id := range []string{w.From, w.To} {
+				if !removeNodes[id] || explicit[id] {
+					continue
+				}
+				t := 0.
+				if id == w.To {
+					t = 1
+				}
+				direction := nodeByID[w.To].Position.Sub(nodeByID[w.From].Position).Unit()
+				if len(w.Alignment) > 0 {
+					curve := w.Alignment[0]
+					if t == 1 {
+						curve = w.Alignment[len(w.Alignment)-1]
+					}
+					_, d, _ := curve.Eval(t)
+					direction = d.Unit()
+				}
+				spec.Design.Ports = append(spec.Design.Ports, contract.SpatialPort{PositionOnly: true, ID: id, Position: nodeByID[id].Position, Forward: direction, Up: road.Vec3{Z: 1}, Lanes: w.Lanes, LaneWidth: w.LaneWidth})
+				explicit[id] = true
+			}
+		}
+		spec.Design.Assess = func(result contract.Result) error {
+			return road.AssessFacility(result.Nodes, result.Ways, spec.Design.Constraints, NewRegion(), c.Simulation.Intersection)
+		}
 		out, err := contract.Generate(ctx, generate, spec.Design)
 		if err != nil {
 			return c, err
@@ -220,7 +258,7 @@ func selectFacility(spec *network.Facility) error {
 		if choice.ApproachCount == len(spec.Selection.Approaches) {
 			matches++
 			spec.Design.Type = choice.Type
-			spec.Design.Parameters = choice.Parameters
+			spec.Design.Conditions = choice.Conditions
 		}
 	}
 	if matches != 1 {

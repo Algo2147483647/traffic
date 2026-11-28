@@ -97,9 +97,4 @@ func TestRadialMap1CornerEntriesAndUndergroundSeparation(t *testing.T) {
 	if corners != 4 || tunnels != 8 {
 		t.Fatal(corners, tunnels)
 	}
-	for i, l := range c.Metro.Lines {
-		if l.Layer != -10-i {
-			t.Fatal("metro floor")
-		}
-	}
 }

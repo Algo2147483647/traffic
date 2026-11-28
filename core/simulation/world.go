@@ -88,13 +88,17 @@ type CityView struct {
 }
 
 func (w *Simulation) City() CityView {
-	c := w.Simulation.City()
-	return CityView{CityView: c, Communications: w.active.Communications}
+	g, c := w.Simulation.Infrastructure()
+	return CityView{CityView: c, Communications: w.facilities[g].Communications}
 }
 func (w *Simulation) TrafficInfrastructure() map[string]any {
-	return map[string]any{"road": w.Simulation.City(), "metro": w.active.Metro}
+	g, c := w.Simulation.Infrastructure()
+	return map[string]any{"road": c, "metro": w.facilities[g].Metro}
 }
-func (w *Simulation) PlanningMetro() *metroinfra.Layout { return w.active.Metro }
+func (w *Simulation) PlanningInputs() (*model.Graph, *metroinfra.Layout) {
+	g := w.PlanningGraph()
+	return g, w.facilities[g].Metro
+}
 
 func (w *Simulation) IsPreview() bool { return w.preview.Load() }
 func (w *Simulation) executionSignal() <-chan struct{} {

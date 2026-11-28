@@ -47,7 +47,7 @@ func TestTrafficViewSuspendsAllRadioWork(t *testing.T) {
 	if resumed == nil || !resumed.Conserved || math.Abs(resumed.Interval-.1) > 1e-7 {
 		t.Fatal("resume interval", resumed)
 	}
-	maxArrivals := float64(len(resumed.Terminals)) * c.Communications.Traffic.OfferedRate * .1
+	maxArrivals := float64(len(resumed.Terminals)) * w.active.Communications.Traffic.OfferedRate * .1
 	if resumed.Offered-before.Communications.Offered > maxArrivals+1e-5 {
 		t.Fatal("backfilled paused data")
 	}

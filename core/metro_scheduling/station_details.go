@@ -103,7 +103,7 @@ func (r *Runtime) stationDetails(v *View) {
 		}
 		for _, station := range site.Stations {
 			line, local := r.stationOwner(station)
-			platform := PlatformDetail{Station: station, Line: line.lineID, Layer: line.floor(), Position: line.stations[station].Position}
+			platform := PlatformDetail{Station: station, Line: line.lineID, Layer: line.floor(), Position: line.stations[local].Position}
 			for _, dir := range []int{1, -1} {
 				next := local + dir
 				if line.circular() {

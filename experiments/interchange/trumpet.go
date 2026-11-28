@@ -30,6 +30,10 @@ func validateTrumpet(p map[string]float64) error {
 }
 func (b *builder) trumpet() {
 	p := b.in.Parameters
+	lanes := int(p["mainline_lanes"])
+	if lanes == 0 {
+		lanes = 3
+	}
 	r, o, split, port, branch, station := p["loop_radius"], p["carriageway_offset"], p["mainline_station"], p["mainline_portal"], p["branch_portal"], p["branch_station"]
 	angle := p["rotation_radians"]
 	xy := func(p road.Vec3) road.Vec3 { return rotate(p, angle, b.in.Center.XY()) }
@@ -54,8 +58,8 @@ func (b *builder) trumpet() {
 		}
 		return b.profileWay(a, c, lanes, role, structure, speed/3.6, curves)
 	}
-	wa, wt, we := add(wi, ws, 3, "mainline", "ground", nil), add(ws, em, 3, "mainline", "ground", nil), add(em, eo, 3, "mainline", "ground", nil)
-	ea, et, ee := add(ei, es, 3, "mainline", "ground", nil), add(es, wm, 3, "mainline", "ground", nil), add(wm, wo, 3, "mainline", "ground", nil)
+	wa, wt, we := add(wi, ws, lanes, "mainline", "ground", nil), add(ws, em, lanes, "mainline", "ground", nil), add(em, eo, lanes, "mainline", "ground", nil)
+	ea, et, ee := add(ei, es, lanes, "mainline", "ground", nil), add(es, wm, lanes, "mainline", "ground", nil), add(wm, wo, lanes, "mainline", "ground", nil)
 	sa, sx := add(si, ss, 2, "branch", "ground", nil), add(sm, so, 2, "branch", "ground", nil)
 	wr := add(ws, sm, 1, "right_ramp", "ramp", spatialBend(v(-split, o), v(-p["right_control_x"], o), v(-o, p["right_control_y"]), v(-o, station), 0, 0, xy))
 	sr := add(ss, em, 1, "right_ramp", "ramp", spatialBend(v(o, station), v(o, p["right_control_y"]), v(p["right_control_x"], o), v(split, o), 0, 0, xy))

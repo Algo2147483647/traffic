@@ -103,7 +103,7 @@ func TestMalformedExampleRejected(t *testing.T) {
 		t.Fatal(e)
 	}
 	l.Lines[0].Route[0].X++
-	if l.Validate() == nil {
+	if metroapi.ValidateLayout(l) == nil {
 		t.Fatal("open terminal route accepted")
 	}
 }

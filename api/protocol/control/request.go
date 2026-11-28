@@ -42,7 +42,7 @@ func (r *Request) Validate() error {
 			return err
 		}
 	}
-	c := sim.Command{Kind: r.Action, Population: r.Population, MaxPeople: r.MaxPeople, Taxi: r.Taxi, Metro: r.Metro, Mode: r.Mode}
+	c := sim.Command{Kind: r.Action, Population: r.Population, MaxPeople: r.MaxPeople, Taxi: r.Taxi, Metro: r.Metro, Mode: r.Mode, Demand: r.Demand}
 	switch r.Action {
 	case "set_walk_speed":
 		c.Value = r.WalkSpeed

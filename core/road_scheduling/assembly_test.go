@@ -15,14 +15,8 @@ func newSimulation(g *model.Graph, adaptive bool) *Simulation {
 		c := defaults.DefaultMetroConfig()
 		if m != nil {
 			c = m.Snapshot().Config
-		} else if graph.Metro != nil {
-			c = graph.Metro.Defaults
 		}
-		if graph.Metro != nil {
-			m = rail.NewNetwork(graph.Metro, c)
-		} else {
-			m = rail.New(nil, c)
-		}
+		m = rail.New(nil, c)
 		return m
 	}, func(dt float64, p TickPhases) {
 		if !p.Prepare() {

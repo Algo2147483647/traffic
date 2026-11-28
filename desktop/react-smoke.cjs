@@ -36,7 +36,7 @@ module.exports=async function(){
  const frozen=await get('/api/snapshot');
  let previewUpdates=0;const idleStream=new EventSource('/api/stream');idleStream.addEventListener('snapshot',()=>previewUpdates++);
  for(let i=0;i<100&&previewUpdates===0;i++)await wait(50);
- assert(previewUpdates===1,'Preview initial stream snapshot');await wait(1200);assert(previewUpdates===1,'Idle preview does not stream snapshots');
+ assert(previewUpdates===1,'Preview initial stream snapshot: '+previewUpdates);await wait(1200);assert(previewUpdates===1,'Idle preview does not stream snapshots');
  await control({action:'pause'});for(let i=0;i<50&&previewUpdates===1;i++)await wait(50);
  assert(previewUpdates===2,'Preview wakes on control');idleStream.close();
 

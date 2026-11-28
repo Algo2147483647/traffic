@@ -6,10 +6,12 @@ import (
 	"traffic/core/utils/maths"
 )
 
+type DirectedPair struct{ From, To string }
+
 func compileGraphWays(graph *Graph, cfg CityConfig) error {
-	directedPairs := make(map[string]bool, len(cfg.Ways))
+	directedPairs := make(map[DirectedPair]bool, len(cfg.Ways))
 	for _, way := range cfg.Ways {
-		directedPairs[way.From+"\x00"+way.To] = true
+		directedPairs[DirectedPair{way.From, way.To}] = true
 	}
 	for _, input := range cfg.Ways {
 		way, err := compileGraphWay(graph, cfg, input, directedPairs)
@@ -39,21 +41,8 @@ func compileGraphWays(graph *Graph, cfg CityConfig) error {
 	return nil
 }
 
-func compileGraphWay(graph *Graph, cfg CityConfig, input WayConfig, directedPairs map[string]bool) (*Way, error) {
-	if _, exists := graph.Ways[input.ID]; exists {
-		return nil, fmt.Errorf("duplicate way %q", input.ID)
-	}
-	from, fromOK := graph.Intersections[input.From]
-	to, toOK := graph.Intersections[input.To]
-	if !fromOK || !toOK {
-		return nil, fmt.Errorf("way %q references an unknown intersection", input.ID)
-	}
-	if input.From == input.To {
-		return nil, fmt.Errorf("way %q cannot loop to the same intersection", input.ID)
-	}
-	if input.Lanes < 1 {
-		return nil, fmt.Errorf("way %q must have at least one lane", input.ID)
-	}
+func compileGraphWay(graph *Graph, cfg CityConfig, input WayConfig, directedPairs map[DirectedPair]bool) (*Way, error) {
+	from, to := graph.Intersections[input.From], graph.Intersections[input.To]
 	points := append([]Vec3(nil), input.Points...)
 	if len(points) == 0 {
 		points = []Vec3{from.Position, to.Position}
@@ -67,7 +56,7 @@ func compileGraphWay(graph *Graph, cfg CityConfig, input WayConfig, directedPair
 	}
 
 	carriagewayOffset := 0.0
-	if directedPairs[input.To+"\x00"+input.From] {
+	if directedPairs[DirectedPair{input.To, input.From}] {
 		// In screen-oriented coordinates the tangent normal (-ty, tx) points
 		// visually to the driver's right. Reversed tangents put the paired
 		// carriageways on opposite world-space sides using the same sign.
@@ -77,7 +66,7 @@ func compileGraphWay(graph *Graph, cfg CityConfig, input WayConfig, directedPair
 		}
 	}
 	tripAccess := input.TripAccess == nil || *input.TripAccess
-	way := &Way{CrossSections: input.CrossSections, TripAccess: tripAccess, Role: input.Role, Geometry: input.Geometry, Structure: input.Structure, StartLayer: from.Layer, EndLayer: to.Layer, StartPosition: from.Position, EndPosition: to.Position, ID: input.ID, Name: input.Name, From: input.From, To: input.To, Lanes: input.Lanes,
+	way := &Way{connectorLimits: cfg.ConnectorLimits, CrossSections: input.CrossSections, TripAccess: tripAccess, Role: input.Role, Geometry: input.Geometry, Structure: input.Structure, StartLayer: from.Layer, EndLayer: to.Layer, StartPosition: from.Position, EndPosition: to.Position, ID: input.ID, Name: input.Name, From: input.From, To: input.To, Lanes: input.Lanes,
 		LaneWidth: input.LaneWidth, CarriagewayOffset: carriagewayOffset,
 		SpeedLimit: input.SpeedLimit, RoadClass: input.RoadClass, Demand: input.Demand,
 		Weight: input.Lanes, Points: points}

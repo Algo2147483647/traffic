@@ -3,8 +3,15 @@ package model
 import (
 	"fmt"
 	"math"
+	"traffic/core/infrastructure/road/geometry"
 )
 
+// ConnectorLimits are independent of through-road design speed/radius limits.
+type ConnectorLimits struct {
+	MaxGrade  float64 `json:"max_grade,omitempty"`
+	MinRadius float64 `json:"min_radius_m,omitempty"`
+	Spacing   float64 `json:"sample_spacing_m"`
+}
 type SpatialConnection struct {
 	FromWay  string `json:"from_way_id"`
 	ToWay    string `json:"to_way_id"`
@@ -25,71 +32,47 @@ func ConnectorPath3D(a, b *Way, fromLane, toLane, entry float64) Path3D {
 	}
 	p, q := a.Sample3D(a.Length-a.EndTrim, fromLane), b.Sample3D(entry, toLane)
 	if p.Position.Sub(q.Position).Length() < 1e-6 {
+		if p.Tangent.Dot(q.Tangent) < 1-1e-8 {
+			panic("coincident connector endpoints have incompatible tangents")
+		}
 		return Path3D{Samples: []Pose3D{p, q}}
 	}
-	h := math.Min(p.Position.Sub(q.Position).Length()/5, math.Max(a.EndTrim, b.StartTrim)*.4)
-	if h < 1e-6 {
-		h = p.Position.Sub(q.Position).Length() / 5
+	jet := func(w *Way, s, lane float64) geometry.Jet {
+		pose := w.Sample3D(s, lane)
+		lo, hi := math.Max(0, s-.05), math.Min(w.Length, s+.05)
+		left, right := w.Sample3D(lo, lane), w.Sample3D(hi, lane)
+		distance := right.Position.Sub(left.Position).Length()
+		curvature := right.Tangent.Sub(left.Tangent).Mul(1 / distance)
+		curvature = curvature.Sub(pose.Tangent.Mul(curvature.Dot(pose.Tangent)))
+		return geometry.Jet{Position: pose.Position, Tangent: pose.Tangent, Curvature: curvature}
 	}
-	curve := QuinticHermite(p.Position, q.Position, p.Tangent, q.Tangent, h)
-	path, err := CompilePath3D([]Curve3D{curve}, 1)
+	limits := a.connectorLimits
+	constraints := geometry.Constraints{Spacing: limits.Spacing, MaxGrade: limits.MaxGrade, MinRadius: limits.MinRadius}
+	if r := a.exitRegion; r != nil && r.Surface != nil {
+		constraints.Surface = r.Surface
+		constraints.Contains = r.Contains
+	}
+	curves, err := geometry.Connect(jet(a, a.Length-a.EndTrim, fromLane), jet(b, entry, toLane), constraints)
+	if err != nil {
+		panic(fmt.Errorf("connector %s/%g -> %s/%g: %w", a.ID, fromLane, b.ID, toLane, err))
+	}
+
+	path, err := CompilePath3D(curves, limits.Spacing)
+	path.Curves = curves
+	for _, pose := range path.Samples {
+		if constraints.Contains != nil && !constraints.Contains(pose.Position) {
+			panic(fmt.Errorf("connector %s -> %s leaves surface domain", a.ID, b.ID))
+		}
+		if limits.MinRadius > 0 && pose.Curvature > 1/limits.MinRadius+1e-9 {
+			panic("connector radius constraint exceeded")
+		}
+		if limits.MaxGrade > 0 && math.Abs(pose.Tangent.Z)/math.Hypot(pose.Tangent.X, pose.Tangent.Y) > limits.MaxGrade+1e-9 {
+			panic("connector grade constraint exceeded")
+		}
+	}
+
 	if err != nil {
 		panic(err)
-	} // All graph coordinates and nonzero tangents are validated before compilation.
-	if r := a.exitRegion; r != nil && len(r.Triangles) > 0 {
-		covered := func(candidate Path3D) bool {
-			for _, s := range candidate.Samples {
-				if _, ok := r.HeightAt(s.Position); !ok {
-					return false
-				}
-			}
-			return true
-		}
-		if !covered(path) {
-			for _, scale := range []float64{1.5, 2, 2.5, 3, .75, .5, .25} {
-				candidate, e := CompilePath3D([]Curve3D{QuinticHermite(p.Position, q.Position, p.Tangent, q.Tangent, h*scale)}, 1)
-				if e == nil && covered(candidate) {
-					path = candidate
-					break
-				}
-			}
-		}
-		if !covered(path) {
-			// Skewed, unequal-width mouths need independent approach/departure
-			// handle lengths; a symmetric connector can cut the inner curb.
-		search:
-			for _, u := range []float64{.125, .25, .5, .75, 1, 1.5, 2, 2.5, 3} {
-				for _, v := range []float64{.125, .25, .5, .75, 1, 1.5, 2, 2.5, 3} {
-					da, db := p.Tangent.Mul(h*u), q.Tangent.Mul(h*v)
-					c := Curve3D{Controls: []Vec3{p.Position, p.Position.Add(da), p.Position.Add(da.Mul(2)), q.Position.Sub(db.Mul(2)), q.Position.Sub(db), q.Position}}
-					candidate, e := CompilePath3D([]Curve3D{c}, 1)
-					if e == nil && covered(candidate) {
-						path = candidate
-						break search
-					}
-				}
-			}
-		}
-		// Routes use the height of the physical mesh, never an independent deck.
-		for i := range path.Samples {
-			if z, ok := r.HeightAt(path.Samples[i].Position); ok {
-				path.Samples[i].Position.Z = z
-			}
-		}
-		path.Length = 0
-		for i := range path.Samples {
-			s := &path.Samples[i]
-			if i > 0 {
-				path.Length += s.Position.Sub(path.Samples[i-1].Position).Length()
-			}
-			s.S = path.Length
-			if i > 0 && i+1 < len(path.Samples) {
-				s.Tangent = path.Samples[i+1].Position.Sub(path.Samples[i-1].Position).Unit()
-			}
-			s.Lateral = s.Lateral.Sub(s.Tangent.Mul(s.Lateral.Dot(s.Tangent))).Unit()
-			s.Normal = s.Tangent.Cross(s.Lateral).Unit()
-			s.Grade = s.Tangent.Z / math.Max(1e-9, math.Hypot(s.Tangent.X, s.Tangent.Y))
-		}
 	}
 	if !a.geometrySealed && a.connectorCache != nil {
 		a.connectorCache[key] = path
