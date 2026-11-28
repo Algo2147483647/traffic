@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 	"math"
-	road "traffic/internal/infrastructure/road"
-	contract "traffic/internal/infrastructure/road/interchange"
+	road "traffic/core/infrastructure/road"
+	contract "traffic/core/infrastructure/road/interchange"
 )
 
 // New returns a stateless native capability. Type selection belongs to this
@@ -30,7 +30,7 @@ func New() contract.Generator {
 		case "stack":
 			required = append(required, "turn_station_m", "right_station_m", "sample_spacing_m", "deck_spacing_m")
 		case "diamond":
-			required = append(required, "split_m", "terminal_offset_m", "elevation_m")
+			required = append(required, "split_m", "terminal_offset_m", "deck_height_m")
 		default:
 			return contract.Result{}, fmt.Errorf("unsupported interchange type %q", in.Type)
 		}
@@ -49,11 +49,22 @@ func New() contract.Generator {
 		if in.Type == "stack" && in.Parameters["portal_m"]/in.Parameters["sample_spacing_m"] > 10000 {
 			return contract.Result{}, fmt.Errorf("sampling budget exceeded")
 		}
+		// Build local elevations then translate the entire capability, including ports.
+		zOrigin := in.Center.Z
+		if !in.Center.Finite() || !in.Direction.Finite() || in.Direction.Z != 0 {
+			return contract.Result{}, fmt.Errorf("invalid spatial placement or nonhorizontal plan direction")
+		}
+		for i := range in.Ports {
+			in.Ports[i].Position.Z -= zOrigin
+		}
 		b := builder{in: in, nodes: map[string]road.IntersectionConfig{}}
 		b.out.Interchange = road.Interchange{ID: in.ID, Type: in.Type, Center: in.Center}
 		switch in.Type {
 		case "stack":
 			b.stack()
+			if err := b.stackSpatial(); err != nil {
+				return contract.Result{}, err
+			}
 		case "diamond":
 			b.diamond()
 		case "cloverleaf":
@@ -64,18 +75,32 @@ func New() contract.Generator {
 		assembled := road.CityConfig{Intersections: b.out.Nodes, Ways: append(append([]road.WayConfig(nil), in.BoundaryWays...), b.out.Ways...)}
 		compileFlow(&assembled)
 		b.out.Nodes = assembled.Intersections
+		if err := b.finishSpatial(); err != nil {
+			return contract.Result{}, err
+		}
+		for i := range b.out.Nodes {
+			b.out.Nodes[i].Position.Z += zOrigin
+		}
+		for i := range b.out.Ways {
+			for j := range b.out.Ways[i].Alignment {
+				for k := range b.out.Ways[i].Alignment[j].Controls {
+					b.out.Ways[i].Alignment[j].Controls[k].Z += zOrigin
+				}
+			}
+		}
 		return b.out, nil
 	}
 }
 
 type builder struct {
-	in    contract.Input
-	out   contract.Result
-	nodes map[string]road.IntersectionConfig
+	spatialDirections map[string][2]road.Vec3
+	in                contract.Input
+	out               contract.Result
+	nodes             map[string]road.IntersectionConfig
 }
 
-func (b *builder) node(id string, p road.Vec2, z float64, flow bool) string {
-	n := road.IntersectionConfig{ID: id, Name: id, Position: p, Elevation: z, Layer: int(z / 5), Interchange: b.in.ID}
+func (b *builder) node(id string, p road.Vec3, z float64, flow bool) string {
+	n := road.IntersectionConfig{ID: id, Name: id, Position: road.Vec3{X: p.X, Y: p.Y, Z: z}, Layer: int(z / 5), Interchange: b.in.ID}
 	if flow {
 		n.Traffic.Mode = "flow"
 	}
@@ -83,13 +108,13 @@ func (b *builder) node(id string, p road.Vec2, z float64, flow bool) string {
 	b.out.Nodes = append(b.out.Nodes, n)
 	return id
 }
-func (b *builder) way(a, c string, lanes int, role string, points []road.Vec2) string {
+func (b *builder) way(a, c string, lanes int, role string, points []road.Vec3) string {
 	id := a + "__" + c
 	no := false
 	structure := "ground"
-	if b.nodes[a].Elevation != b.nodes[c].Elevation {
+	if b.nodes[a].Position.Z != b.nodes[c].Position.Z {
 		structure = "ramp"
-	} else if b.nodes[a].Elevation != 0 {
+	} else if b.nodes[a].Position.Z != 0 {
 		structure = "bridge"
 	}
 	speed := b.in.Parameters["speed_limit_kmh"] / 3.6
@@ -102,32 +127,24 @@ func (b *builder) way(a, c string, lanes int, role string, points []road.Vec2) s
 	}
 	w := road.WayConfig{ID: id, Name: a + " to " + c, From: a, To: c, Lanes: lanes, LaneWidth: b.in.Parameters["lane_width_m"], SpeedLimit: speed, Role: role, Geometry: "sampled", Structure: structure, RoadClass: class, TripAccess: &no}
 	if len(points) > 0 {
-		w.Points = append([]road.Vec2{b.nodes[a].Position}, points...)
+		w.Points = append([]road.Vec3{b.nodes[a].Position}, points...)
 		w.Points = append(w.Points, b.nodes[c].Position)
 	}
 	b.out.Ways = append(b.out.Ways, w)
 	return id
 }
-func v(x, y float64) road.Vec2 { return road.Vec2{X: x, Y: y} }
-func rotate(p road.Vec2, a float64, c road.Vec2) road.Vec2 {
+func v(x, y float64) road.Vec3 { return road.Vec3{X: x, Y: y} }
+func rotate(p road.Vec3, a float64, c road.Vec3) road.Vec3 {
 	return v(math.Round((c.X+p.X*math.Cos(a)-p.Y*math.Sin(a))*1e5)/1e5, math.Round((c.Y+p.X*math.Sin(a)+p.Y*math.Cos(a))*1e5)/1e5)
 }
-func cubic(a, b, c, d road.Vec2, spacing float64) []road.Vec2 {
-	n := int(math.Max(8, math.Ceil((b.Sub(a).Length()+c.Sub(b).Length()+d.Sub(c).Length())/spacing)))
-	out := make([]road.Vec2, 0, n-1)
-	for i := 1; i < n; i++ {
-		t := float64(i) / float64(n)
-		u := 1 - t
-		out = append(out, a.Mul(u*u*u).Add(b.Mul(3*u*u*t)).Add(c.Mul(3*u*t*t)).Add(d.Mul(t*t*t)))
-	}
-	return out
-}
+
 func (b *builder) route(from, to, turn string, ways []string) {
 	b.out.Interchange.Routes = append(b.out.Interchange.Routes, road.InterchangeRoute{Origin: from, Destination: to, Turn: turn, WayIDs: ways})
 }
 func (b *builder) stack() {
 	p := b.in.Parameters
-	portal, s, right, o, step, deck := p["portal_m"], p["turn_station_m"], p["right_station_m"], p["carriageway_offset_m"], p["sample_spacing_m"], p["deck_spacing_m"]
+	portal, s, right, o, deck := p["portal_m"], p["turn_station_m"], p["right_station_m"], p["carriageway_offset_m"], p["deck_spacing_m"]
+	b.spatialDirections = map[string][2]road.Vec3{}
 	arrivals := []string{"W", "N", "E", "S"}
 	departures := []string{"E", "S", "W", "N"}
 	type dir struct {
@@ -138,7 +155,7 @@ func (b *builder) stack() {
 	for k := 0; k < 4; k++ {
 		angle := float64(k) * math.Pi / 2
 		n := func(tag string, x, y, z float64) string {
-			return b.node(fmt.Sprintf("S%d_%s", k, tag), rotate(v(x, y), angle, b.in.Center), z, true)
+			return b.node(fmt.Sprintf("S%d_%s", k, tag), rotate(v(x, y), angle, b.in.Center.XY()), z, true)
 		}
 		a, c := n("in", -portal, o, deck), n("out", portal, o, deck)
 		h := deck * float64(1+k%2)
@@ -157,36 +174,29 @@ func (b *builder) stack() {
 			if sign < 0 {
 				end.X = offset
 			}
-			u := b.node(fmt.Sprintf("S%d_%s_in", k, turn), rotate(start, angle, b.in.Center), z, true)
-			w := b.node(fmt.Sprintf("S%d_%s_out", k, turn), rotate(end, angle, b.in.Center), z, true)
-			out := v(-o, sign*portal)
-			if sign < 0 {
-				out.X = o
-			}
-			transform := func(ps []road.Vec2) []road.Vec2 {
-				for i := range ps {
-					ps[i] = rotate(ps[i], angle, b.in.Center)
-				}
-				return ps
-			}
-			entry := transform(cubic(v(-portal, o), v(-portal+150, o), v(-station-100, offset), start, step))
-			curve := transform(cubic(start, v(-station*.35, offset), v(end.X, sign*station*.35), end, step))
-			exit := transform(cubic(end, v(end.X, end.Y+sign*100), v(out.X, out.Y-sign*150), out, step))
-			b.route(arrivals[k], departures[target], turn, []string{b.way(d.a, u, 1, "semi_direct_ramp", entry), b.way(u, w, 1, "semi_direct_ramp", curve), b.way(w, dirs[target].c, 1, "semi_direct_ramp", exit)})
+			u := b.node(fmt.Sprintf("S%d_%s_in", k, turn), rotate(start, angle, b.in.Center.XY()), z, true)
+			w := b.node(fmt.Sprintf("S%d_%s_out", k, turn), rotate(end, angle, b.in.Center.XY()), z, true)
+			forward := road.Vec3{X: math.Cos(angle), Y: math.Sin(angle)}
+			onward := road.Vec3{X: -sign * math.Sin(angle), Y: sign * math.Cos(angle)}
+			entry := b.way(d.a, u, 1, "semi_direct_ramp", nil)
+			turnWay := b.way(u, w, 1, "semi_direct_ramp", nil)
+			exit := b.way(w, dirs[target].c, 1, "semi_direct_ramp", nil)
+			b.spatialDirections[entry] = [2]road.Vec3{forward, forward}
+			b.spatialDirections[turnWay] = [2]road.Vec3{forward, onward}
+			b.spatialDirections[exit] = [2]road.Vec3{onward, onward}
+			b.route(arrivals[k], departures[target], turn, []string{entry, turnWay, exit})
 		}
 	}
 	b.out.Interchange.Name = "Central directional stack"
 }
 func (b *builder) diamond() {
 	p := b.in.Parameters
-	end, split, offset, terminal, height := p["portal_m"], p["split_m"], p["carriageway_offset_m"], p["terminal_offset_m"], p["elevation_m"]
-	xy := func(u, w float64) road.Vec2 { d := b.in.Direction; return b.in.Center.Add(v(d.X*u-d.Y*w, d.Y*u+d.X*w)) }
-	transform := func(ps []road.Vec2) []road.Vec2 {
-		for i := range ps {
-			ps[i] = xy(ps[i].X, ps[i].Y)
-		}
-		return ps
+	end, split, offset, terminal, height := p["portal_m"], p["split_m"], p["carriageway_offset_m"], p["terminal_offset_m"], p["deck_height_m"]
+	xy := func(u, w float64) road.Vec3 {
+		d := b.in.Direction
+		return b.in.Center.XY().Add(v(d.X*u-d.Y*w, d.Y*u+d.X*w))
 	}
+
 	for _, sign := range []float64{1, -1} {
 		label := "outbound"
 		if sign < 0 {
@@ -199,8 +209,11 @@ func (b *builder) diamond() {
 		main := []string{b.way(a, u, 4, "mainline", nil), b.way(u, w, 4, "mainline", nil), b.way(w, c, 4, "mainline", nil)}
 		b.route(label, label, "through", main)
 		t := n("terminal", 0, sign*terminal, 0, false)
-		off := b.way(u, t, 1, "exit_ramp", transform(cubic(v(-sign*split, sign*offset), v(-sign*(split-100), sign*offset), v(-sign*80, sign*terminal), v(0, sign*terminal), 5)))
-		on := b.way(t, w, 1, "entry_ramp", transform(cubic(v(0, sign*terminal), v(sign*80, sign*terminal), v(sign*(split-100), sign*offset), v(sign*split, sign*offset), 5)))
+		off := b.way(u, t, 1, "exit_ramp", nil)
+		on := b.way(t, w, 1, "entry_ramp", nil)
+		transform := func(p road.Vec3) road.Vec3 { return xy(p.X, p.Y) }
+		b.out.Ways[len(b.out.Ways)-2].Alignment = spatialBend(v(-sign*split, sign*offset), v(-sign*(split-100), sign*offset), v(-sign*80, sign*terminal), v(0, sign*terminal), height, 0, transform)
+		b.out.Ways[len(b.out.Ways)-1].Alignment = spatialBend(v(0, sign*terminal), v(sign*80, sign*terminal), v(sign*(split-100), sign*offset), v(sign*split, sign*offset), 0, height, transform)
 		b.route(label, "terminal "+label, "exit", []string{main[0], off})
 		b.route("terminal "+label, label, "entry", []string{on, main[2]})
 	}

@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const route=require('./load-typescript.cjs')(path.join(__dirname,'../../frontend/src/rendering/metroRoute.ts'));
+const route=require('./load-typescript.cjs')(path.join(__dirname,'../../desktop/frontend/src/scene/model/metroRoute.ts'));
 const layout=JSON.parse(fs.readFileSync(path.join(__dirname,'../../internal/testdata/legacy_maps/Map1/metro.json'),'utf8'));
 test('directional itinerary follows real tracks including ring wrap and reverse',()=>{
  for(const spec of layout.lines){const line={...spec,track:spec.route,reverse_track:spec.reverse_route,stations:spec.stations.map((_,i)=>i)};

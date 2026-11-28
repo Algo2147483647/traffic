@@ -22,7 +22,8 @@ module.exports=async function(){
  await click('#rail-service-toggle');assert(q('#rail-service-summary table'),'Timetable');await click('#rail-service-close');
  await click('#settings-close');await control({action:'step',delta:2});await wait(250);
  const snap=await get('/api/snapshot'),city=await get('/api/city');
- assert(city.interchanges.filter(x=>x.type==='diamond').length===12,'Twelve diamonds');
+ assert(city.interchanges.filter(x=>x.type==='diamond').length===8,'Eight interior diamonds');
+ assert(city.interchanges.filter(x=>x.type==='trumpet').length===4,'Four three-arm boundary facilities');
  assert(city.interchanges.find(x=>x.type==='stack').routes.length===12,'Central movements');
  assert(snap.metro.lines.length===33&&snap.metro.generated===snap.metro.waiting+snap.metro.onboard+snap.metro.completed,'Metro conservation');
  assert(snap.communications.conserved&&snap.communications.delivered_bits>0,'Radio delivery');

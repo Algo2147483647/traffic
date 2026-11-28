@@ -3,7 +3,7 @@ package interchange
 import (
 	"fmt"
 	"math"
-	road "traffic/internal/infrastructure/road"
+	road "traffic/core/infrastructure/road"
 )
 
 func validateTrumpet(p map[string]float64) error {
@@ -30,11 +30,11 @@ func validateTrumpet(p map[string]float64) error {
 }
 func (b *builder) trumpet() {
 	p := b.in.Parameters
-	r, o, spacing, split, port, branch, station := p["loop_radius"], p["carriageway_offset"], p["sample_spacing"], p["mainline_station"], p["mainline_portal"], p["branch_portal"], p["branch_station"]
+	r, o, split, port, branch, station := p["loop_radius"], p["carriageway_offset"], p["mainline_station"], p["mainline_portal"], p["branch_portal"], p["branch_station"]
 	angle := p["rotation_radians"]
-	xy := func(p road.Vec2) road.Vec2 { return rotate(p, angle, b.in.Center) }
+	xy := func(p road.Vec3) road.Vec3 { return rotate(p, angle, b.in.Center.XY()) }
 	n := func(tag string, x, y float64, layer int) string {
-		return b.legacyNode(b.in.ID+"_"+tag, xy(v(x, y)), layer)
+		return b.profileNode(b.in.ID+"_"+tag, xy(v(x, y)), layer)
 	}
 	wi, wo, ei, eo := n("W_in", -port, o, 0), n("W_out", -port, -o, 0), n("E_in", port, -o, 0), n("E_out", port, o, 0)
 	si, so := n("S_in", o, branch, 0), n("S_out", -o, branch, 0)
@@ -42,7 +42,7 @@ func (b *builder) trumpet() {
 	ss, sm := n("S_split", o, station, 0), n("S_merge", -o, station, 0)
 	nb, ne := n("North_bridge_start", o, p["bridge_start"], 1), n("North_bridge_end", o, p["bridge_end"], 1)
 	sb, se := n("South_bridge_start", -o, -r-o, 1), n("South_bridge_end", -o, p["bridge_start"], 1)
-	add := func(a, c string, lanes int, role, structure string, points []road.Vec2) string {
+	add := func(a, c string, lanes int, role, structure string, curves []road.Curve3D) string {
 		speed := 80.
 		switch role {
 		case "semi_direct_ramp":
@@ -52,19 +52,16 @@ func (b *builder) trumpet() {
 		case "right_ramp":
 			speed = 40
 		}
-		for i := range points {
-			points[i] = xy(points[i])
-		}
-		return b.legacyWay(a, c, lanes, role, structure, speed/3.6, points)
+		return b.profileWay(a, c, lanes, role, structure, speed/3.6, curves)
 	}
 	wa, wt, we := add(wi, ws, 3, "mainline", "ground", nil), add(ws, em, 3, "mainline", "ground", nil), add(em, eo, 3, "mainline", "ground", nil)
 	ea, et, ee := add(ei, es, 3, "mainline", "ground", nil), add(es, wm, 3, "mainline", "ground", nil), add(wm, wo, 3, "mainline", "ground", nil)
 	sa, sx := add(si, ss, 2, "branch", "ground", nil), add(sm, so, 2, "branch", "ground", nil)
-	wr := add(ws, sm, 1, "right_ramp", "ramp", cubic(v(-split, o), v(-p["right_control_x"], o), v(-o, p["right_control_y"]), v(-o, station), spacing))
-	sr := add(ss, em, 1, "right_ramp", "ramp", cubic(v(o, station), v(o, p["right_control_y"]), v(p["right_control_x"], o), v(split, o), spacing))
+	wr := add(ws, sm, 1, "right_ramp", "ramp", spatialBend(v(-split, o), v(-p["right_control_x"], o), v(-o, p["right_control_y"]), v(-o, station), 0, 0, xy))
+	sr := add(ss, em, 1, "right_ramp", "ramp", spatialBend(v(o, station), v(o, p["right_control_y"]), v(p["right_control_x"], o), v(split, o), 0, 0, xy))
 	na, nt := add(ss, nb, 1, "branch", "ramp", nil), add(nb, ne, 1, "branch", "bridge", nil)
-	nl := add(ne, wm, 1, "semi_direct_ramp", "ramp", cubic(v(o, p["bridge_end"]), v(o, p["semi_control_y"]), v(p["semi_control_x"], -o), v(-split, -o), spacing))
-	el := add(es, sb, 1, "loop_ramp", "ramp", arc(v(-r-o, -r-o), r, math.Pi/2, 1.5*math.Pi, spacing))
+	nl := add(ne, wm, 1, "semi_direct_ramp", "ramp", spatialBend(v(o, p["bridge_end"]), v(o, p["semi_control_y"]), v(p["semi_control_x"], -o), v(-split, -o), p["deck_height"], 0, xy))
+	el := add(es, sb, 1, "loop_ramp", "ramp", spatialArc(v(-r-o, -r-o), r, math.Pi/2, 1.5*math.Pi, 0, p["deck_height"], xy))
 	st, sd := add(sb, se, 1, "branch", "bridge", nil), add(se, sm, 1, "branch", "ramp", nil)
 	compass := func(local string) string {
 		idx := map[string]int{"E": 0, "S": 1, "W": 2, "N": 3}[local]

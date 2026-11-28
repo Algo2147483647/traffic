@@ -79,7 +79,7 @@ or taskkill /T clean up ordinary descendants; this is not a malicious-code sandb
 
 ## Experiments
 
-`go run ./cmd/experiment` runs in a separate program from the desktop and accepts map,
+`go run ./api/experiment` runs in a separate program from the desktop and accepts map,
 algorithms, paired seeds, duration, fleet, demand and output prefix. It writes JSON
 and CSV with configuration, map/engine hashes, cohort counts, open orders at the
 horizon, waits, solver failures and fleet statistics. Independent demand and cruise
@@ -88,7 +88,7 @@ random streams keep assignments from changing the generated OD sequence.
 A Windows binary can be built with:
 
 ```powershell
-go build -o desktop/runtime/taxi-lab.exe ./cmd/experiment
+go build -o desktop/runtime/taxi-lab.exe ./api/experiment
 ```
 
 The CLI is the experiment entry point in this release; a GUI experiment-job manager,

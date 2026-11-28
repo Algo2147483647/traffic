@@ -9,9 +9,9 @@ selection and displays the returned legs. The query creates no passenger, taxi
 order, train or simulation tick. Preview remains frozen.
 
 ```
-frontend/components/JourneyPlanner.tsx  Endpoint tools and itinerary summary
-frontend/state/journey.ts              Selection, pending query and result
-frontend/api/journey.ts                HTTP request and stale-response protection
+desktop/frontend/components/JourneyPlanner.tsx  Endpoint tools and itinerary summary
+desktop/frontend/state/journey.ts              Selection, pending query and result
+desktop/frontend/api/journey.ts                HTTP request and stale-response protection
 internal/server/server.go              Bounded request and 5 s cancellation
 internal/operations/journey/planner.go  Combined graph, costs and shortest path
 internal/infrastructure/road           Legal directed lane movements and ramps

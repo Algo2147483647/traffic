@@ -1,0 +1,4024 @@
+{
+  "schema": "road-design/v1",
+  "constraints": {
+    "max_grade": 0.1,
+    "min_radius_m": 50,
+    "min_clearance_m": 3.8,
+    "deck_thickness_m": 0.8
+  },
+  "steps": [
+    {
+      "id": "STACK",
+      "capability": "interchange",
+      "input": {
+        "design": {
+          "id": "STACK",
+          "type": "stack",
+          "center": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "direction": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "parameters": {
+            "portal_m": 850,
+            "turn_station_m": 350,
+            "right_station_m": 550,
+            "carriageway_offset_m": 9,
+            "deck_spacing_m": 5,
+            "sample_spacing_m": 10,
+            "lane_width_m": 3.5,
+            "speed_limit_kmh": 60
+          },
+          "constraints": {
+            "max_grade": 0.1,
+            "min_radius_m": 50,
+            "min_clearance_m": 3.8,
+            "deck_thickness_m": 0.8
+          },
+          "ports": [
+            {
+              "id": "S0_out",
+              "position": {
+                "x": 850,
+                "y": 9,
+                "z": 5
+              },
+              "forward": {
+                "x": 1.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "up": {
+                "x": 0,
+                "y": 0,
+                "z": 1
+              },
+              "lanes": 4,
+              "lane_width": 3.5
+            },
+            {
+              "id": "S2_in",
+              "position": {
+                "x": 850,
+                "y": -9,
+                "z": 5
+              },
+              "forward": {
+                "x": -1.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "up": {
+                "x": 0,
+                "y": 0,
+                "z": 1
+              },
+              "lanes": 4,
+              "lane_width": 3.5
+            },
+            {
+              "id": "S1_out",
+              "position": {
+                "x": -9,
+                "y": 850,
+                "z": 5
+              },
+              "forward": {
+                "x": 0.0,
+                "y": 1.0,
+                "z": 0.0
+              },
+              "up": {
+                "x": 0,
+                "y": 0,
+                "z": 1
+              },
+              "lanes": 4,
+              "lane_width": 3.5
+            },
+            {
+              "id": "S3_in",
+              "position": {
+                "x": 9,
+                "y": 850,
+                "z": 5
+              },
+              "forward": {
+                "x": 0.0,
+                "y": -1.0,
+                "z": 0.0
+              },
+              "up": {
+                "x": 0,
+                "y": 0,
+                "z": 1
+              },
+              "lanes": 4,
+              "lane_width": 3.5
+            },
+            {
+              "id": "S2_out",
+              "position": {
+                "x": -850,
+                "y": -9,
+                "z": 5
+              },
+              "forward": {
+                "x": -1.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "up": {
+                "x": 0,
+                "y": 0,
+                "z": 1
+              },
+              "lanes": 4,
+              "lane_width": 3.5
+            },
+            {
+              "id": "S0_in",
+              "position": {
+                "x": -850,
+                "y": 9,
+                "z": 5
+              },
+              "forward": {
+                "x": 1.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "up": {
+                "x": 0,
+                "y": 0,
+                "z": 1
+              },
+              "lanes": 4,
+              "lane_width": 3.5
+            },
+            {
+              "id": "S3_out",
+              "position": {
+                "x": 9,
+                "y": -850,
+                "z": 5
+              },
+              "forward": {
+                "x": 0.0,
+                "y": -1.0,
+                "z": 0.0
+              },
+              "up": {
+                "x": 0,
+                "y": 0,
+                "z": 1
+              },
+              "lanes": 4,
+              "lane_width": 3.5
+            },
+            {
+              "id": "S1_in",
+              "position": {
+                "x": -9,
+                "y": -850,
+                "z": 5
+              },
+              "forward": {
+                "x": 0.0,
+                "y": 1.0,
+                "z": 0.0
+              },
+              "up": {
+                "x": 0,
+                "y": 0,
+                "z": 1
+              },
+              "lanes": 4,
+              "lane_width": 3.5
+            }
+          ]
+        },
+        "replace_nodes": [
+          "S0_in",
+          "S0_left_in",
+          "S0_left_out",
+          "S0_out",
+          "S0_right_in",
+          "S0_right_out",
+          "S0_through_in",
+          "S0_through_out",
+          "S1_in",
+          "S1_left_in",
+          "S1_left_out",
+          "S1_out",
+          "S1_right_in",
+          "S1_right_out",
+          "S1_through_in",
+          "S1_through_out",
+          "S2_in",
+          "S2_left_in",
+          "S2_left_out",
+          "S2_out",
+          "S2_right_in",
+          "S2_right_out",
+          "S2_through_in",
+          "S2_through_out",
+          "S3_in",
+          "S3_left_in",
+          "S3_left_out",
+          "S3_out",
+          "S3_right_in",
+          "S3_right_out",
+          "S3_through_in",
+          "S3_through_out"
+        ],
+        "replace_ways": [
+          "S0_in__S0_through_in",
+          "S0_through_in__S0_through_out",
+          "S0_through_out__S0_out",
+          "S1_in__S1_through_in",
+          "S1_through_in__S1_through_out",
+          "S1_through_out__S1_out",
+          "S2_in__S2_through_in",
+          "S2_through_in__S2_through_out",
+          "S2_through_out__S2_out",
+          "S3_in__S3_through_in",
+          "S3_through_in__S3_through_out",
+          "S3_through_out__S3_out",
+          "S0_in__S0_left_in",
+          "S0_left_in__S0_left_out",
+          "S0_left_out__S3_out",
+          "S0_in__S0_right_in",
+          "S0_right_in__S0_right_out",
+          "S0_right_out__S1_out",
+          "S1_in__S1_left_in",
+          "S1_left_in__S1_left_out",
+          "S1_left_out__S0_out",
+          "S1_in__S1_right_in",
+          "S1_right_in__S1_right_out",
+          "S1_right_out__S2_out",
+          "S2_in__S2_left_in",
+          "S2_left_in__S2_left_out",
+          "S2_left_out__S1_out",
+          "S2_in__S2_right_in",
+          "S2_right_in__S2_right_out",
+          "S2_right_out__S3_out",
+          "S3_in__S3_left_in",
+          "S3_left_in__S3_left_out",
+          "S3_left_out__S2_out",
+          "S3_in__S3_right_in",
+          "S3_right_in__S3_right_out",
+          "S3_right_out__S0_out"
+        ],
+        "boundary_ways": [
+          "S0_out__DE2000_outbound_in",
+          "DE2000_inbound_out__S2_in",
+          "S1_out__DS2000_outbound_in",
+          "DS2000_inbound_out__S3_in",
+          "S2_out__DW2000_outbound_in",
+          "DW2000_inbound_out__S0_in",
+          "S3_out__DN2000_outbound_in",
+          "DN2000_inbound_out__S1_in"
+        ],
+        "routes": [
+          {
+            "origin": "W",
+            "destination": "E",
+            "turn": "through",
+            "way_ids": [
+              "S0_in__S0_through_in",
+              "S0_through_in__S0_through_out",
+              "S0_through_out__S0_out"
+            ]
+          },
+          {
+            "origin": "W",
+            "destination": "N",
+            "turn": "left",
+            "way_ids": [
+              "S0_in__S0_left_in",
+              "S0_left_in__S0_left_out",
+              "S0_left_out__S3_out"
+            ]
+          },
+          {
+            "origin": "W",
+            "destination": "S",
+            "turn": "right",
+            "way_ids": [
+              "S0_in__S0_right_in",
+              "S0_right_in__S0_right_out",
+              "S0_right_out__S1_out"
+            ]
+          },
+          {
+            "origin": "N",
+            "destination": "S",
+            "turn": "through",
+            "way_ids": [
+              "S1_in__S1_through_in",
+              "S1_through_in__S1_through_out",
+              "S1_through_out__S1_out"
+            ]
+          },
+          {
+            "origin": "N",
+            "destination": "E",
+            "turn": "left",
+            "way_ids": [
+              "S1_in__S1_left_in",
+              "S1_left_in__S1_left_out",
+              "S1_left_out__S0_out"
+            ]
+          },
+          {
+            "origin": "N",
+            "destination": "W",
+            "turn": "right",
+            "way_ids": [
+              "S1_in__S1_right_in",
+              "S1_right_in__S1_right_out",
+              "S1_right_out__S2_out"
+            ]
+          },
+          {
+            "origin": "E",
+            "destination": "W",
+            "turn": "through",
+            "way_ids": [
+              "S2_in__S2_through_in",
+              "S2_through_in__S2_through_out",
+              "S2_through_out__S2_out"
+            ]
+          },
+          {
+            "origin": "E",
+            "destination": "S",
+            "turn": "left",
+            "way_ids": [
+              "S2_in__S2_left_in",
+              "S2_left_in__S2_left_out",
+              "S2_left_out__S1_out"
+            ]
+          },
+          {
+            "origin": "E",
+            "destination": "N",
+            "turn": "right",
+            "way_ids": [
+              "S2_in__S2_right_in",
+              "S2_right_in__S2_right_out",
+              "S2_right_out__S3_out"
+            ]
+          },
+          {
+            "origin": "S",
+            "destination": "N",
+            "turn": "through",
+            "way_ids": [
+              "S3_in__S3_through_in",
+              "S3_through_in__S3_through_out",
+              "S3_through_out__S3_out"
+            ]
+          },
+          {
+            "origin": "S",
+            "destination": "W",
+            "turn": "left",
+            "way_ids": [
+              "S3_in__S3_left_in",
+              "S3_left_in__S3_left_out",
+              "S3_left_out__S2_out"
+            ]
+          },
+          {
+            "origin": "S",
+            "destination": "E",
+            "turn": "right",
+            "way_ids": [
+              "S3_in__S3_right_in",
+              "S3_right_in__S3_right_out",
+              "S3_right_out__S0_out"
+            ]
+          }
+        ],
+        "name": "Central directional stack"
+      }
+    },
+    {
+      "id": "DE2000",
+      "capability": "interchange",
+      "input": {
+        "design": {
+          "id": "DE2000",
+          "type": "diamond",
+          "center": {
+            "x": 2000,
+            "y": 0,
+            "z": 0
+          },
+          "direction": {
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0
+          },
+          "parameters": {
+            "portal_m": 400,
+            "split_m": 280,
+            "carriageway_offset_m": 9,
+            "terminal_offset_m": 100,
+            "deck_height_m": 5,
+            "lane_width_m": 3.5,
+            "speed_limit_kmh": 60
+          },
+          "constraints": {}
+        },
+        "replace_nodes": [
+          "DE2000_inbound_in",
+          "DE2000_inbound_merge",
+          "DE2000_inbound_out",
+          "DE2000_inbound_split",
+          "DE2000_inbound_terminal",
+          "DE2000_outbound_in",
+          "DE2000_outbound_merge",
+          "DE2000_outbound_out",
+          "DE2000_outbound_split",
+          "DE2000_outbound_terminal"
+        ],
+        "replace_ways": [
+          "DE2000_outbound_in__DE2000_outbound_split",
+          "DE2000_outbound_split__DE2000_outbound_merge",
+          "DE2000_outbound_merge__DE2000_outbound_out",
+          "DE2000_outbound_split__DE2000_outbound_terminal",
+          "DE2000_outbound_terminal__DE2000_outbound_merge",
+          "DE2000_inbound_in__DE2000_inbound_split",
+          "DE2000_inbound_split__DE2000_inbound_merge",
+          "DE2000_inbound_merge__DE2000_inbound_out",
+          "DE2000_inbound_split__DE2000_inbound_terminal",
+          "DE2000_inbound_terminal__DE2000_inbound_merge"
+        ],
+        "boundary_ways": [
+          "G2000_1000__DE2000_outbound_terminal",
+          "DE2000_outbound_terminal__G2000_1000",
+          "G2000_-1000__DE2000_inbound_terminal",
+          "DE2000_inbound_terminal__G2000_-1000",
+          "DE2000_inbound_terminal__DE2000_outbound_terminal",
+          "DE2000_outbound_terminal__DE2000_inbound_terminal",
+          "S0_out__DE2000_outbound_in",
+          "DE2000_inbound_out__S2_in",
+          "DE2000_outbound_out__DE4000_outbound_in",
+          "DE4000_inbound_out__DE2000_inbound_in"
+        ],
+        "routes": [
+          {
+            "origin": "outbound",
+            "destination": "outbound",
+            "turn": "through",
+            "way_ids": [
+              "DE2000_outbound_in__DE2000_outbound_split",
+              "DE2000_outbound_split__DE2000_outbound_merge",
+              "DE2000_outbound_merge__DE2000_outbound_out"
+            ]
+          },
+          {
+            "origin": "inbound",
+            "destination": "inbound",
+            "turn": "through",
+            "way_ids": [
+              "DE2000_inbound_in__DE2000_inbound_split",
+              "DE2000_inbound_split__DE2000_inbound_merge",
+              "DE2000_inbound_merge__DE2000_inbound_out"
+            ]
+          },
+          {
+            "origin": "crossroad 1",
+            "destination": "crossroad -1",
+            "turn": "through",
+            "way_ids": [
+              "G2000_1000__DE2000_outbound_terminal",
+              "DE2000_outbound_terminal__DE2000_inbound_terminal",
+              "DE2000_inbound_terminal__G2000_-1000"
+            ]
+          },
+          {
+            "origin": "outbound",
+            "destination": "crossroad 1",
+            "turn": "exit",
+            "way_ids": [
+              "DE2000_outbound_in__DE2000_outbound_split",
+              "DE2000_outbound_split__DE2000_outbound_terminal",
+              "DE2000_outbound_terminal__G2000_1000"
+            ]
+          },
+          {
+            "origin": "crossroad 1",
+            "destination": "outbound",
+            "turn": "entry",
+            "way_ids": [
+              "G2000_1000__DE2000_outbound_terminal",
+              "DE2000_outbound_terminal__DE2000_outbound_merge",
+              "DE2000_outbound_merge__DE2000_outbound_out"
+            ]
+          },
+          {
+            "origin": "inbound",
+            "destination": "crossroad 1",
+            "turn": "exit",
+            "way_ids": [
+              "DE2000_inbound_in__DE2000_inbound_split",
+              "DE2000_inbound_split__DE2000_inbound_terminal",
+              "DE2000_inbound_terminal__DE2000_outbound_terminal",
+              "DE2000_outbound_terminal__G2000_1000"
+            ]
+          },
+          {
+            "origin": "crossroad 1",
+            "destination": "inbound",
+            "turn": "entry",
+            "way_ids": [
+              "G2000_1000__DE2000_outbound_terminal",
+              "DE2000_outbound_terminal__DE2000_inbound_terminal",
+              "DE2000_inbound_terminal__DE2000_inbound_merge",
+              "DE2000_inbound_merge__DE2000_inbound_out"
+            ]
+          },
+          {
+            "origin": "crossroad -1",
+            "destination": "crossroad 1",
+            "turn": "through",
+            "way_ids": [
+              "G2000_-1000__DE2000_inbound_terminal",
+              "DE2000_inbound_terminal__DE2000_outbound_terminal",
+              "DE2000_outbound_terminal__G2000_1000"
+            ]
+          },
+          {
+            "origin": "outbound",
+            "destination": "crossroad -1",
+            "turn": "exit",
+            "way_ids": [
+              "DE2000_outbound_in__DE2000_outbound_split",
+              "DE2000_outbound_split__DE2000_outbound_terminal",
+              "DE2000_outbound_terminal__DE2000_inbound_terminal",
+              "DE2000_inbound_terminal__G2000_-1000"
+            ]
+          },
+          {
+            "origin": "crossroad -1",
+            "destination": "outbound",
+            "turn": "entry",
+            "way_ids": [
+              "G2000_-1000__DE2000_inbound_terminal",
+              "DE2000_inbound_terminal__DE2000_outbound_terminal",
+              "DE2000_outbound_terminal__DE2000_outbound_merge",
+              "DE2000_outbound_merge__DE2000_outbound_out"
+            ]
+          },
+          {
+            "origin": "inbound",
+            "destination": "crossroad -1",
+            "turn": "exit",
+            "way_ids": [
+              "DE2000_inbound_in__DE2000_inbound_split",
+              "DE2000_inbound_split__DE2000_inbound_terminal",
+              "DE2000_inbound_terminal__G2000_-1000"
+            ]
+          },
+          {
+            "origin": "crossroad -1",
+            "destination": "inbound",
+            "turn": "entry",
+            "way_ids": [
+              "G2000_-1000__DE2000_inbound_terminal",
+              "DE2000_inbound_terminal__DE2000_inbound_merge",
+              "DE2000_inbound_merge__DE2000_inbound_out"
+            ]
+          }
+        ],
+        "name": "E 2 km diamond"
+      }
+    },
+    {
+      "id": "DE4000",
+      "capability": "interchange",
+      "input": {
+        "design": {
+          "id": "DE4000",
+          "type": "diamond",
+          "center": {
+            "x": 4000,
+            "y": 0,
+            "z": 0
+          },
+          "direction": {
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0
+          },
+          "parameters": {
+            "portal_m": 400,
+            "split_m": 280,
+            "carriageway_offset_m": 9,
+            "terminal_offset_m": 100,
+            "deck_height_m": 5,
+            "lane_width_m": 3.5,
+            "speed_limit_kmh": 60
+          },
+          "constraints": {}
+        },
+        "replace_nodes": [
+          "DE4000_inbound_in",
+          "DE4000_inbound_merge",
+          "DE4000_inbound_out",
+          "DE4000_inbound_split",
+          "DE4000_inbound_terminal",
+          "DE4000_outbound_in",
+          "DE4000_outbound_merge",
+          "DE4000_outbound_out",
+          "DE4000_outbound_split",
+          "DE4000_outbound_terminal"
+        ],
+        "replace_ways": [
+          "DE4000_outbound_in__DE4000_outbound_split",
+          "DE4000_outbound_split__DE4000_outbound_merge",
+          "DE4000_outbound_merge__DE4000_outbound_out",
+          "DE4000_outbound_split__DE4000_outbound_terminal",
+          "DE4000_outbound_terminal__DE4000_outbound_merge",
+          "DE4000_inbound_in__DE4000_inbound_split",
+          "DE4000_inbound_split__DE4000_inbound_merge",
+          "DE4000_inbound_merge__DE4000_inbound_out",
+          "DE4000_inbound_split__DE4000_inbound_terminal",
+          "DE4000_inbound_terminal__DE4000_inbound_merge"
+        ],
+        "boundary_ways": [
+          "G4000_1000__DE4000_outbound_terminal",
+          "DE4000_outbound_terminal__G4000_1000",
+          "G4000_-1000__DE4000_inbound_terminal",
+          "DE4000_inbound_terminal__G4000_-1000",
+          "DE4000_inbound_terminal__DE4000_outbound_terminal",
+          "DE4000_outbound_terminal__DE4000_inbound_terminal",
+          "DE2000_outbound_out__DE4000_outbound_in",
+          "DE4000_inbound_out__DE2000_inbound_in",
+          "DE4000_outbound_out__DE6000_S_in",
+          "DE6000_S_out__DE4000_inbound_in"
+        ],
+        "routes": [
+          {
+            "origin": "outbound",
+            "destination": "outbound",
+            "turn": "through",
+            "way_ids": [
+              "DE4000_outbound_in__DE4000_outbound_split",
+              "DE4000_outbound_split__DE4000_outbound_merge",
+              "DE4000_outbound_merge__DE4000_outbound_out"
+            ]
+          },
+          {
+            "origin": "inbound",
+            "destination": "inbound",
+            "turn": "through",
+            "way_ids": [
+              "DE4000_inbound_in__DE4000_inbound_split",
+              "DE4000_inbound_split__DE4000_inbound_merge",
+              "DE4000_inbound_merge__DE4000_inbound_out"
+            ]
+          },
+          {
+            "origin": "crossroad 1",
+            "destination": "crossroad -1",
+            "turn": "through",
+            "way_ids": [
+              "G4000_1000__DE4000_outbound_terminal",
+              "DE4000_outbound_terminal__DE4000_inbound_terminal",
+              "DE4000_inbound_terminal__G4000_-1000"
+            ]
+          },
+          {
+            "origin": "outbound",
+            "destination": "crossroad 1",
+            "turn": "exit",
+            "way_ids": [
+              "DE4000_outbound_in__DE4000_outbound_split",
+              "DE4000_outbound_split__DE4000_outbound_terminal",
+              "DE4000_outbound_terminal__G4000_1000"
+            ]
+          },
+          {
+            "origin": "crossroad 1",
+            "destination": "outbound",
+            "turn": "entry",
+            "way_ids": [
+              "G4000_1000__DE4000_outbound_terminal",
+              "DE4000_outbound_terminal__DE4000_outbound_merge",
+              "DE4000_outbound_merge__DE4000_outbound_out"
+            ]
+          },
+          {
+            "origin": "inbound",
+            "destination": "crossroad 1",
+            "turn": "exit",
+            "way_ids": [
+              "DE4000_inbound_in__DE4000_inbound_split",
+              "DE4000_inbound_split__DE4000_inbound_terminal",
+              "DE4000_inbound_terminal__DE4000_outbound_terminal",
+              "DE4000_outbound_terminal__G4000_1000"
+            ]
+          },
+          {
+            "origin": "crossroad 1",
+            "destination": "inbound",
+            "turn": "entry",
+            "way_ids": [
+              "G4000_1000__DE4000_outbound_terminal",
+              "DE4000_outbound_terminal__DE4000_inbound_terminal",
+              "DE4000_inbound_terminal__DE4000_inbound_merge",
+              "DE4000_inbound_merge__DE4000_inbound_out"
+            ]
+          },
+          {
+            "origin": "crossroad -1",
+            "destination": "crossroad 1",
+            "turn": "through",
+            "way_ids": [
+              "G4000_-1000__DE4000_inbound_terminal",
+              "DE4000_inbound_terminal__DE4000_outbound_terminal",
+              "DE4000_outbound_terminal__G4000_1000"
+            ]
+          },
+          {
+            "origin": "outbound",
+            "destination": "crossroad -1",
+            "turn": "exit",
+            "way_ids": [
+              "DE4000_outbound_in__DE4000_outbound_split",
+              "DE4000_outbound_split__DE4000_outbound_terminal",
+              "DE4000_outbound_terminal__DE4000_inbound_terminal",
+              "DE4000_inbound_terminal__G4000_-1000"
+            ]
+          },
+          {
+            "origin": "crossroad -1",
+            "destination": "outbound",
+            "turn": "entry",
+            "way_ids": [
+              "G4000_-1000__DE4000_inbound_terminal",
+              "DE4000_inbound_terminal__DE4000_outbound_terminal",
+              "DE4000_outbound_terminal__DE4000_outbound_merge",
+              "DE4000_outbound_merge__DE4000_outbound_out"
+            ]
+          },
+          {
+            "origin": "inbound",
+            "destination": "crossroad -1",
+            "turn": "exit",
+            "way_ids": [
+              "DE4000_inbound_in__DE4000_inbound_split",
+              "DE4000_inbound_split__DE4000_inbound_terminal",
+              "DE4000_inbound_terminal__G4000_-1000"
+            ]
+          },
+          {
+            "origin": "crossroad -1",
+            "destination": "inbound",
+            "turn": "entry",
+            "way_ids": [
+              "G4000_-1000__DE4000_inbound_terminal",
+              "DE4000_inbound_terminal__DE4000_inbound_merge",
+              "DE4000_inbound_merge__DE4000_inbound_out"
+            ]
+          }
+        ],
+        "name": "E 4 km diamond"
+      }
+    },
+    {
+      "id": "DE6000",
+      "capability": "interchange",
+      "input": {
+        "design": {
+          "id": "DE6000",
+          "type": "trumpet",
+          "center": {
+            "x": 6000,
+            "y": 0,
+            "z": 0
+          },
+          "direction": {
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0
+          },
+          "parameters": {
+            "loop_radius": 80,
+            "carriageway_offset": 8,
+            "sample_spacing": 2,
+            "mainline_station": 780,
+            "mainline_portal": 900,
+            "branch_station": 310,
+            "branch_portal": 430,
+            "bridge_start": 60,
+            "bridge_end": -150,
+            "semi_control_y": -650,
+            "semi_control_x": -680,
+            "right_control_x": 170,
+            "right_control_y": 130,
+            "lane_width": 3.75,
+            "deck_height": 5,
+            "rotation_radians": 1.5707963267948966
+          },
+          "constraints": {
+            "max_grade": 0.1,
+            "min_radius_m": 50
+          }
+        },
+        "replace_nodes": [
+          "DE6000_E_in",
+          "DE6000_E_merge",
+          "DE6000_E_out",
+          "DE6000_Loop_split",
+          "DE6000_North_bridge_end",
+          "DE6000_North_bridge_start",
+          "DE6000_S_in",
+          "DE6000_S_merge",
+          "DE6000_S_out",
+          "DE6000_S_split",
+          "DE6000_South_bridge_end",
+          "DE6000_South_bridge_start",
+          "DE6000_W_in",
+          "DE6000_W_merge",
+          "DE6000_W_out",
+          "DE6000_W_split"
+        ],
+        "replace_ways": [
+          "DE6000_W_in__DE6000_W_split",
+          "DE6000_W_split__DE6000_E_merge",
+          "DE6000_E_merge__DE6000_E_out",
+          "DE6000_E_in__DE6000_Loop_split",
+          "DE6000_Loop_split__DE6000_W_merge",
+          "DE6000_W_merge__DE6000_W_out",
+          "DE6000_S_in__DE6000_S_split",
+          "DE6000_S_merge__DE6000_S_out",
+          "DE6000_W_split__DE6000_S_merge",
+          "DE6000_S_split__DE6000_E_merge",
+          "DE6000_S_split__DE6000_North_bridge_start",
+          "DE6000_North_bridge_start__DE6000_North_bridge_end",
+          "DE6000_North_bridge_end__DE6000_W_merge",
+          "DE6000_Loop_split__DE6000_South_bridge_start",
+          "DE6000_South_bridge_start__DE6000_South_bridge_end",
+          "DE6000_South_bridge_end__DE6000_S_merge",
+          "G6000_-1000__DE6000_W_in",
+          "DE6000_W_out__G6000_-1000",
+          "G6000_1000__DE6000_E_in",
+          "DE6000_E_out__G6000_1000",
+          "DE4000_outbound_out__DE6000_S_in",
+          "DE6000_S_out__DE4000_inbound_in"
+        ],
+        "boundary_ways": [],
+        "name": "DE6000 three-arm trumpet"
+      }
+    },
+    {
+      "id": "DS2000",
+      "capability": "interchange",
+      "input": {
+        "design": {
+          "id": "DS2000",
+          "type": "diamond",
+          "center": {
+            "x": 0,
+            "y": 2000,
+            "z": 0
+          },
+          "direction": {
+            "x": 0.0,
+            "y": 1.0,
+            "z": 0
+          },
+          "parameters": {
+            "portal_m": 400,
+            "split_m": 280,
+            "carriageway_offset_m": 9,
+            "terminal_offset_m": 100,
+            "deck_height_m": 5,
+            "lane_width_m": 3.5,
+            "speed_limit_kmh": 60
+          },
+          "constraints": {}
+        },
+        "replace_nodes": [
+          "DS2000_inbound_in",
+          "DS2000_inbound_merge",
+          "DS2000_inbound_out",
+          "DS2000_inbound_split",
+          "DS2000_inbound_terminal",
+          "DS2000_outbound_in",
+          "DS2000_outbound_merge",
+          "DS2000_outbound_out",
+          "DS2000_outbound_split",
+          "DS2000_outbound_terminal"
+        ],
+        "replace_ways": [
+          "DS2000_outbound_in__DS2000_outbound_split",
+          "DS2000_outbound_split__DS2000_outbound_merge",
+          "DS2000_outbound_merge__DS2000_outbound_out",
+          "DS2000_outbound_split__DS2000_outbound_terminal",
+          "DS2000_outbound_terminal__DS2000_outbound_merge",
+          "DS2000_inbound_in__DS2000_inbound_split",
+          "DS2000_inbound_split__DS2000_inbound_merge",
+          "DS2000_inbound_merge__DS2000_inbound_out",
+          "DS2000_inbound_split__DS2000_inbound_terminal",
+          "DS2000_inbound_terminal__DS2000_inbound_merge"
+        ],
+        "boundary_ways": [
+          "G-1000_2000__DS2000_outbound_terminal",
+          "DS2000_outbound_terminal__G-1000_2000",
+          "G1000_2000__DS2000_inbound_terminal",
+          "DS2000_inbound_terminal__G1000_2000",
+          "DS2000_inbound_terminal__DS2000_outbound_terminal",
+          "DS2000_outbound_terminal__DS2000_inbound_terminal",
+          "S1_out__DS2000_outbound_in",
+          "DS2000_inbound_out__S3_in",
+          "DS2000_outbound_out__DS4000_outbound_in",
+          "DS4000_inbound_out__DS2000_inbound_in"
+        ],
+        "routes": [
+          {
+            "origin": "outbound",
+            "destination": "outbound",
+            "turn": "through",
+            "way_ids": [
+              "DS2000_outbound_in__DS2000_outbound_split",
+              "DS2000_outbound_split__DS2000_outbound_merge",
+              "DS2000_outbound_merge__DS2000_outbound_out"
+            ]
+          },
+          {
+            "origin": "inbound",
+            "destination": "inbound",
+            "turn": "through",
+            "way_ids": [
+              "DS2000_inbound_in__DS2000_inbound_split",
+              "DS2000_inbound_split__DS2000_inbound_merge",
+              "DS2000_inbound_merge__DS2000_inbound_out"
+            ]
+          },
+          {
+            "origin": "crossroad 1",
+            "destination": "crossroad -1",
+            "turn": "through",
+            "way_ids": [
+              "G-1000_2000__DS2000_outbound_terminal",
+              "DS2000_outbound_terminal__DS2000_inbound_terminal",
+              "DS2000_inbound_terminal__G1000_2000"
+            ]
+          },
+          {
+            "origin": "outbound",
+            "destination": "crossroad 1",
+            "turn": "exit",
+            "way_ids": [
+              "DS2000_outbound_in__DS2000_outbound_split",
+              "DS2000_outbound_split__DS2000_outbound_terminal",
+              "DS2000_outbound_terminal__G-1000_2000"
+            ]
+          },
+          {
+            "origin": "crossroad 1",
+            "destination": "outbound",
+            "turn": "entry",
+            "way_ids": [
+              "G-1000_2000__DS2000_outbound_terminal",
+              "DS2000_outbound_terminal__DS2000_outbound_merge",
+              "DS2000_outbound_merge__DS2000_outbound_out"
+            ]
+          },
+          {
+            "origin": "inbound",
+            "destination": "crossroad 1",
+            "turn": "exit",
+            "way_ids": [
+              "DS2000_inbound_in__DS2000_inbound_split",
+              "DS2000_inbound_split__DS2000_inbound_terminal",
+              "DS2000_inbound_terminal__DS2000_outbound_terminal",
+              "DS2000_outbound_terminal__G-1000_2000"
+            ]
+          },
+          {
+            "origin": "crossroad 1",
+            "destination": "inbound",
+            "turn": "entry",
+            "way_ids": [
+              "G-1000_2000__DS2000_outbound_terminal",
+              "DS2000_outbound_terminal__DS2000_inbound_terminal",
+              "DS2000_inbound_terminal__DS2000_inbound_merge",
+              "DS2000_inbound_merge__DS2000_inbound_out"
+            ]
+          },
+          {
+            "origin": "crossroad -1",
+            "destination": "crossroad 1",
+            "turn": "through",
+            "way_ids": [
+              "G1000_2000__DS2000_inbound_terminal",
+              "DS2000_inbound_terminal__DS2000_outbound_terminal",
+              "DS2000_outbound_terminal__G-1000_2000"
+            ]
+          },
+          {
+            "origin": "outbound",
+            "destination": "crossroad -1",
+            "turn": "exit",
+            "way_ids": [
+              "DS2000_outbound_in__DS2000_outbound_split",
+              "DS2000_outbound_split__DS2000_outbound_terminal",
+              "DS2000_outbound_terminal__DS2000_inbound_terminal",
+              "DS2000_inbound_terminal__G1000_2000"
+            ]
+          },
+          {
+            "origin": "crossroad -1",
+            "destination": "outbound",
+            "turn": "entry",
+            "way_ids": [
+              "G1000_2000__DS2000_inbound_terminal",
+              "DS2000_inbound_terminal__DS2000_outbound_terminal",
+              "DS2000_outbound_terminal__DS2000_outbound_merge",
+              "DS2000_outbound_merge__DS2000_outbound_out"
+            ]
+          },
+          {
+            "origin": "inbound",
+            "destination": "crossroad -1",
+            "turn": "exit",
+            "way_ids": [
+              "DS2000_inbound_in__DS2000_inbound_split",
+              "DS2000_inbound_split__DS2000_inbound_terminal",
+              "DS2000_inbound_terminal__G1000_2000"
+            ]
+          },
+          {
+            "origin": "crossroad -1",
+            "destination": "inbound",
+            "turn": "entry",
+            "way_ids": [
+              "G1000_2000__DS2000_inbound_terminal",
+              "DS2000_inbound_terminal__DS2000_inbound_merge",
+              "DS2000_inbound_merge__DS2000_inbound_out"
+            ]
+          }
+        ],
+        "name": "S 2 km diamond"
+      }
+    },
+    {
+      "id": "DS4000",
+      "capability": "interchange",
+      "input": {
+        "design": {
+          "id": "DS4000",
+          "type": "diamond",
+          "center": {
+            "x": 0,
+            "y": 4000,
+            "z": 0
+          },
+          "direction": {
+            "x": 0.0,
+            "y": 1.0,
+            "z": 0
+          },
+          "parameters": {
+            "portal_m": 400,
+            "split_m": 280,
+            "carriageway_offset_m": 9,
+            "terminal_offset_m": 100,
+            "deck_height_m": 5,
+            "lane_width_m": 3.5,
+            "speed_limit_kmh": 60
+          },
+          "constraints": {}
+        },
+        "replace_nodes": [
+          "DS4000_inbound_in",
+          "DS4000_inbound_merge",
+          "DS4000_inbound_out",
+          "DS4000_inbound_split",
+          "DS4000_inbound_terminal",
+          "DS4000_outbound_in",
+          "DS4000_outbound_merge",
+          "DS4000_outbound_out",
+          "DS4000_outbound_split",
+          "DS4000_outbound_terminal"
+        ],
+        "replace_ways": [
+          "DS4000_outbound_in__DS4000_outbound_split",
+          "DS4000_outbound_split__DS4000_outbound_merge",
+          "DS4000_outbound_merge__DS4000_outbound_out",
+          "DS4000_outbound_split__DS4000_outbound_terminal",
+          "DS4000_outbound_terminal__DS4000_outbound_merge",
+          "DS4000_inbound_in__DS4000_inbound_split",
+          "DS4000_inbound_split__DS4000_inbound_merge",
+          "DS4000_inbound_merge__DS4000_inbound_out",
+          "DS4000_inbound_split__DS4000_inbound_terminal",
+          "DS4000_inbound_terminal__DS4000_inbound_merge"
+        ],
+        "boundary_ways": [
+          "G-1000_4000__DS4000_outbound_terminal",
+          "DS4000_outbound_terminal__G-1000_4000",
+          "G1000_4000__DS4000_inbound_terminal",
+          "DS4000_inbound_terminal__G1000_4000",
+          "DS4000_inbound_terminal__DS4000_outbound_terminal",
+          "DS4000_outbound_terminal__DS4000_inbound_terminal",
+          "DS2000_outbound_out__DS4000_outbound_in",
+          "DS4000_inbound_out__DS2000_inbound_in",
+          "DS4000_outbound_out__DS6000_S_in",
+          "DS6000_S_out__DS4000_inbound_in"
+        ],
+        "routes": [
+          {
+            "origin": "outbound",
+            "destination": "outbound",
+            "turn": "through",
+            "way_ids": [
+              "DS4000_outbound_in__DS4000_outbound_split",
+              "DS4000_outbound_split__DS4000_outbound_merge",
+              "DS4000_outbound_merge__DS4000_outbound_out"
+            ]
+          },
+          {
+            "origin": "inbound",
+            "destination": "inbound",
+            "turn": "through",
+            "way_ids": [
+              "DS4000_inbound_in__DS4000_inbound_split",
+              "DS4000_inbound_split__DS4000_inbound_merge",
+              "DS4000_inbound_merge__DS4000_inbound_out"
+            ]
+          },
+          {
+            "origin": "crossroad 1",
+            "destination": "crossroad -1",
+            "turn": "through",
+            "way_ids": [
+              "G-1000_4000__DS4000_outbound_terminal",
+              "DS4000_outbound_terminal__DS4000_inbound_terminal",
+              "DS4000_inbound_terminal__G1000_4000"
+            ]
+          },
+          {
+            "origin": "outbound",
+            "destination": "crossroad 1",
+            "turn": "exit",
+            "way_ids": [
+              "DS4000_outbound_in__DS4000_outbound_split",
+              "DS4000_outbound_split__DS4000_outbound_terminal",
+              "DS4000_outbound_terminal__G-1000_4000"
+            ]
+          },
+          {
+            "origin": "crossroad 1",
+            "destination": "outbound",
+            "turn": "entry",
+            "way_ids": [
+              "G-1000_4000__DS4000_outbound_terminal",
+              "DS4000_outbound_terminal__DS4000_outbound_merge",
+              "DS4000_outbound_merge__DS4000_outbound_out"
+            ]
+          },
+          {
+            "origin": "inbound",
+            "destination": "crossroad 1",
+            "turn": "exit",
+            "way_ids": [
+              "DS4000_inbound_in__DS4000_inbound_split",
+              "DS4000_inbound_split__DS4000_inbound_terminal",
+              "DS4000_inbound_terminal__DS4000_outbound_terminal",
+              "DS4000_outbound_terminal__G-1000_4000"
+            ]
+          },
+          {
+            "origin": "crossroad 1",
+            "destination": "inbound",
+            "turn": "entry",
+            "way_ids": [
+              "G-1000_4000__DS4000_outbound_terminal",
+              "DS4000_outbound_terminal__DS4000_inbound_terminal",
+              "DS4000_inbound_terminal__DS4000_inbound_merge",
+              "DS4000_inbound_merge__DS4000_inbound_out"
+            ]
+          },
+          {
+            "origin": "crossroad -1",
+            "destination": "crossroad 1",
+            "turn": "through",
+            "way_ids": [
+              "G1000_4000__DS4000_inbound_terminal",
+              "DS4000_inbound_terminal__DS4000_outbound_terminal",
+              "DS4000_outbound_terminal__G-1000_4000"
+            ]
+          },
+          {
+            "origin": "outbound",
+            "destination": "crossroad -1",
+            "turn": "exit",
+            "way_ids": [
+              "DS4000_outbound_in__DS4000_outbound_split",
+              "DS4000_outbound_split__DS4000_outbound_terminal",
+              "DS4000_outbound_terminal__DS4000_inbound_terminal",
+              "DS4000_inbound_terminal__G1000_4000"
+            ]
+          },
+          {
+            "origin": "crossroad -1",
+            "destination": "outbound",
+            "turn": "entry",
+            "way_ids": [
+              "G1000_4000__DS4000_inbound_terminal",
+              "DS4000_inbound_terminal__DS4000_outbound_terminal",
+              "DS4000_outbound_terminal__DS4000_outbound_merge",
+              "DS4000_outbound_merge__DS4000_outbound_out"
+            ]
+          },
+          {
+            "origin": "inbound",
+            "destination": "crossroad -1",
+            "turn": "exit",
+            "way_ids": [
+              "DS4000_inbound_in__DS4000_inbound_split",
+              "DS4000_inbound_split__DS4000_inbound_terminal",
+              "DS4000_inbound_terminal__G1000_4000"
+            ]
+          },
+          {
+            "origin": "crossroad -1",
+            "destination": "inbound",
+            "turn": "entry",
+            "way_ids": [
+              "G1000_4000__DS4000_inbound_terminal",
+              "DS4000_inbound_terminal__DS4000_inbound_merge",
+              "DS4000_inbound_merge__DS4000_inbound_out"
+            ]
+          }
+        ],
+        "name": "S 4 km diamond"
+      }
+    },
+    {
+      "id": "DS6000",
+      "capability": "interchange",
+      "input": {
+        "design": {
+          "id": "DS6000",
+          "type": "trumpet",
+          "center": {
+            "x": 0,
+            "y": 6000,
+            "z": 0
+          },
+          "direction": {
+            "x": 0.0,
+            "y": 1.0,
+            "z": 0
+          },
+          "parameters": {
+            "loop_radius": 80,
+            "carriageway_offset": 8,
+            "sample_spacing": 2,
+            "mainline_station": 780,
+            "mainline_portal": 900,
+            "branch_station": 310,
+            "branch_portal": 430,
+            "bridge_start": 60,
+            "bridge_end": -150,
+            "semi_control_y": -650,
+            "semi_control_x": -680,
+            "right_control_x": 170,
+            "right_control_y": 130,
+            "lane_width": 3.75,
+            "deck_height": 5,
+            "rotation_radians": 3.141592653589793
+          },
+          "constraints": {
+            "max_grade": 0.1,
+            "min_radius_m": 50
+          }
+        },
+        "replace_nodes": [
+          "DS6000_E_in",
+          "DS6000_E_merge",
+          "DS6000_E_out",
+          "DS6000_Loop_split",
+          "DS6000_North_bridge_end",
+          "DS6000_North_bridge_start",
+          "DS6000_S_in",
+          "DS6000_S_merge",
+          "DS6000_S_out",
+          "DS6000_S_split",
+          "DS6000_South_bridge_end",
+          "DS6000_South_bridge_start",
+          "DS6000_W_in",
+          "DS6000_W_merge",
+          "DS6000_W_out",
+          "DS6000_W_split"
+        ],
+        "replace_ways": [
+          "DS6000_W_in__DS6000_W_split",
+          "DS6000_W_split__DS6000_E_merge",
+          "DS6000_E_merge__DS6000_E_out",
+          "DS6000_E_in__DS6000_Loop_split",
+          "DS6000_Loop_split__DS6000_W_merge",
+          "DS6000_W_merge__DS6000_W_out",
+          "DS6000_S_in__DS6000_S_split",
+          "DS6000_S_merge__DS6000_S_out",
+          "DS6000_W_split__DS6000_S_merge",
+          "DS6000_S_split__DS6000_E_merge",
+          "DS6000_S_split__DS6000_North_bridge_start",
+          "DS6000_North_bridge_start__DS6000_North_bridge_end",
+          "DS6000_North_bridge_end__DS6000_W_merge",
+          "DS6000_Loop_split__DS6000_South_bridge_start",
+          "DS6000_South_bridge_start__DS6000_South_bridge_end",
+          "DS6000_South_bridge_end__DS6000_S_merge",
+          "G1000_6000__DS6000_W_in",
+          "DS6000_W_out__G1000_6000",
+          "G-1000_6000__DS6000_E_in",
+          "DS6000_E_out__G-1000_6000",
+          "DS4000_outbound_out__DS6000_S_in",
+          "DS6000_S_out__DS4000_inbound_in"
+        ],
+        "boundary_ways": [],
+        "name": "DS6000 three-arm trumpet"
+      }
+    },
+    {
+      "id": "DW2000",
+      "capability": "interchange",
+      "input": {
+        "design": {
+          "id": "DW2000",
+          "type": "diamond",
+          "center": {
+            "x": -2000,
+            "y": 0,
+            "z": 0
+          },
+          "direction": {
+            "x": -1.0,
+            "y": 0.0,
+            "z": 0
+          },
+          "parameters": {
+            "portal_m": 400,
+            "split_m": 280,
+            "carriageway_offset_m": 9,
+            "terminal_offset_m": 100,
+            "deck_height_m": 5,
+            "lane_width_m": 3.5,
+            "speed_limit_kmh": 60
+          },
+          "constraints": {}
+        },
+        "replace_nodes": [
+          "DW2000_inbound_in",
+          "DW2000_inbound_merge",
+          "DW2000_inbound_out",
+          "DW2000_inbound_split",
+          "DW2000_inbound_terminal",
+          "DW2000_outbound_in",
+          "DW2000_outbound_merge",
+          "DW2000_outbound_out",
+          "DW2000_outbound_split",
+          "DW2000_outbound_terminal"
+        ],
+        "replace_ways": [
+          "DW2000_outbound_in__DW2000_outbound_split",
+          "DW2000_outbound_split__DW2000_outbound_merge",
+          "DW2000_outbound_merge__DW2000_outbound_out",
+          "DW2000_outbound_split__DW2000_outbound_terminal",
+          "DW2000_outbound_terminal__DW2000_outbound_merge",
+          "DW2000_inbound_in__DW2000_inbound_split",
+          "DW2000_inbound_split__DW2000_inbound_merge",
+          "DW2000_inbound_merge__DW2000_inbound_out",
+          "DW2000_inbound_split__DW2000_inbound_terminal",
+          "DW2000_inbound_terminal__DW2000_inbound_merge"
+        ],
+        "boundary_ways": [
+          "G-2000_-1000__DW2000_outbound_terminal",
+          "DW2000_outbound_terminal__G-2000_-1000",
+          "G-2000_1000__DW2000_inbound_terminal",
+          "DW2000_inbound_terminal__G-2000_1000",
+          "DW2000_inbound_terminal__DW2000_outbound_terminal",
+          "DW2000_outbound_terminal__DW2000_inbound_terminal",
+          "S2_out__DW2000_outbound_in",
+          "DW2000_inbound_out__S0_in",
+          "DW2000_outbound_out__DW4000_outbound_in",
+          "DW4000_inbound_out__DW2000_inbound_in"
+        ],
+        "routes": [
+          {
+            "origin": "outbound",
+            "destination": "outbound",
+            "turn": "through",
+            "way_ids": [
+              "DW2000_outbound_in__DW2000_outbound_split",
+              "DW2000_outbound_split__DW2000_outbound_merge",
+              "DW2000_outbound_merge__DW2000_outbound_out"
+            ]
+          },
+          {
+            "origin": "inbound",
+            "destination": "inbound",
+            "turn": "through",
+            "way_ids": [
+              "DW2000_inbound_in__DW2000_inbound_split",
+              "DW2000_inbound_split__DW2000_inbound_merge",
+              "DW2000_inbound_merge__DW2000_inbound_out"
+            ]
+          },
+          {
+            "origin": "crossroad 1",
+            "destination": "crossroad -1",
+            "turn": "through",
+            "way_ids": [
+              "G-2000_-1000__DW2000_outbound_terminal",
+              "DW2000_outbound_terminal__DW2000_inbound_terminal",
+              "DW2000_inbound_terminal__G-2000_1000"
+            ]
+          },
+          {
+            "origin": "outbound",
+            "destination": "crossroad 1",
+            "turn": "exit",
+            "way_ids": [
+              "DW2000_outbound_in__DW2000_outbound_split",
+              "DW2000_outbound_split__DW2000_outbound_terminal",
+              "DW2000_outbound_terminal__G-2000_-1000"
+            ]
+          },
+          {
+            "origin": "crossroad 1",
+            "destination": "outbound",
+            "turn": "entry",
+            "way_ids": [
+              "G-2000_-1000__DW2000_outbound_terminal",
+              "DW2000_outbound_terminal__DW2000_outbound_merge",
+              "DW2000_outbound_merge__DW2000_outbound_out"
+            ]
+          },
+          {
+            "origin": "inbound",
+            "destination": "crossroad 1",
+            "turn": "exit",
+            "way_ids": [
+              "DW2000_inbound_in__DW2000_inbound_split",
+              "DW2000_inbound_split__DW2000_inbound_terminal",
+              "DW2000_inbound_terminal__DW2000_outbound_terminal",
+              "DW2000_outbound_terminal__G-2000_-1000"
+            ]
+          },
+          {
+            "origin": "crossroad 1",
+            "destination": "inbound",
+            "turn": "entry",
+            "way_ids": [
+              "G-2000_-1000__DW2000_outbound_terminal",
+              "DW2000_outbound_terminal__DW2000_inbound_terminal",
+              "DW2000_inbound_terminal__DW2000_inbound_merge",
+              "DW2000_inbound_merge__DW2000_inbound_out"
+            ]
+          },
+          {
+            "origin": "crossroad -1",
+            "destination": "crossroad 1",
+            "turn": "through",
+            "way_ids": [
+              "G-2000_1000__DW2000_inbound_terminal",
+              "DW2000_inbound_terminal__DW2000_outbound_terminal",
+              "DW2000_outbound_terminal__G-2000_-1000"
+            ]
+          },
+          {
+            "origin": "outbound",
+            "destination": "crossroad -1",
+            "turn": "exit",
+            "way_ids": [
+              "DW2000_outbound_in__DW2000_outbound_split",
+              "DW2000_outbound_split__DW2000_outbound_terminal",
+              "DW2000_outbound_terminal__DW2000_inbound_terminal",
+              "DW2000_inbound_terminal__G-2000_1000"
+            ]
+          },
+          {
+            "origin": "crossroad -1",
+            "destination": "outbound",
+            "turn": "entry",
+            "way_ids": [
+              "G-2000_1000__DW2000_inbound_terminal",
+              "DW2000_inbound_terminal__DW2000_outbound_terminal",
+              "DW2000_outbound_terminal__DW2000_outbound_merge",
+              "DW2000_outbound_merge__DW2000_outbound_out"
+            ]
+          },
+          {
+            "origin": "inbound",
+            "destination": "crossroad -1",
+            "turn": "exit",
+            "way_ids": [
+              "DW2000_inbound_in__DW2000_inbound_split",
+              "DW2000_inbound_split__DW2000_inbound_terminal",
+              "DW2000_inbound_terminal__G-2000_1000"
+            ]
+          },
+          {
+            "origin": "crossroad -1",
+            "destination": "inbound",
+            "turn": "entry",
+            "way_ids": [
+              "G-2000_1000__DW2000_inbound_terminal",
+              "DW2000_inbound_terminal__DW2000_inbound_merge",
+              "DW2000_inbound_merge__DW2000_inbound_out"
+            ]
+          }
+        ],
+        "name": "W 2 km diamond"
+      }
+    },
+    {
+      "id": "DW4000",
+      "capability": "interchange",
+      "input": {
+        "design": {
+          "id": "DW4000",
+          "type": "diamond",
+          "center": {
+            "x": -4000,
+            "y": 0,
+            "z": 0
+          },
+          "direction": {
+            "x": -1.0,
+            "y": 0.0,
+            "z": 0
+          },
+          "parameters": {
+            "portal_m": 400,
+            "split_m": 280,
+            "carriageway_offset_m": 9,
+            "terminal_offset_m": 100,
+            "deck_height_m": 5,
+            "lane_width_m": 3.5,
+            "speed_limit_kmh": 60
+          },
+          "constraints": {}
+        },
+        "replace_nodes": [
+          "DW4000_inbound_in",
+          "DW4000_inbound_merge",
+          "DW4000_inbound_out",
+          "DW4000_inbound_split",
+          "DW4000_inbound_terminal",
+          "DW4000_outbound_in",
+          "DW4000_outbound_merge",
+          "DW4000_outbound_out",
+          "DW4000_outbound_split",
+          "DW4000_outbound_terminal"
+        ],
+        "replace_ways": [
+          "DW4000_outbound_in__DW4000_outbound_split",
+          "DW4000_outbound_split__DW4000_outbound_merge",
+          "DW4000_outbound_merge__DW4000_outbound_out",
+          "DW4000_outbound_split__DW4000_outbound_terminal",
+          "DW4000_outbound_terminal__DW4000_outbound_merge",
+          "DW4000_inbound_in__DW4000_inbound_split",
+          "DW4000_inbound_split__DW4000_inbound_merge",
+          "DW4000_inbound_merge__DW4000_inbound_out",
+          "DW4000_inbound_split__DW4000_inbound_terminal",
+          "DW4000_inbound_terminal__DW4000_inbound_merge"
+        ],
+        "boundary_ways": [
+          "G-4000_-1000__DW4000_outbound_terminal",
+          "DW4000_outbound_terminal__G-4000_-1000",
+          "G-4000_1000__DW4000_inbound_terminal",
+          "DW4000_inbound_terminal__G-4000_1000",
+          "DW4000_inbound_terminal__DW4000_outbound_terminal",
+          "DW4000_outbound_terminal__DW4000_inbound_terminal",
+          "DW2000_outbound_out__DW4000_outbound_in",
+          "DW4000_inbound_out__DW2000_inbound_in",
+          "DW4000_outbound_out__DW6000_S_in",
+          "DW6000_S_out__DW4000_inbound_in"
+        ],
+        "routes": [
+          {
+            "origin": "outbound",
+            "destination": "outbound",
+            "turn": "through",
+            "way_ids": [
+              "DW4000_outbound_in__DW4000_outbound_split",
+              "DW4000_outbound_split__DW4000_outbound_merge",
+              "DW4000_outbound_merge__DW4000_outbound_out"
+            ]
+          },
+          {
+            "origin": "inbound",
+            "destination": "inbound",
+            "turn": "through",
+            "way_ids": [
+              "DW4000_inbound_in__DW4000_inbound_split",
+              "DW4000_inbound_split__DW4000_inbound_merge",
+              "DW4000_inbound_merge__DW4000_inbound_out"
+            ]
+          },
+          {
+            "origin": "crossroad 1",
+            "destination": "crossroad -1",
+            "turn": "through",
+            "way_ids": [
+              "G-4000_-1000__DW4000_outbound_terminal",
+              "DW4000_outbound_terminal__DW4000_inbound_terminal",
+              "DW4000_inbound_terminal__G-4000_1000"
+            ]
+          },
+          {
+            "origin": "outbound",
+            "destination": "crossroad 1",
+            "turn": "exit",
+            "way_ids": [
+              "DW4000_outbound_in__DW4000_outbound_split",
+              "DW4000_outbound_split__DW4000_outbound_terminal",
+              "DW4000_outbound_terminal__G-4000_-1000"
+            ]
+          },
+          {
+            "origin": "crossroad 1",
+            "destination": "outbound",
+            "turn": "entry",
+            "way_ids": [
+              "G-4000_-1000__DW4000_outbound_terminal",
+              "DW4000_outbound_terminal__DW4000_outbound_merge",
+              "DW4000_outbound_merge__DW4000_outbound_out"
+            ]
+          },
+          {
+            "origin": "inbound",
+            "destination": "crossroad 1",
+            "turn": "exit",
+            "way_ids": [
+              "DW4000_inbound_in__DW4000_inbound_split",
+              "DW4000_inbound_split__DW4000_inbound_terminal",
+              "DW4000_inbound_terminal__DW4000_outbound_terminal",
+              "DW4000_outbound_terminal__G-4000_-1000"
+            ]
+          },
+          {
+            "origin": "crossroad 1",
+            "destination": "inbound",
+            "turn": "entry",
+            "way_ids": [
+              "G-4000_-1000__DW4000_outbound_terminal",
+              "DW4000_outbound_terminal__DW4000_inbound_terminal",
+              "DW4000_inbound_terminal__DW4000_inbound_merge",
+              "DW4000_inbound_merge__DW4000_inbound_out"
+            ]
+          },
+          {
+            "origin": "crossroad -1",
+            "destination": "crossroad 1",
+            "turn": "through",
+            "way_ids": [
+              "G-4000_1000__DW4000_inbound_terminal",
+              "DW4000_inbound_terminal__DW4000_outbound_terminal",
+              "DW4000_outbound_terminal__G-4000_-1000"
+            ]
+          },
+          {
+            "origin": "outbound",
+            "destination": "crossroad -1",
+            "turn": "exit",
+            "way_ids": [
+              "DW4000_outbound_in__DW4000_outbound_split",
+              "DW4000_outbound_split__DW4000_outbound_terminal",
+              "DW4000_outbound_terminal__DW4000_inbound_terminal",
+              "DW4000_inbound_terminal__G-4000_1000"
+            ]
+          },
+          {
+            "origin": "crossroad -1",
+            "destination": "outbound",
+            "turn": "entry",
+            "way_ids": [
+              "G-4000_1000__DW4000_inbound_terminal",
+              "DW4000_inbound_terminal__DW4000_outbound_terminal",
+              "DW4000_outbound_terminal__DW4000_outbound_merge",
+              "DW4000_outbound_merge__DW4000_outbound_out"
+            ]
+          },
+          {
+            "origin": "inbound",
+            "destination": "crossroad -1",
+            "turn": "exit",
+            "way_ids": [
+              "DW4000_inbound_in__DW4000_inbound_split",
+              "DW4000_inbound_split__DW4000_inbound_terminal",
+              "DW4000_inbound_terminal__G-4000_1000"
+            ]
+          },
+          {
+            "origin": "crossroad -1",
+            "destination": "inbound",
+            "turn": "entry",
+            "way_ids": [
+              "G-4000_1000__DW4000_inbound_terminal",
+              "DW4000_inbound_terminal__DW4000_inbound_merge",
+              "DW4000_inbound_merge__DW4000_inbound_out"
+            ]
+          }
+        ],
+        "name": "W 4 km diamond"
+      }
+    },
+    {
+      "id": "DW6000",
+      "capability": "interchange",
+      "input": {
+        "design": {
+          "id": "DW6000",
+          "type": "trumpet",
+          "center": {
+            "x": -6000,
+            "y": 0,
+            "z": 0
+          },
+          "direction": {
+            "x": -1.0,
+            "y": 0.0,
+            "z": 0
+          },
+          "parameters": {
+            "loop_radius": 80,
+            "carriageway_offset": 8,
+            "sample_spacing": 2,
+            "mainline_station": 780,
+            "mainline_portal": 900,
+            "branch_station": 310,
+            "branch_portal": 430,
+            "bridge_start": 60,
+            "bridge_end": -150,
+            "semi_control_y": -650,
+            "semi_control_x": -680,
+            "right_control_x": 170,
+            "right_control_y": 130,
+            "lane_width": 3.75,
+            "deck_height": 5,
+            "rotation_radians": -1.5707963267948966
+          },
+          "constraints": {
+            "max_grade": 0.1,
+            "min_radius_m": 50
+          }
+        },
+        "replace_nodes": [
+          "DW6000_E_in",
+          "DW6000_E_merge",
+          "DW6000_E_out",
+          "DW6000_Loop_split",
+          "DW6000_North_bridge_end",
+          "DW6000_North_bridge_start",
+          "DW6000_S_in",
+          "DW6000_S_merge",
+          "DW6000_S_out",
+          "DW6000_S_split",
+          "DW6000_South_bridge_end",
+          "DW6000_South_bridge_start",
+          "DW6000_W_in",
+          "DW6000_W_merge",
+          "DW6000_W_out",
+          "DW6000_W_split"
+        ],
+        "replace_ways": [
+          "DW6000_W_in__DW6000_W_split",
+          "DW6000_W_split__DW6000_E_merge",
+          "DW6000_E_merge__DW6000_E_out",
+          "DW6000_E_in__DW6000_Loop_split",
+          "DW6000_Loop_split__DW6000_W_merge",
+          "DW6000_W_merge__DW6000_W_out",
+          "DW6000_S_in__DW6000_S_split",
+          "DW6000_S_merge__DW6000_S_out",
+          "DW6000_W_split__DW6000_S_merge",
+          "DW6000_S_split__DW6000_E_merge",
+          "DW6000_S_split__DW6000_North_bridge_start",
+          "DW6000_North_bridge_start__DW6000_North_bridge_end",
+          "DW6000_North_bridge_end__DW6000_W_merge",
+          "DW6000_Loop_split__DW6000_South_bridge_start",
+          "DW6000_South_bridge_start__DW6000_South_bridge_end",
+          "DW6000_South_bridge_end__DW6000_S_merge",
+          "G-6000_1000__DW6000_W_in",
+          "DW6000_W_out__G-6000_1000",
+          "G-6000_-1000__DW6000_E_in",
+          "DW6000_E_out__G-6000_-1000",
+          "DW4000_outbound_out__DW6000_S_in",
+          "DW6000_S_out__DW4000_inbound_in"
+        ],
+        "boundary_ways": [],
+        "name": "DW6000 three-arm trumpet"
+      }
+    },
+    {
+      "id": "DN2000",
+      "capability": "interchange",
+      "input": {
+        "design": {
+          "id": "DN2000",
+          "type": "diamond",
+          "center": {
+            "x": 0,
+            "y": -2000,
+            "z": 0
+          },
+          "direction": {
+            "x": 0.0,
+            "y": -1.0,
+            "z": 0
+          },
+          "parameters": {
+            "portal_m": 400,
+            "split_m": 280,
+            "carriageway_offset_m": 9,
+            "terminal_offset_m": 100,
+            "deck_height_m": 5,
+            "lane_width_m": 3.5,
+            "speed_limit_kmh": 60
+          },
+          "constraints": {}
+        },
+        "replace_nodes": [
+          "DN2000_inbound_in",
+          "DN2000_inbound_merge",
+          "DN2000_inbound_out",
+          "DN2000_inbound_split",
+          "DN2000_inbound_terminal",
+          "DN2000_outbound_in",
+          "DN2000_outbound_merge",
+          "DN2000_outbound_out",
+          "DN2000_outbound_split",
+          "DN2000_outbound_terminal"
+        ],
+        "replace_ways": [
+          "DN2000_outbound_in__DN2000_outbound_split",
+          "DN2000_outbound_split__DN2000_outbound_merge",
+          "DN2000_outbound_merge__DN2000_outbound_out",
+          "DN2000_outbound_split__DN2000_outbound_terminal",
+          "DN2000_outbound_terminal__DN2000_outbound_merge",
+          "DN2000_inbound_in__DN2000_inbound_split",
+          "DN2000_inbound_split__DN2000_inbound_merge",
+          "DN2000_inbound_merge__DN2000_inbound_out",
+          "DN2000_inbound_split__DN2000_inbound_terminal",
+          "DN2000_inbound_terminal__DN2000_inbound_merge"
+        ],
+        "boundary_ways": [
+          "G1000_-2000__DN2000_outbound_terminal",
+          "DN2000_outbound_terminal__G1000_-2000",
+          "G-1000_-2000__DN2000_inbound_terminal",
+          "DN2000_inbound_terminal__G-1000_-2000",
+          "DN2000_inbound_terminal__DN2000_outbound_terminal",
+          "DN2000_outbound_terminal__DN2000_inbound_terminal",
+          "S3_out__DN2000_outbound_in",
+          "DN2000_inbound_out__S1_in",
+          "DN2000_outbound_out__DN4000_outbound_in",
+          "DN4000_inbound_out__DN2000_inbound_in"
+        ],
+        "routes": [
+          {
+            "origin": "outbound",
+            "destination": "outbound",
+            "turn": "through",
+            "way_ids": [
+              "DN2000_outbound_in__DN2000_outbound_split",
+              "DN2000_outbound_split__DN2000_outbound_merge",
+              "DN2000_outbound_merge__DN2000_outbound_out"
+            ]
+          },
+          {
+            "origin": "inbound",
+            "destination": "inbound",
+            "turn": "through",
+            "way_ids": [
+              "DN2000_inbound_in__DN2000_inbound_split",
+              "DN2000_inbound_split__DN2000_inbound_merge",
+              "DN2000_inbound_merge__DN2000_inbound_out"
+            ]
+          },
+          {
+            "origin": "crossroad 1",
+            "destination": "crossroad -1",
+            "turn": "through",
+            "way_ids": [
+              "G1000_-2000__DN2000_outbound_terminal",
+              "DN2000_outbound_terminal__DN2000_inbound_terminal",
+              "DN2000_inbound_terminal__G-1000_-2000"
+            ]
+          },
+          {
+            "origin": "outbound",
+            "destination": "crossroad 1",
+            "turn": "exit",
+            "way_ids": [
+              "DN2000_outbound_in__DN2000_outbound_split",
+              "DN2000_outbound_split__DN2000_outbound_terminal",
+              "DN2000_outbound_terminal__G1000_-2000"
+            ]
+          },
+          {
+            "origin": "crossroad 1",
+            "destination": "outbound",
+            "turn": "entry",
+            "way_ids": [
+              "G1000_-2000__DN2000_outbound_terminal",
+              "DN2000_outbound_terminal__DN2000_outbound_merge",
+              "DN2000_outbound_merge__DN2000_outbound_out"
+            ]
+          },
+          {
+            "origin": "inbound",
+            "destination": "crossroad 1",
+            "turn": "exit",
+            "way_ids": [
+              "DN2000_inbound_in__DN2000_inbound_split",
+              "DN2000_inbound_split__DN2000_inbound_terminal",
+              "DN2000_inbound_terminal__DN2000_outbound_terminal",
+              "DN2000_outbound_terminal__G1000_-2000"
+            ]
+          },
+          {
+            "origin": "crossroad 1",
+            "destination": "inbound",
+            "turn": "entry",
+            "way_ids": [
+              "G1000_-2000__DN2000_outbound_terminal",
+              "DN2000_outbound_terminal__DN2000_inbound_terminal",
+              "DN2000_inbound_terminal__DN2000_inbound_merge",
+              "DN2000_inbound_merge__DN2000_inbound_out"
+            ]
+          },
+          {
+            "origin": "crossroad -1",
+            "destination": "crossroad 1",
+            "turn": "through",
+            "way_ids": [
+              "G-1000_-2000__DN2000_inbound_terminal",
+              "DN2000_inbound_terminal__DN2000_outbound_terminal",
+              "DN2000_outbound_terminal__G1000_-2000"
+            ]
+          },
+          {
+            "origin": "outbound",
+            "destination": "crossroad -1",
+            "turn": "exit",
+            "way_ids": [
+              "DN2000_outbound_in__DN2000_outbound_split",
+              "DN2000_outbound_split__DN2000_outbound_terminal",
+              "DN2000_outbound_terminal__DN2000_inbound_terminal",
+              "DN2000_inbound_terminal__G-1000_-2000"
+            ]
+          },
+          {
+            "origin": "crossroad -1",
+            "destination": "outbound",
+            "turn": "entry",
+            "way_ids": [
+              "G-1000_-2000__DN2000_inbound_terminal",
+              "DN2000_inbound_terminal__DN2000_outbound_terminal",
+              "DN2000_outbound_terminal__DN2000_outbound_merge",
+              "DN2000_outbound_merge__DN2000_outbound_out"
+            ]
+          },
+          {
+            "origin": "inbound",
+            "destination": "crossroad -1",
+            "turn": "exit",
+            "way_ids": [
+              "DN2000_inbound_in__DN2000_inbound_split",
+              "DN2000_inbound_split__DN2000_inbound_terminal",
+              "DN2000_inbound_terminal__G-1000_-2000"
+            ]
+          },
+          {
+            "origin": "crossroad -1",
+            "destination": "inbound",
+            "turn": "entry",
+            "way_ids": [
+              "G-1000_-2000__DN2000_inbound_terminal",
+              "DN2000_inbound_terminal__DN2000_inbound_merge",
+              "DN2000_inbound_merge__DN2000_inbound_out"
+            ]
+          }
+        ],
+        "name": "N 2 km diamond"
+      }
+    },
+    {
+      "id": "DN4000",
+      "capability": "interchange",
+      "input": {
+        "design": {
+          "id": "DN4000",
+          "type": "diamond",
+          "center": {
+            "x": 0,
+            "y": -4000,
+            "z": 0
+          },
+          "direction": {
+            "x": 0.0,
+            "y": -1.0,
+            "z": 0
+          },
+          "parameters": {
+            "portal_m": 400,
+            "split_m": 280,
+            "carriageway_offset_m": 9,
+            "terminal_offset_m": 100,
+            "deck_height_m": 5,
+            "lane_width_m": 3.5,
+            "speed_limit_kmh": 60
+          },
+          "constraints": {}
+        },
+        "replace_nodes": [
+          "DN4000_inbound_in",
+          "DN4000_inbound_merge",
+          "DN4000_inbound_out",
+          "DN4000_inbound_split",
+          "DN4000_inbound_terminal",
+          "DN4000_outbound_in",
+          "DN4000_outbound_merge",
+          "DN4000_outbound_out",
+          "DN4000_outbound_split",
+          "DN4000_outbound_terminal"
+        ],
+        "replace_ways": [
+          "DN4000_outbound_in__DN4000_outbound_split",
+          "DN4000_outbound_split__DN4000_outbound_merge",
+          "DN4000_outbound_merge__DN4000_outbound_out",
+          "DN4000_outbound_split__DN4000_outbound_terminal",
+          "DN4000_outbound_terminal__DN4000_outbound_merge",
+          "DN4000_inbound_in__DN4000_inbound_split",
+          "DN4000_inbound_split__DN4000_inbound_merge",
+          "DN4000_inbound_merge__DN4000_inbound_out",
+          "DN4000_inbound_split__DN4000_inbound_terminal",
+          "DN4000_inbound_terminal__DN4000_inbound_merge"
+        ],
+        "boundary_ways": [
+          "G1000_-4000__DN4000_outbound_terminal",
+          "DN4000_outbound_terminal__G1000_-4000",
+          "G-1000_-4000__DN4000_inbound_terminal",
+          "DN4000_inbound_terminal__G-1000_-4000",
+          "DN4000_inbound_terminal__DN4000_outbound_terminal",
+          "DN4000_outbound_terminal__DN4000_inbound_terminal",
+          "DN2000_outbound_out__DN4000_outbound_in",
+          "DN4000_inbound_out__DN2000_inbound_in",
+          "DN4000_outbound_out__DN6000_S_in",
+          "DN6000_S_out__DN4000_inbound_in"
+        ],
+        "routes": [
+          {
+            "origin": "outbound",
+            "destination": "outbound",
+            "turn": "through",
+            "way_ids": [
+              "DN4000_outbound_in__DN4000_outbound_split",
+              "DN4000_outbound_split__DN4000_outbound_merge",
+              "DN4000_outbound_merge__DN4000_outbound_out"
+            ]
+          },
+          {
+            "origin": "inbound",
+            "destination": "inbound",
+            "turn": "through",
+            "way_ids": [
+              "DN4000_inbound_in__DN4000_inbound_split",
+              "DN4000_inbound_split__DN4000_inbound_merge",
+              "DN4000_inbound_merge__DN4000_inbound_out"
+            ]
+          },
+          {
+            "origin": "crossroad 1",
+            "destination": "crossroad -1",
+            "turn": "through",
+            "way_ids": [
+              "G1000_-4000__DN4000_outbound_terminal",
+              "DN4000_outbound_terminal__DN4000_inbound_terminal",
+              "DN4000_inbound_terminal__G-1000_-4000"
+            ]
+          },
+          {
+            "origin": "outbound",
+            "destination": "crossroad 1",
+            "turn": "exit",
+            "way_ids": [
+              "DN4000_outbound_in__DN4000_outbound_split",
+              "DN4000_outbound_split__DN4000_outbound_terminal",
+              "DN4000_outbound_terminal__G1000_-4000"
+            ]
+          },
+          {
+            "origin": "crossroad 1",
+            "destination": "outbound",
+            "turn": "entry",
+            "way_ids": [
+              "G1000_-4000__DN4000_outbound_terminal",
+              "DN4000_outbound_terminal__DN4000_outbound_merge",
+              "DN4000_outbound_merge__DN4000_outbound_out"
+            ]
+          },
+          {
+            "origin": "inbound",
+            "destination": "crossroad 1",
+            "turn": "exit",
+            "way_ids": [
+              "DN4000_inbound_in__DN4000_inbound_split",
+              "DN4000_inbound_split__DN4000_inbound_terminal",
+              "DN4000_inbound_terminal__DN4000_outbound_terminal",
+              "DN4000_outbound_terminal__G1000_-4000"
+            ]
+          },
+          {
+            "origin": "crossroad 1",
+            "destination": "inbound",
+            "turn": "entry",
+            "way_ids": [
+              "G1000_-4000__DN4000_outbound_terminal",
+              "DN4000_outbound_terminal__DN4000_inbound_terminal",
+              "DN4000_inbound_terminal__DN4000_inbound_merge",
+              "DN4000_inbound_merge__DN4000_inbound_out"
+            ]
+          },
+          {
+            "origin": "crossroad -1",
+            "destination": "crossroad 1",
+            "turn": "through",
+            "way_ids": [
+              "G-1000_-4000__DN4000_inbound_terminal",
+              "DN4000_inbound_terminal__DN4000_outbound_terminal",
+              "DN4000_outbound_terminal__G1000_-4000"
+            ]
+          },
+          {
+            "origin": "outbound",
+            "destination": "crossroad -1",
+            "turn": "exit",
+            "way_ids": [
+              "DN4000_outbound_in__DN4000_outbound_split",
+              "DN4000_outbound_split__DN4000_outbound_terminal",
+              "DN4000_outbound_terminal__DN4000_inbound_terminal",
+              "DN4000_inbound_terminal__G-1000_-4000"
+            ]
+          },
+          {
+            "origin": "crossroad -1",
+            "destination": "outbound",
+            "turn": "entry",
+            "way_ids": [
+              "G-1000_-4000__DN4000_inbound_terminal",
+              "DN4000_inbound_terminal__DN4000_outbound_terminal",
+              "DN4000_outbound_terminal__DN4000_outbound_merge",
+              "DN4000_outbound_merge__DN4000_outbound_out"
+            ]
+          },
+          {
+            "origin": "inbound",
+            "destination": "crossroad -1",
+            "turn": "exit",
+            "way_ids": [
+              "DN4000_inbound_in__DN4000_inbound_split",
+              "DN4000_inbound_split__DN4000_inbound_terminal",
+              "DN4000_inbound_terminal__G-1000_-4000"
+            ]
+          },
+          {
+            "origin": "crossroad -1",
+            "destination": "inbound",
+            "turn": "entry",
+            "way_ids": [
+              "G-1000_-4000__DN4000_inbound_terminal",
+              "DN4000_inbound_terminal__DN4000_inbound_merge",
+              "DN4000_inbound_merge__DN4000_inbound_out"
+            ]
+          }
+        ],
+        "name": "N 4 km diamond"
+      }
+    },
+    {
+      "id": "DN6000",
+      "capability": "interchange",
+      "input": {
+        "design": {
+          "id": "DN6000",
+          "type": "trumpet",
+          "center": {
+            "x": 0,
+            "y": -6000,
+            "z": 0
+          },
+          "direction": {
+            "x": 0.0,
+            "y": -1.0,
+            "z": 0
+          },
+          "parameters": {
+            "loop_radius": 80,
+            "carriageway_offset": 8,
+            "sample_spacing": 2,
+            "mainline_station": 780,
+            "mainline_portal": 900,
+            "branch_station": 310,
+            "branch_portal": 430,
+            "bridge_start": 60,
+            "bridge_end": -150,
+            "semi_control_y": -650,
+            "semi_control_x": -680,
+            "right_control_x": 170,
+            "right_control_y": 130,
+            "lane_width": 3.75,
+            "deck_height": 5,
+            "rotation_radians": 0
+          },
+          "constraints": {
+            "max_grade": 0.1,
+            "min_radius_m": 50
+          }
+        },
+        "replace_nodes": [
+          "DN6000_E_in",
+          "DN6000_E_merge",
+          "DN6000_E_out",
+          "DN6000_Loop_split",
+          "DN6000_North_bridge_end",
+          "DN6000_North_bridge_start",
+          "DN6000_S_in",
+          "DN6000_S_merge",
+          "DN6000_S_out",
+          "DN6000_S_split",
+          "DN6000_South_bridge_end",
+          "DN6000_South_bridge_start",
+          "DN6000_W_in",
+          "DN6000_W_merge",
+          "DN6000_W_out",
+          "DN6000_W_split"
+        ],
+        "replace_ways": [
+          "DN6000_W_in__DN6000_W_split",
+          "DN6000_W_split__DN6000_E_merge",
+          "DN6000_E_merge__DN6000_E_out",
+          "DN6000_E_in__DN6000_Loop_split",
+          "DN6000_Loop_split__DN6000_W_merge",
+          "DN6000_W_merge__DN6000_W_out",
+          "DN6000_S_in__DN6000_S_split",
+          "DN6000_S_merge__DN6000_S_out",
+          "DN6000_W_split__DN6000_S_merge",
+          "DN6000_S_split__DN6000_E_merge",
+          "DN6000_S_split__DN6000_North_bridge_start",
+          "DN6000_North_bridge_start__DN6000_North_bridge_end",
+          "DN6000_North_bridge_end__DN6000_W_merge",
+          "DN6000_Loop_split__DN6000_South_bridge_start",
+          "DN6000_South_bridge_start__DN6000_South_bridge_end",
+          "DN6000_South_bridge_end__DN6000_S_merge",
+          "G-1000_-6000__DN6000_W_in",
+          "DN6000_W_out__G-1000_-6000",
+          "G1000_-6000__DN6000_E_in",
+          "DN6000_E_out__G1000_-6000",
+          "DN4000_outbound_out__DN6000_S_in",
+          "DN6000_S_out__DN4000_inbound_in"
+        ],
+        "boundary_ways": [],
+        "name": "DN6000 three-arm trumpet"
+      }
+    },
+    {
+      "id": "boundary-approach-links",
+      "capability": "road-links",
+      "input": {
+        "ways": [
+          {
+            "id": "G6000_-1000__DE6000_W_in",
+            "from": "G6000_-1000",
+            "to": "DE6000_W_in",
+            "lanes": 3,
+            "lane_width": 3.75,
+            "speed_limit": 16.666666666666668,
+            "road_class": "arterial",
+            "structure": "ground",
+            "role": "mainline",
+            "alignment_3d": [
+              {
+                "controls": [
+                  {
+                    "x": 6000,
+                    "y": -1000,
+                    "z": 0
+                  },
+                  {
+                    "x": 6000.0,
+                    "y": -980.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 6000.0,
+                    "y": -960.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 5992.0,
+                    "y": -940.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 5992.0,
+                    "y": -920.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 5992.0,
+                    "y": -900.0,
+                    "z": 0
+                  }
+                ]
+              }
+            ],
+            "cross_sections": [
+              {
+                "s": 0,
+                "offset": 7.125,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 90,
+                "offset": 0,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 100.45509087605329,
+                "offset": 0,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              }
+            ]
+          },
+          {
+            "id": "DE6000_W_out__G6000_-1000",
+            "from": "DE6000_W_out",
+            "to": "G6000_-1000",
+            "lanes": 3,
+            "lane_width": 3.75,
+            "speed_limit": 16.666666666666668,
+            "road_class": "arterial",
+            "structure": "ground",
+            "role": "mainline",
+            "alignment_3d": [
+              {
+                "controls": [
+                  {
+                    "x": 6008.0,
+                    "y": -900.0,
+                    "z": 0
+                  },
+                  {
+                    "x": 6008.0,
+                    "y": -920.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 6008.0,
+                    "y": -940.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 6000.0,
+                    "y": -960.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 6000.0,
+                    "y": -980.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 6000,
+                    "y": -1000,
+                    "z": 0
+                  }
+                ]
+              }
+            ],
+            "cross_sections": [
+              {
+                "s": 0,
+                "offset": 0,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 90,
+                "offset": 7.125,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 100.45509087605325,
+                "offset": 7.125,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              }
+            ]
+          },
+          {
+            "id": "G6000_1000__DE6000_E_in",
+            "from": "G6000_1000",
+            "to": "DE6000_E_in",
+            "lanes": 3,
+            "lane_width": 3.75,
+            "speed_limit": 16.666666666666668,
+            "road_class": "arterial",
+            "structure": "ground",
+            "role": "mainline",
+            "alignment_3d": [
+              {
+                "controls": [
+                  {
+                    "x": 6000,
+                    "y": 1000,
+                    "z": 0
+                  },
+                  {
+                    "x": 6000.0,
+                    "y": 980.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 6000.0,
+                    "y": 960.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 6008.0,
+                    "y": 940.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 6008.0,
+                    "y": 920.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 6008.0,
+                    "y": 900.0,
+                    "z": 0
+                  }
+                ]
+              }
+            ],
+            "cross_sections": [
+              {
+                "s": 0,
+                "offset": 7.125,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 90,
+                "offset": 0,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 100.45509087605322,
+                "offset": 0,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              }
+            ]
+          },
+          {
+            "id": "DE6000_E_out__G6000_1000",
+            "from": "DE6000_E_out",
+            "to": "G6000_1000",
+            "lanes": 3,
+            "lane_width": 3.75,
+            "speed_limit": 16.666666666666668,
+            "road_class": "arterial",
+            "structure": "ground",
+            "role": "mainline",
+            "alignment_3d": [
+              {
+                "controls": [
+                  {
+                    "x": 5992.0,
+                    "y": 900.0,
+                    "z": 0
+                  },
+                  {
+                    "x": 5992.0,
+                    "y": 920.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 5992.0,
+                    "y": 940.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 6000.0,
+                    "y": 960.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 6000.0,
+                    "y": 980.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 6000,
+                    "y": 1000,
+                    "z": 0
+                  }
+                ]
+              }
+            ],
+            "cross_sections": [
+              {
+                "s": 0,
+                "offset": 0,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 90,
+                "offset": 7.125,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 100.45509087605333,
+                "offset": 7.125,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              }
+            ]
+          },
+          {
+            "id": "DE4000_outbound_out__DE6000_S_in",
+            "from": "DE4000_outbound_out",
+            "to": "DE6000_S_in",
+            "lanes": 2,
+            "lane_width": 3.75,
+            "speed_limit": 16.666666666666668,
+            "road_class": "arterial",
+            "structure": "ramp",
+            "role": "branch",
+            "alignment_3d": [
+              {
+                "controls": [
+                  {
+                    "x": 4400,
+                    "y": 9,
+                    "z": 5
+                  },
+                  {
+                    "x": 5160.5,
+                    "y": 8.350000000000017,
+                    "z": 5
+                  }
+                ]
+              },
+              {
+                "controls": [
+                  {
+                    "x": 5160.5,
+                    "y": 8.350000000000017,
+                    "z": 5
+                  },
+                  {
+                    "x": 5242.4,
+                    "y": 8.280000000000019,
+                    "z": 5
+                  },
+                  {
+                    "x": 5324.3,
+                    "y": 8.21000000000002,
+                    "z": 5
+                  },
+                  {
+                    "x": 5406.2,
+                    "y": 8.140000000000024,
+                    "z": 0
+                  },
+                  {
+                    "x": 5488.1,
+                    "y": 8.070000000000025,
+                    "z": 0
+                  },
+                  {
+                    "x": 5570.0,
+                    "y": 8.000000000000027,
+                    "z": 0
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "DE6000_S_out__DE4000_inbound_in",
+            "from": "DE6000_S_out",
+            "to": "DE4000_inbound_in",
+            "lanes": 2,
+            "lane_width": 3.75,
+            "speed_limit": 16.666666666666668,
+            "road_class": "arterial",
+            "structure": "ramp",
+            "role": "branch",
+            "alignment_3d": [
+              {
+                "controls": [
+                  {
+                    "x": 5570.0,
+                    "y": -7.999999999999973,
+                    "z": 0
+                  },
+                  {
+                    "x": 5488.1,
+                    "y": -8.069999999999975,
+                    "z": 0
+                  },
+                  {
+                    "x": 5406.2,
+                    "y": -8.139999999999977,
+                    "z": 0
+                  },
+                  {
+                    "x": 5324.3,
+                    "y": -8.209999999999978,
+                    "z": 5
+                  },
+                  {
+                    "x": 5242.4,
+                    "y": -8.27999999999998,
+                    "z": 5
+                  },
+                  {
+                    "x": 5160.5,
+                    "y": -8.349999999999982,
+                    "z": 5
+                  }
+                ]
+              },
+              {
+                "controls": [
+                  {
+                    "x": 5160.5,
+                    "y": -8.349999999999982,
+                    "z": 5
+                  },
+                  {
+                    "x": 4400,
+                    "y": -9,
+                    "z": 5
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "G1000_6000__DS6000_W_in",
+            "from": "G1000_6000",
+            "to": "DS6000_W_in",
+            "lanes": 3,
+            "lane_width": 3.75,
+            "speed_limit": 16.666666666666668,
+            "road_class": "arterial",
+            "structure": "ground",
+            "role": "mainline",
+            "alignment_3d": [
+              {
+                "controls": [
+                  {
+                    "x": 1000,
+                    "y": 6000,
+                    "z": 0
+                  },
+                  {
+                    "x": 980.0,
+                    "y": 6000.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 960.0,
+                    "y": 6000.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 940.0,
+                    "y": 5992.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 920.0,
+                    "y": 5992.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 900.0,
+                    "y": 5992.0,
+                    "z": 0
+                  }
+                ]
+              }
+            ],
+            "cross_sections": [
+              {
+                "s": 0,
+                "offset": 7.125,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 90,
+                "offset": 0,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 100.45509087605329,
+                "offset": 0,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              }
+            ]
+          },
+          {
+            "id": "DS6000_W_out__G1000_6000",
+            "from": "DS6000_W_out",
+            "to": "G1000_6000",
+            "lanes": 3,
+            "lane_width": 3.75,
+            "speed_limit": 16.666666666666668,
+            "road_class": "arterial",
+            "structure": "ground",
+            "role": "mainline",
+            "alignment_3d": [
+              {
+                "controls": [
+                  {
+                    "x": 900.0,
+                    "y": 6008.0,
+                    "z": 0
+                  },
+                  {
+                    "x": 920.0,
+                    "y": 6008.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 940.0,
+                    "y": 6008.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 960.0,
+                    "y": 6000.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 980.0,
+                    "y": 6000.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 1000,
+                    "y": 6000,
+                    "z": 0
+                  }
+                ]
+              }
+            ],
+            "cross_sections": [
+              {
+                "s": 0,
+                "offset": 0,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 90,
+                "offset": 7.125,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 100.45509087605325,
+                "offset": 7.125,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              }
+            ]
+          },
+          {
+            "id": "G-1000_6000__DS6000_E_in",
+            "from": "G-1000_6000",
+            "to": "DS6000_E_in",
+            "lanes": 3,
+            "lane_width": 3.75,
+            "speed_limit": 16.666666666666668,
+            "road_class": "arterial",
+            "structure": "ground",
+            "role": "mainline",
+            "alignment_3d": [
+              {
+                "controls": [
+                  {
+                    "x": -1000,
+                    "y": 6000,
+                    "z": 0
+                  },
+                  {
+                    "x": -980.0,
+                    "y": 6000.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -960.0,
+                    "y": 6000.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -940.0,
+                    "y": 6008.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -920.0,
+                    "y": 6008.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -900.0,
+                    "y": 6008.0,
+                    "z": 0
+                  }
+                ]
+              }
+            ],
+            "cross_sections": [
+              {
+                "s": 0,
+                "offset": 7.125,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 90,
+                "offset": 0,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 100.45509087605322,
+                "offset": 0,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              }
+            ]
+          },
+          {
+            "id": "DS6000_E_out__G-1000_6000",
+            "from": "DS6000_E_out",
+            "to": "G-1000_6000",
+            "lanes": 3,
+            "lane_width": 3.75,
+            "speed_limit": 16.666666666666668,
+            "road_class": "arterial",
+            "structure": "ground",
+            "role": "mainline",
+            "alignment_3d": [
+              {
+                "controls": [
+                  {
+                    "x": -900.0,
+                    "y": 5992.0,
+                    "z": 0
+                  },
+                  {
+                    "x": -920.0,
+                    "y": 5992.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -940.0,
+                    "y": 5992.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -960.0,
+                    "y": 6000.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -980.0,
+                    "y": 6000.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -1000,
+                    "y": 6000,
+                    "z": 0
+                  }
+                ]
+              }
+            ],
+            "cross_sections": [
+              {
+                "s": 0,
+                "offset": 0,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 90,
+                "offset": 7.125,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 100.45509087605333,
+                "offset": 7.125,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              }
+            ]
+          },
+          {
+            "id": "DS4000_outbound_out__DS6000_S_in",
+            "from": "DS4000_outbound_out",
+            "to": "DS6000_S_in",
+            "lanes": 2,
+            "lane_width": 3.75,
+            "speed_limit": 16.666666666666668,
+            "road_class": "arterial",
+            "structure": "ramp",
+            "role": "branch",
+            "alignment_3d": [
+              {
+                "controls": [
+                  {
+                    "x": -9,
+                    "y": 4400,
+                    "z": 5
+                  },
+                  {
+                    "x": -8.350000000000035,
+                    "y": 5160.5,
+                    "z": 5
+                  }
+                ]
+              },
+              {
+                "controls": [
+                  {
+                    "x": -8.350000000000035,
+                    "y": 5160.5,
+                    "z": 5
+                  },
+                  {
+                    "x": -8.280000000000038,
+                    "y": 5242.4,
+                    "z": 5
+                  },
+                  {
+                    "x": -8.210000000000042,
+                    "y": 5324.3,
+                    "z": 5
+                  },
+                  {
+                    "x": -8.140000000000047,
+                    "y": 5406.2,
+                    "z": 0
+                  },
+                  {
+                    "x": -8.07000000000005,
+                    "y": 5488.1,
+                    "z": 0
+                  },
+                  {
+                    "x": -8.000000000000053,
+                    "y": 5570.0,
+                    "z": 0
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "DS6000_S_out__DS4000_inbound_in",
+            "from": "DS6000_S_out",
+            "to": "DS4000_inbound_in",
+            "lanes": 2,
+            "lane_width": 3.75,
+            "speed_limit": 16.666666666666668,
+            "road_class": "arterial",
+            "structure": "ramp",
+            "role": "branch",
+            "alignment_3d": [
+              {
+                "controls": [
+                  {
+                    "x": 7.999999999999948,
+                    "y": 5570.0,
+                    "z": 0
+                  },
+                  {
+                    "x": 8.06999999999995,
+                    "y": 5488.1,
+                    "z": 0
+                  },
+                  {
+                    "x": 8.139999999999954,
+                    "y": 5406.2,
+                    "z": 0
+                  },
+                  {
+                    "x": 8.209999999999958,
+                    "y": 5324.3,
+                    "z": 5
+                  },
+                  {
+                    "x": 8.279999999999962,
+                    "y": 5242.4,
+                    "z": 5
+                  },
+                  {
+                    "x": 8.349999999999966,
+                    "y": 5160.5,
+                    "z": 5
+                  }
+                ]
+              },
+              {
+                "controls": [
+                  {
+                    "x": 8.349999999999966,
+                    "y": 5160.5,
+                    "z": 5
+                  },
+                  {
+                    "x": 9,
+                    "y": 4400,
+                    "z": 5
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "G-6000_1000__DW6000_W_in",
+            "from": "G-6000_1000",
+            "to": "DW6000_W_in",
+            "lanes": 3,
+            "lane_width": 3.75,
+            "speed_limit": 16.666666666666668,
+            "road_class": "arterial",
+            "structure": "ground",
+            "role": "mainline",
+            "alignment_3d": [
+              {
+                "controls": [
+                  {
+                    "x": -6000,
+                    "y": 1000,
+                    "z": 0
+                  },
+                  {
+                    "x": -6000.0,
+                    "y": 980.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -6000.0,
+                    "y": 960.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -5992.0,
+                    "y": 940.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -5992.0,
+                    "y": 920.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -5992.0,
+                    "y": 900.0,
+                    "z": 0
+                  }
+                ]
+              }
+            ],
+            "cross_sections": [
+              {
+                "s": 0,
+                "offset": 7.125,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 90,
+                "offset": 0,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 100.45509087605329,
+                "offset": 0,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              }
+            ]
+          },
+          {
+            "id": "DW6000_W_out__G-6000_1000",
+            "from": "DW6000_W_out",
+            "to": "G-6000_1000",
+            "lanes": 3,
+            "lane_width": 3.75,
+            "speed_limit": 16.666666666666668,
+            "road_class": "arterial",
+            "structure": "ground",
+            "role": "mainline",
+            "alignment_3d": [
+              {
+                "controls": [
+                  {
+                    "x": -6008.0,
+                    "y": 900.0,
+                    "z": 0
+                  },
+                  {
+                    "x": -6008.0,
+                    "y": 920.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -6008.0,
+                    "y": 940.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -6000.0,
+                    "y": 960.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -6000.0,
+                    "y": 980.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -6000,
+                    "y": 1000,
+                    "z": 0
+                  }
+                ]
+              }
+            ],
+            "cross_sections": [
+              {
+                "s": 0,
+                "offset": 0,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 90,
+                "offset": 7.125,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 100.45509087605325,
+                "offset": 7.125,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              }
+            ]
+          },
+          {
+            "id": "G-6000_-1000__DW6000_E_in",
+            "from": "G-6000_-1000",
+            "to": "DW6000_E_in",
+            "lanes": 3,
+            "lane_width": 3.75,
+            "speed_limit": 16.666666666666668,
+            "road_class": "arterial",
+            "structure": "ground",
+            "role": "mainline",
+            "alignment_3d": [
+              {
+                "controls": [
+                  {
+                    "x": -6000,
+                    "y": -1000,
+                    "z": 0
+                  },
+                  {
+                    "x": -6000.0,
+                    "y": -980.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -6000.0,
+                    "y": -960.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -6008.0,
+                    "y": -940.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -6008.0,
+                    "y": -920.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -6008.0,
+                    "y": -900.0,
+                    "z": 0
+                  }
+                ]
+              }
+            ],
+            "cross_sections": [
+              {
+                "s": 0,
+                "offset": 7.125,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 90,
+                "offset": 0,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 100.45509087605322,
+                "offset": 0,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              }
+            ]
+          },
+          {
+            "id": "DW6000_E_out__G-6000_-1000",
+            "from": "DW6000_E_out",
+            "to": "G-6000_-1000",
+            "lanes": 3,
+            "lane_width": 3.75,
+            "speed_limit": 16.666666666666668,
+            "road_class": "arterial",
+            "structure": "ground",
+            "role": "mainline",
+            "alignment_3d": [
+              {
+                "controls": [
+                  {
+                    "x": -5992.0,
+                    "y": -900.0,
+                    "z": 0
+                  },
+                  {
+                    "x": -5992.0,
+                    "y": -920.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -5992.0,
+                    "y": -940.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -6000.0,
+                    "y": -960.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -6000.0,
+                    "y": -980.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -6000,
+                    "y": -1000,
+                    "z": 0
+                  }
+                ]
+              }
+            ],
+            "cross_sections": [
+              {
+                "s": 0,
+                "offset": 0,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 90,
+                "offset": 7.125,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 100.45509087605333,
+                "offset": 7.125,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              }
+            ]
+          },
+          {
+            "id": "DW4000_outbound_out__DW6000_S_in",
+            "from": "DW4000_outbound_out",
+            "to": "DW6000_S_in",
+            "lanes": 2,
+            "lane_width": 3.75,
+            "speed_limit": 16.666666666666668,
+            "road_class": "arterial",
+            "structure": "ramp",
+            "role": "branch",
+            "alignment_3d": [
+              {
+                "controls": [
+                  {
+                    "x": -4400,
+                    "y": -9,
+                    "z": 5
+                  },
+                  {
+                    "x": -5160.5,
+                    "y": -8.349999999999982,
+                    "z": 5
+                  }
+                ]
+              },
+              {
+                "controls": [
+                  {
+                    "x": -5160.5,
+                    "y": -8.349999999999982,
+                    "z": 5
+                  },
+                  {
+                    "x": -5242.4,
+                    "y": -8.27999999999998,
+                    "z": 5
+                  },
+                  {
+                    "x": -5324.3,
+                    "y": -8.209999999999978,
+                    "z": 5
+                  },
+                  {
+                    "x": -5406.2,
+                    "y": -8.139999999999977,
+                    "z": 0
+                  },
+                  {
+                    "x": -5488.1,
+                    "y": -8.069999999999975,
+                    "z": 0
+                  },
+                  {
+                    "x": -5570.0,
+                    "y": -7.999999999999973,
+                    "z": 0
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "DW6000_S_out__DW4000_inbound_in",
+            "from": "DW6000_S_out",
+            "to": "DW4000_inbound_in",
+            "lanes": 2,
+            "lane_width": 3.75,
+            "speed_limit": 16.666666666666668,
+            "road_class": "arterial",
+            "structure": "ramp",
+            "role": "branch",
+            "alignment_3d": [
+              {
+                "controls": [
+                  {
+                    "x": -5570.0,
+                    "y": 8.000000000000027,
+                    "z": 0
+                  },
+                  {
+                    "x": -5488.1,
+                    "y": 8.070000000000025,
+                    "z": 0
+                  },
+                  {
+                    "x": -5406.2,
+                    "y": 8.140000000000024,
+                    "z": 0
+                  },
+                  {
+                    "x": -5324.3,
+                    "y": 8.21000000000002,
+                    "z": 5
+                  },
+                  {
+                    "x": -5242.4,
+                    "y": 8.280000000000019,
+                    "z": 5
+                  },
+                  {
+                    "x": -5160.5,
+                    "y": 8.350000000000017,
+                    "z": 5
+                  }
+                ]
+              },
+              {
+                "controls": [
+                  {
+                    "x": -5160.5,
+                    "y": 8.350000000000017,
+                    "z": 5
+                  },
+                  {
+                    "x": -4400,
+                    "y": 9,
+                    "z": 5
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "G-1000_-6000__DN6000_W_in",
+            "from": "G-1000_-6000",
+            "to": "DN6000_W_in",
+            "lanes": 3,
+            "lane_width": 3.75,
+            "speed_limit": 16.666666666666668,
+            "road_class": "arterial",
+            "structure": "ground",
+            "role": "mainline",
+            "alignment_3d": [
+              {
+                "controls": [
+                  {
+                    "x": -1000,
+                    "y": -6000,
+                    "z": 0
+                  },
+                  {
+                    "x": -980.0,
+                    "y": -6000.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -960.0,
+                    "y": -6000.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -940.0,
+                    "y": -5992.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -920.0,
+                    "y": -5992.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -900.0,
+                    "y": -5992.0,
+                    "z": 0
+                  }
+                ]
+              }
+            ],
+            "cross_sections": [
+              {
+                "s": 0,
+                "offset": 7.125,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 90,
+                "offset": 0,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 100.45509087605329,
+                "offset": 0,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              }
+            ]
+          },
+          {
+            "id": "DN6000_W_out__G-1000_-6000",
+            "from": "DN6000_W_out",
+            "to": "G-1000_-6000",
+            "lanes": 3,
+            "lane_width": 3.75,
+            "speed_limit": 16.666666666666668,
+            "road_class": "arterial",
+            "structure": "ground",
+            "role": "mainline",
+            "alignment_3d": [
+              {
+                "controls": [
+                  {
+                    "x": -900.0,
+                    "y": -6008.0,
+                    "z": 0
+                  },
+                  {
+                    "x": -920.0,
+                    "y": -6008.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -940.0,
+                    "y": -6008.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -960.0,
+                    "y": -6000.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -980.0,
+                    "y": -6000.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": -1000,
+                    "y": -6000,
+                    "z": 0
+                  }
+                ]
+              }
+            ],
+            "cross_sections": [
+              {
+                "s": 0,
+                "offset": 0,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 90,
+                "offset": 7.125,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 100.45509087605325,
+                "offset": 7.125,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              }
+            ]
+          },
+          {
+            "id": "G1000_-6000__DN6000_E_in",
+            "from": "G1000_-6000",
+            "to": "DN6000_E_in",
+            "lanes": 3,
+            "lane_width": 3.75,
+            "speed_limit": 16.666666666666668,
+            "road_class": "arterial",
+            "structure": "ground",
+            "role": "mainline",
+            "alignment_3d": [
+              {
+                "controls": [
+                  {
+                    "x": 1000,
+                    "y": -6000,
+                    "z": 0
+                  },
+                  {
+                    "x": 980.0,
+                    "y": -6000.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 960.0,
+                    "y": -6000.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 940.0,
+                    "y": -6008.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 920.0,
+                    "y": -6008.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 900.0,
+                    "y": -6008.0,
+                    "z": 0
+                  }
+                ]
+              }
+            ],
+            "cross_sections": [
+              {
+                "s": 0,
+                "offset": 7.125,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 90,
+                "offset": 0,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 100.45509087605322,
+                "offset": 0,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              }
+            ]
+          },
+          {
+            "id": "DN6000_E_out__G1000_-6000",
+            "from": "DN6000_E_out",
+            "to": "G1000_-6000",
+            "lanes": 3,
+            "lane_width": 3.75,
+            "speed_limit": 16.666666666666668,
+            "road_class": "arterial",
+            "structure": "ground",
+            "role": "mainline",
+            "alignment_3d": [
+              {
+                "controls": [
+                  {
+                    "x": 900.0,
+                    "y": -5992.0,
+                    "z": 0
+                  },
+                  {
+                    "x": 920.0,
+                    "y": -5992.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 940.0,
+                    "y": -5992.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 960.0,
+                    "y": -6000.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 980.0,
+                    "y": -6000.0,
+                    "z": 0.0
+                  },
+                  {
+                    "x": 1000,
+                    "y": -6000,
+                    "z": 0
+                  }
+                ]
+              }
+            ],
+            "cross_sections": [
+              {
+                "s": 0,
+                "offset": 0,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 90,
+                "offset": 7.125,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              },
+              {
+                "s": 100.45509087605333,
+                "offset": 7.125,
+                "lane_widths": [
+                  3.75,
+                  3.75,
+                  3.75
+                ]
+              }
+            ]
+          },
+          {
+            "id": "DN4000_outbound_out__DN6000_S_in",
+            "from": "DN4000_outbound_out",
+            "to": "DN6000_S_in",
+            "lanes": 2,
+            "lane_width": 3.75,
+            "speed_limit": 16.666666666666668,
+            "road_class": "arterial",
+            "structure": "ramp",
+            "role": "branch",
+            "alignment_3d": [
+              {
+                "controls": [
+                  {
+                    "x": 9,
+                    "y": -4400,
+                    "z": 5
+                  },
+                  {
+                    "x": 8.35,
+                    "y": -5160.5,
+                    "z": 5
+                  }
+                ]
+              },
+              {
+                "controls": [
+                  {
+                    "x": 8.35,
+                    "y": -5160.5,
+                    "z": 5
+                  },
+                  {
+                    "x": 8.28,
+                    "y": -5242.4,
+                    "z": 5
+                  },
+                  {
+                    "x": 8.209999999999999,
+                    "y": -5324.3,
+                    "z": 5
+                  },
+                  {
+                    "x": 8.14,
+                    "y": -5406.2,
+                    "z": 0
+                  },
+                  {
+                    "x": 8.07,
+                    "y": -5488.1,
+                    "z": 0
+                  },
+                  {
+                    "x": 8.0,
+                    "y": -5570.0,
+                    "z": 0
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "DN6000_S_out__DN4000_inbound_in",
+            "from": "DN6000_S_out",
+            "to": "DN4000_inbound_in",
+            "lanes": 2,
+            "lane_width": 3.75,
+            "speed_limit": 16.666666666666668,
+            "road_class": "arterial",
+            "structure": "ramp",
+            "role": "branch",
+            "alignment_3d": [
+              {
+                "controls": [
+                  {
+                    "x": -8.0,
+                    "y": -5570.0,
+                    "z": 0
+                  },
+                  {
+                    "x": -8.07,
+                    "y": -5488.1,
+                    "z": 0
+                  },
+                  {
+                    "x": -8.14,
+                    "y": -5406.2,
+                    "z": 0
+                  },
+                  {
+                    "x": -8.209999999999999,
+                    "y": -5324.3,
+                    "z": 5
+                  },
+                  {
+                    "x": -8.28,
+                    "y": -5242.4,
+                    "z": 5
+                  },
+                  {
+                    "x": -8.35,
+                    "y": -5160.5,
+                    "z": 5
+                  }
+                ]
+              },
+              {
+                "controls": [
+                  {
+                    "x": -8.35,
+                    "y": -5160.5,
+                    "z": 5
+                  },
+                  {
+                    "x": -9,
+                    "y": -4400,
+                    "z": 5
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lane-continuity",
+      "capability": "lane-connectivity",
+      "input": {}
+    },
+    {
+      "id": "compile-spatial-roads",
+      "capability": "spatial-roads",
+      "input": {}
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "scope": "internal/**/*.go",
+  "packages": {
+    "internal/algorithms": {
+      "implementation_files": 1,
+      "test_files": 1
+    },
+    "internal/algorithms/executor": {
+      "implementation_files": 3,
+      "test_files": 0
+    },
+    "internal/algorithms/experiments": {
+      "implementation_files": 1,
+      "test_files": 0
+    },
+    "internal/app": {
+      "implementation_files": 5,
+      "test_files": 8
+    },
+    "internal/communications_scheduling": {
+      "implementation_files": 2,
+      "test_files": 2
+    },
+    "internal/foundation": {
+      "implementation_files": 3,
+      "test_files": 2
+    },
+    "internal/foundation/geometry": {
+      "implementation_files": 1,
+      "test_files": 0
+    },
+    "internal/infrastructure/communications": {
+      "implementation_files": 1,
+      "test_files": 1
+    },
+    "internal/infrastructure/metro": {
+      "implementation_files": 2,
+      "test_files": 0
+    },
+    "internal/infrastructure/road": {
+      "implementation_files": 21,
+      "test_files": 13
+    },
+    "internal/infrastructure/road/interchange": {
+      "implementation_files": 2,
+      "test_files": 1
+    },
+    "internal/infrastructure/road/network": {
+      "implementation_files": 1,
+      "test_files": 0
+    },
+    "internal/metro_scheduling": {
+      "implementation_files": 9,
+      "test_files": 10
+    },
+    "internal/operations/demand": {
+      "implementation_files": 4,
+      "test_files": 2
+    },
+    "internal/operations/journey": {
+      "implementation_files": 1,
+      "test_files": 2
+    },
+    "internal/operations/metro": {
+      "implementation_files": 4,
+      "test_files": 0
+    },
+    "internal/operations/taxi": {
+      "implementation_files": 4,
+      "test_files": 1
+    },
+    "internal/operations/taxi/dispatch": {
+      "implementation_files": 2,
+      "test_files": 1
+    },
+    "internal/road_scheduling": {
+      "implementation_files": 16,
+      "test_files": 22
+    },
+    "internal/road_scheduling/intersections": {
+      "implementation_files": 1,
+      "test_files": 0
+    },
+    "internal/road_scheduling/motion": {
+      "implementation_files": 1,
+      "test_files": 0
+    },
+    "internal/road_scheduling/routing": {
+      "implementation_files": 1,
+      "test_files": 2
+    },
+    "internal/server": {
+      "implementation_files": 1,
+      "test_files": 1
+    },
+    "internal/simulation": {
+      "implementation_files": 3,
+      "test_files": 4
+    },
+    "internal/utils/maths": {
+      "implementation_files": 5,
+      "test_files": 0
+    }
+  },
+  "maths": {
+    "geometry.go": [
+      "Bezier3(p []Vec3, t float64) Vec3 {",
+      "SegmentDistanceSquared(a0, a1, b0, b1 Vec2) float64 {",
+      "PointSegmentDistanceSquared(point, start, end Vec2) float64 {",
+      "SegmentsIntersect(a0, a1, b0, b1 Vec2) bool {",
+      "ClosestXY(a, b, c, d Vec3) (float64, float64, float64) {",
+      "TriangleHeight(t [3]Vec3, p Vec3) float64 {",
+      "ClipSurfaceTriangles(subject, clip [3]Vec3) []Vec3 {"
+    ],
+    "polyline.go": [
+      "Chain2(points []Vec2) []float64 {",
+      "PolylineLength2(points []Vec2) float64 {"
+    ],
+    "scalar.go": [
+      "Finite(v float64) bool       { return !math.IsNaN(v) && !math.IsInf(v, 0) }",
+      "Distance2(a, b Vec2) float64 { return a.Sub(b).Length() }",
+      "Distance3(a, b Vec3) float64 { return a.Sub(b).Length() }",
+      "NonNegativeFinite(value float64) float64 {",
+      "WrapDegrees(a float64) float64 { return math.Remainder(a, 360) }"
+    ],
+    "vector2.go": [
+      "(v Vec2) Add(other Vec2) Vec2 { return Vec2{X: v.X + other.X, Y: v.Y + other.Y} }",
+      "(v Vec2) Sub(other Vec2) Vec2 { return Vec2{X: v.X - other.X, Y: v.Y - other.Y} }",
+      "(v Vec2) Mul(s float64) Vec2  { return Vec2{X: v.X * s, Y: v.Y * s} }",
+      "(v Vec2) Length() float64     { return math.Hypot(v.X, v.Y) }",
+      "(v Vec2) Normalize() Vec2 {",
+      "Transform(position, tangent Vec2) Matrix3 {",
+      "Translation(position Vec2) Matrix3 {",
+      "RelativeTo(origin Vec2, world Matrix3) Matrix3 {"
+    ],
+    "vector3.go": [
+      "(a Vec3) Add(b Vec3) Vec3    { return Vec3{a.X + b.X, a.Y + b.Y, a.Z + b.Z} }",
+      "(a Vec3) Sub(b Vec3) Vec3    { return Vec3{a.X - b.X, a.Y - b.Y, a.Z - b.Z} }",
+      "(a Vec3) Mul(s float64) Vec3 { return Vec3{a.X * s, a.Y * s, a.Z * s} }",
+      "(a Vec3) Dot(b Vec3) float64 { return a.X*b.X + a.Y*b.Y + a.Z*b.Z }",
+      "(a Vec3) Cross(b Vec3) Vec3 {",
+      "(a Vec3) Length() float64 { return math.Sqrt(a.Dot(a)) }",
+      "(a Vec3) Unit() Vec3 {",
+      "(a Vec3) XY() Vec2 { return Vec2{a.X, a.Y} }",
+      "(a Vec3) Finite() bool {"
+    ]
+  },
+  "kept_in_domain": [
+    "road curve banking, sampling, arc-length tables and road surfaces",
+    "signal planning, lane assignment and traffic conflicts",
+    "metro sections, schedules and vehicle motion",
+    "communications fair bandwidth allocation and propagation models",
+    "foundation simulation clock, event queue, stamps and journal"
+  ],
+  "compatibility_aliases": [
+    "road.Vec2 = maths.Vec2",
+    "road.Vec3 = maths.Vec3",
+    "road.Matrix3 = maths.Matrix3",
+    "foundation/geometry.Point = maths.Vec2",
+    "journey.Point = maths.Vec3"
+  ]
+}

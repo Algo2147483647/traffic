@@ -2,11 +2,14 @@ const { spawn } = require('node:child_process');
 const { randomBytes } = require('node:crypto');
 const path = require('node:path');
 const readline = require('node:readline');
+const fs = require('node:fs');
 
 async function startBackend({ runtime, configs, onExit = () => {} }) {
+  const adjacent = path.resolve(configs, '../experiments');
+  const algorithms = fs.existsSync(adjacent) ? adjacent : path.resolve(configs, '../../experiments');
   const token = randomBytes(32).toString('hex');
   const child = spawn(path.join(runtime, process.platform === 'win32' ? 'traffic.exe' : 'traffic'), [
-    '-desktop','-algorithm-dir',path.join(configs,'../experiments'), '-dispatch-dir', path.join(configs, '../experiments/taxi/dispatch'), '-config', path.join(configs, 'Map3/road.json'), '-preset-dir', configs
+    '-desktop','-algorithm-dir',algorithms, '-dispatch-dir', path.join(algorithms, 'taxi/dispatch'), '-preset-dir', configs
   ], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, TRAFFIC_DESKTOP_TOKEN: token } });
   let stopping = false;
   let diagnostics = '';

@@ -3,7 +3,7 @@ package interchange
 import (
 	"fmt"
 	"math"
-	road "traffic/internal/infrastructure/road"
+	road "traffic/core/infrastructure/road"
 )
 
 func positive(p map[string]float64, keys ...string) error {
@@ -39,24 +39,15 @@ func validateCloverleaf(p map[string]float64) error {
 	return nil
 }
 
-// arc returns interior samples, matching cubic's convention.
-func arc(center road.Vec2, radius, start, sweep, spacing float64) []road.Vec2 {
-	n := int(math.Max(8, math.Ceil(math.Abs(sweep)*radius/spacing)))
-	out := make([]road.Vec2, 0, n-1)
-	for i := 1; i < n; i++ {
-		a := start + sweep*float64(i)/float64(n)
-		out = append(out, center.Add(v(radius*math.Cos(a), radius*math.Sin(a))))
-	}
-	return out
-}
-func (b *builder) legacyNode(id string, p road.Vec2, layer int) string {
+func (b *builder) profileNode(id string, p road.Vec3, layer int) string {
 	name := b.node(id, p, float64(layer)*b.in.Parameters["deck_height"], true)
 	b.out.Nodes[len(b.out.Nodes)-1].Layer = layer
 	return name
 }
-func (b *builder) legacyWay(a, c string, lanes int, role, structure string, speed float64, points []road.Vec2) string {
-	id := b.way(a, c, lanes, role, points)
+func (b *builder) profileWay(a, c string, lanes int, role, structure string, speed float64, curves []road.Curve3D) string {
+	id := b.way(a, c, lanes, role, nil)
 	w := &b.out.Ways[len(b.out.Ways)-1]
+	w.Alignment = curves
 	w.LaneWidth = b.in.Parameters["lane_width"]
 	w.SpeedLimit = speed
 	w.Structure = structure
@@ -68,7 +59,7 @@ func (b *builder) legacyWay(a, c string, lanes int, role, structure string, spee
 }
 func (b *builder) cloverleaf() {
 	p := b.in.Parameters
-	o, r, rr, spacing := p["cd_offset"], p["loop_radius"], p["right_radius"], p["sample_spacing"]
+	o, r, rr := p["cd_offset"], p["loop_radius"], p["right_radius"]
 	type direction struct {
 		cd                                       []string
 		approach, bypass, departure, entry, exit string
@@ -83,7 +74,7 @@ func (b *builder) cloverleaf() {
 			level = 1
 		}
 		n := func(tag string, x, y float64, z int) string {
-			return b.legacyNode(fmt.Sprintf("%s_D%d_%s", b.in.ID, k, tag), rotate(v(x, y), angle, b.in.Center), z)
+			return b.profileNode(fmt.Sprintf("%s_D%d_%s", b.in.ID, k, tag), rotate(v(x, y), angle, b.in.Center.XY()), z)
 		}
 		a, c := n("in", -p["portal_station"], p["mainline_offset"], 0), n("out", p["portal_station"], p["mainline_offset"], 0)
 		split, merge := n("split", -p["split_station"], p["mainline_offset"], level), n("merge", p["split_station"], p["mainline_offset"], level)
@@ -97,21 +88,16 @@ func (b *builder) cloverleaf() {
 		if level != 0 {
 			structure, approachStructure = "bridge", "ramp"
 		}
-		add := func(a, c string, lanes float64, role, structure string, speed float64, points []road.Vec2) string {
-			return b.legacyWay(a, c, int(lanes), role, structure, speed, points)
+		add := func(a, c string, lanes float64, role, structure string, speed float64, curves []road.Curve3D) string {
+			return b.profileWay(a, c, int(lanes), role, structure, speed, curves)
 		}
 		d := direction{cd: cd}
 		d.approach = add(a, split, p["mainline_lanes"], "mainline", approachStructure, p["mainline_speed"], nil)
 		d.bypass = add(split, merge, p["mainline_lanes"], "mainline", structure, p["mainline_speed"], nil)
 		d.departure = add(merge, c, p["mainline_lanes"], "mainline", approachStructure, p["mainline_speed"], nil)
-		transform := func(points []road.Vec2) []road.Vec2 {
-			for i := range points {
-				points[i] = rotate(points[i], angle, b.in.Center)
-			}
-			return points
-		}
-		entry := transform(cubic(v(-p["split_station"], p["mainline_offset"]), v(-p["split_station"]+70, p["mainline_offset"]), v(-p["cd_station"]-70, o), v(-p["cd_station"], o), spacing))
-		exit := transform(cubic(v(p["cd_station"], o), v(p["cd_station"]+70, o), v(p["split_station"]-70, p["mainline_offset"]), v(p["split_station"], p["mainline_offset"]), spacing))
+		transform := func(point road.Vec3) road.Vec3 { return rotate(point, angle, b.in.Center.XY()) }
+		entry := spatialBend(v(-p["split_station"], p["mainline_offset"]), v(-p["split_station"]+70, p["mainline_offset"]), v(-p["cd_station"]-70, o), v(-p["cd_station"], o), float64(level)*p["deck_height"], float64(level)*p["deck_height"], transform)
+		exit := spatialBend(v(p["cd_station"], o), v(p["cd_station"]+70, o), v(p["split_station"]-70, p["mainline_offset"]), v(p["split_station"], p["mainline_offset"]), float64(level)*p["deck_height"], float64(level)*p["deck_height"], transform)
 		d.entry = add(split, cd[0], p["cd_lanes"], "cd_transition", structure, p["cd_speed"], entry)
 		for i := 0; i < 5; i++ {
 			d.segments = append(d.segments, add(cd[i], cd[i+1], p["cd_lanes"], "collector_distributor", structure, p["cd_speed"], nil))
@@ -122,14 +108,9 @@ func (b *builder) cloverleaf() {
 	for k, d := range dirs {
 		left, right := dirs[(k+3)%4], dirs[(k+1)%4]
 		angle := float64(k) * math.Pi / 2
-		transform := func(points []road.Vec2) []road.Vec2 {
-			for i := range points {
-				points[i] = rotate(points[i], angle, b.in.Center)
-			}
-			return points
-		}
-		loop := b.legacyWay(d.cd[3], left.cd[2], 1, "loop_ramp", "ramp", p["loop_speed"], transform(arc(v(r+o, r+o), r, -math.Pi/2, 1.5*math.Pi, spacing)))
-		direct := b.legacyWay(d.cd[1], right.cd[4], 1, "right_ramp", "ramp", p["right_speed"], transform(arc(v(-rr-o, rr+o), rr, -math.Pi/2, math.Pi/2, spacing)))
+		transform := func(point road.Vec3) road.Vec3 { return rotate(point, angle, b.in.Center.XY()) }
+		loop := b.profileWay(d.cd[3], left.cd[2], 1, "loop_ramp", "ramp", p["loop_speed"], spatialArc(v(r+o, r+o), r, -math.Pi/2, 1.5*math.Pi, b.nodes[d.cd[3]].Position.Z, b.nodes[left.cd[2]].Position.Z, transform))
+		direct := b.profileWay(d.cd[1], right.cd[4], 1, "right_ramp", "ramp", p["right_speed"], spatialArc(v(-rr-o, rr+o), rr, -math.Pi/2, math.Pi/2, b.nodes[d.cd[1]].Position.Z, b.nodes[right.cd[4]].Position.Z, transform))
 		b.route(arrivals[k], departures[k], "through", []string{d.approach, d.bypass, d.departure})
 		path := []string{d.approach, d.entry}
 		path = append(path, d.segments[:3]...)

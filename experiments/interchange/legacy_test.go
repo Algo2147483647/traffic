@@ -7,8 +7,9 @@ import (
 	"os"
 	"reflect"
 	"testing"
-	road "traffic/internal/infrastructure/road"
-	contract "traffic/internal/infrastructure/road/interchange"
+	roadapi "traffic/api/road"
+	road "traffic/core/infrastructure/road"
+	contract "traffic/core/infrastructure/road/interchange"
 )
 
 func legacyInputs(t *testing.T) []contract.Input {
@@ -24,7 +25,7 @@ func legacyInputs(t *testing.T) []contract.Input {
 	if e = json.Unmarshal(data, &profiles); e != nil {
 		t.Fatal(e)
 	}
-	out := []contract.Input{{ID: "C", Type: "cloverleaf", Center: road.Vec2{X: 3000, Y: 3000}, Parameters: profiles.Cloverleaf}}
+	out := []contract.Input{{ID: "C", Type: "cloverleaf", Center: road.Vec3{X: 3000, Y: 3000}, Parameters: profiles.Cloverleaf}}
 	for _, item := range []struct {
 		id          string
 		x, y, angle float64
@@ -36,12 +37,12 @@ func legacyInputs(t *testing.T) []contract.Input {
 		p["rotation_radians"] = item.angle
 		p["lane_width"] = profiles.Cloverleaf["lane_width"]
 		p["deck_height"] = profiles.Cloverleaf["deck_height"]
-		out = append(out, contract.Input{ID: item.id, Type: "trumpet", Center: road.Vec2{X: item.x, Y: item.y}, Parameters: p})
+		out = append(out, contract.Input{ID: item.id, Type: "trumpet", Center: road.Vec3{X: item.x, Y: item.y}, Parameters: p})
 	}
 	return out
 }
-func TestLegacyMigrationParity(t *testing.T) {
-	city, e := road.LoadConfig("../../internal/testdata/legacy_maps/Map2/road.json")
+func TestNativeTopologyParity(t *testing.T) {
+	city, e := roadapi.LoadConfig("../../internal/testdata/legacy_maps/Map2/road.json")
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -88,7 +89,7 @@ func TestLegacyMigrationParity(t *testing.T) {
 			}
 			for _, n := range out.Nodes {
 				o := nodes[n.ID]
-				if n.Position.Sub(o.Position).Length() > 1e-5 || n.Elevation != o.Elevation || n.Layer != o.Layer {
+				if n.Position.Sub(o.Position).Length() > 1e-5 || n.Position.Z != o.Position.Z || n.Layer != o.Layer {
 					t.Fatalf("node mismatch %s", n.ID)
 				}
 				movements := func(cs []road.TrafficMovementConfig) map[string][]road.LaneConnectionConfig {
@@ -104,13 +105,14 @@ func TestLegacyMigrationParity(t *testing.T) {
 			}
 			for _, w := range out.Ways {
 				o := ways[w.ID]
-				if w.From != o.From || w.To != o.To || w.Lanes != o.Lanes || w.LaneWidth != o.LaneWidth || w.Structure != o.Structure || w.Role != o.Role || math.Abs(math.Min(w.SpeedLimit, 60/3.6)-o.SpeedLimit) > 1e-6 || len(w.Points) != len(o.Points) {
+				if w.From != o.From || w.To != o.To || w.Lanes != o.Lanes || w.LaneWidth != o.LaneWidth || w.Structure != o.Structure || w.Role != o.Role || math.Abs(math.Min(w.SpeedLimit, 60/3.6)-o.SpeedLimit) > 1e-6 {
 					t.Fatalf("way mismatch %s", w.ID)
 				}
-				for i, p := range w.Points {
-					if p.Sub(o.Points[i]).Length() > 1e-5 {
-						t.Fatalf("curve mismatch %s", w.ID)
-					}
+				if len(w.Points) != 0 || len(w.Alignment) == 0 {
+					t.Fatalf("not native spatial geometry: %s", w.ID)
+				}
+				if _, e := road.CompilePath3D(w.Alignment, 2); e != nil {
+					t.Fatalf("%s: %v", w.ID, e)
 				}
 			}
 		})
@@ -133,12 +135,47 @@ func TestLegacyConstraints(t *testing.T) {
 		t.Fatal("accepted unbounded sampling")
 	}
 }
-func TestArcSampling(t *testing.T) {
-	pts := append([]road.Vec2{v(210, 70)}, arc(v(210, 210), 140, -math.Pi/2, 1.5*math.Pi, 6)...)
-	pts = append(pts, v(70, 210))
-	for i := 1; i < len(pts); i++ {
-		if pts[i].Sub(pts[i-1]).Length() > 6.001 {
-			t.Fatal("arc sample spacing")
+func TestSpatialArcJets(t *testing.T) {
+	curves := spatialArc(v(77, 77), 55, -math.Pi/2, 1.5*math.Pi, 5, 0, func(p road.Vec3) road.Vec3 { return p })
+	path, e := road.CompilePath3D(curves, 1)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if path.Length <= 55*1.5*math.Pi {
+		t.Fatal("lost spatial arc length")
+	}
+	for i := 1; i < len(curves); i++ {
+		a, da, aa := curves[i-1].Eval(1)
+		b, db, ab := curves[i].Eval(0)
+		if a.Sub(b).Length() > 1e-7 || da.Sub(db).Length() > 1e-7 || aa.Sub(ab).Length() > 1e-6 {
+			t.Fatal("arc not C2 continuous")
+		}
+	}
+}
+
+func TestSpatialCenterElevation(t *testing.T) {
+	in := legacyInputs(t)[0]
+	a, err := contract.Generate(context.Background(), New(), in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	in.Center.Z = 17
+	b, err := contract.Generate(context.Background(), New(), in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, n := range a.Nodes {
+		if math.Abs(b.Nodes[i].Position.Z-n.Position.Z-17) > 1e-9 {
+			t.Fatal("center Z ignored")
+		}
+	}
+	for i, w := range a.Ways {
+		for j, c := range w.Alignment {
+			for k, p := range c.Controls {
+				if math.Abs(b.Ways[i].Alignment[j].Controls[k].Z-p.Z-17) > 1e-9 {
+					t.Fatal("curve height not translated")
+				}
+			}
 		}
 	}
 }

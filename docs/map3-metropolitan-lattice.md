@@ -2,7 +2,7 @@
 
 ## Preset and reproducibility
 
-`example/Map3/preset.json` exposes `preset-3` through the existing directory loader. Road, metro and communications facilities are actual JSON sidecars, not a frontend overlay. `generation.json` records scenario dimensions and source materials; run `python scripts/generate_map3.py` to rebuild all three sidecars. Map 3 is the only selectable and packaged preset. Historical maps are isolated in `internal/testdata/legacy_maps` for regression tests. Map 3 owns its generation materials under `example/Map3/materials`.
+`example/Map3/preset.json` exposes `preset-3` through the existing directory loader. Road, metro and communications facilities are actual JSON sidecars, not a frontend overlay. `generation.json` is a road-design/v1 capability plan; run `go run ./api/road-build -config example/Map3/road.json -output <output.json>` to compile roads through the same path as runtime. Metro and communications remain independent JSON inputs. Map 3 is the only selectable and packaged preset. Historical maps are isolated in `internal/testdata/legacy_maps` for regression tests. Map 3 owns its generation materials under `example/Map3/materials`.
 
 ## Roads
 

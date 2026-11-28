@@ -13,7 +13,7 @@ test('map gestures pan, zoom, select visible stations and detach completely', ()
     classList: { add() {}, remove() {} },
   };
   let selection, zoom, draws = 0;
-  const { bindMapGestures } = load(path.resolve(__dirname, '../../frontend/src/interaction/mapGestures.ts'), { require: () => ({ scene: state, select: s => selection = s }) });
+  const { bindMapGestures } = load(path.resolve(__dirname, '../../desktop/frontend/src/scene/interaction/mapGestures.ts'), { require: () => ({ scene: state, select: s => selection = s }) });
   const detach = bindMapGestures(canvas, { draw: () => draws++, screen: p => p, zoomAt: (...args) => zoom = args, nodeVisible: () => true, levelVisible: () => true, personLevel: () => 0 });
   listeners.get('pointerdown')({ pointerId: 1, clientX: 50, clientY: 50 });
   listeners.get('pointermove')({ pointerId: 1, clientX: 70, clientY: 80 });

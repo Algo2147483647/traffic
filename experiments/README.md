@@ -2,6 +2,7 @@
 
 Algorithms are grouped by business, not by language:
 
+- `road/`: ordinary-road native XYZ authoring and migration closure.
 - `interchange/`: native Go topology/geometry closure and external executable adapter.
 - `routing/`: route-selection Python worker.
 - `signals/`: signal decisions and phase-plan Python workers.
@@ -31,28 +32,31 @@ its existing S0..S3 node naming; it is not yet a general multi-stack naming sche
 same closure type. It sends one Input JSON on stdin and reads one Result JSON on
 stdout; diagnostics go to stderr. The adapter enforces cancellation, timeout and
 output limits. It does not require adding a new type to the infrastructure layer.
-Native implementations must cooperate with context cancellation.
+Native implementations must cooperate with context cancellation. Every result requires
+`geometry_version`; every generated road requires `alignment_3d`. All four native
+algorithms produce XYZ curves directly, using shared spatial compilation and lane
+connections. See `docs/road-continuity.md` for runtime profile configuration.
 
-## Map3 runtime
+## Data-driven road design
 
-`internal/app/map3.go` composes the capability. With `runtime_interchanges: true`
-in adjacent generation.json, startup regenerates the central stack and 12 diamonds
-from current parameters. Ground crossroad connections and their full itineraries
-are retained by the city assembler; the closure computes lane continuity using the supplied boundary ways. Metro, communications and the surrounding road grid remain
-file-backed. Invalid results abort loading rather than falling back silently.
+`internal/infrastructure/road/network` defines versioned Plan, Step, Request and
+Generator contracts. `experiments/road.NewDesign()` composes rectangular-grid,
+road-links, interchange and spatial-roads closures. Placement, direction, ownership,
+external roads and route overrides are explicit inputs; the compositor has no
+map identity checks or concrete interchange-type branches. An injected interchange
+closure can provide new types without changing the application or compositor.
 
-Changing Map3 generation parameters requires restarting the app. There is no live
-replacement of occupied roads. The existing road.json remains a boundary/city
-fixture and migration oracle; runtime ignores its generated ramp geometry.
+`internal/app/road_design.go` only loads the adjacent generation.json and calls the
+network contract. `FacilityLoader` validates the compiled candidate before atomic
+publication and caches by design version and source contents. Defaults are chosen
+by `example/defaults/startup.json`; preset IDs come from manifests.
 
-The whole candidate passes road.BuildGraph before use. Validation currently covers
-identity, finite geometry, local route continuity, boundary preservation and normal
-road graph checks; it does not certify civil-engineering design constraints such as
-pavement-envelope clearance, maximum grade or minimum turning radius.
+`go run ./api/road-build -config <city.json> -output <output.json>` uses the same
+closures as runtime; `-check` validates without writing. Existing metro and radio
+JSON remain independent data inputs. The former map-specific Python generator and
+application generation path have been removed. See `docs/road-design-pipeline.md`.
 
-Run `go test ./...`, then `npm run desktop:test` and `npm run desktop:update`.
-The latter rebuilds the executable, copies the business worker directories and
-refreshes the root Traffic.lnk shortcut and legacy traffic.exe.
+Run focused capability and cache tests, then package the desktop application.
 
 Other business capabilities can also register native Go closures with
 `algorithms.RegisterNative(manifest, capability)` using the existing typed
@@ -71,7 +75,7 @@ inputs additionally specify `lane_width`, `deck_height` and `rotation_radians`.
 The supplied ID prefixes generated node IDs. Direction labels follow the nearest
 cardinal direction after rotation.
 
-`go run ./cmd/interchange` reads one standard Input JSON and returns Result JSON.
+`go run ./api/interchange` reads one standard Input JSON and returns Result JSON.
 Its `-connections` mode applies the shared Go lane-continuity closure to a composed
 city. Offline Python map scripts use `scripts/interchange_bridge.py`, which builds
 a temporary native worker once per script execution. The bridge only attaches
@@ -80,5 +84,10 @@ profile-validation or lane-wiring implementations left in scripts.
 
 Migration tests compare all five legacy Map2 interchanges against the frozen
 Python-produced fixture. `python scripts/test_native_interchange_generation.py`
-regenerates Map1, Map2 and Map3 in temporary directories, compares geometry and
-connections, and runs tangency/clearance/curvature checks on regenerated Map2.
+regenerates Map1, Map2 and Map3 in temporary directories, compares topology and
+connections, and verifies that native XYZ control points survive the bridge.
+`TestNativeCloverleafTrumpetNetwork` and `TestSpatialArcJets` check native spatial
+clearance, grade, curvature and internal C2 continuity in Go. Legacy sampled XY
+geometry is intentionally no longer the curve oracle.
+
+Spatial city generation writes explicit `cross_sections` for every road. Per-way overrides use plan-level `cross_sections`; see `docs/road-network-3d.md`. Interchange `center` and input `direction` are XYZ vectors; nonhorizontal direction is explicitly unsupported by the current plan-layout capabilities.

@@ -1,0 +1,1778 @@
+[
+  {
+    "file": "core/algorithms/contract/contract.go",
+    "kind": "runtime",
+    "responsibility": "capability registry, cancellation, run/result consistency",
+    "imports": [
+      "fmt",
+      "traffic/core/foundation"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/algorithms/experiments/run.go",
+    "kind": "runtime",
+    "responsibility": "capability registry, cancellation, run/result consistency",
+    "imports": [
+      "context",
+      "fmt",
+      "math",
+      "time"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/algorithms/host.go",
+    "kind": "runtime",
+    "responsibility": "capability registry, cancellation, run/result consistency",
+    "imports": [
+      "context",
+      "fmt",
+      "reflect",
+      "sort",
+      "sync",
+      "time",
+      "traffic/core/algorithms/contract",
+      "traffic/core/utils/clone"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/algorithms/host_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "context",
+      "testing"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/communications_scheduling/baseline.go",
+    "kind": "runtime",
+    "responsibility": "radio computation and execution",
+    "imports": [
+      "math",
+      "sort",
+      "traffic/core/foundation",
+      "traffic/core/infrastructure/communications",
+      "traffic/core/utils/maths"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/communications_scheduling/baseline_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "math",
+      "reflect",
+      "testing",
+      "traffic/core/foundation",
+      "traffic/core/infrastructure/communications"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/communications_scheduling/runtime.go",
+    "kind": "runtime",
+    "responsibility": "radio computation and execution",
+    "imports": [
+      "math",
+      "sort",
+      "traffic/core/foundation",
+      "traffic/core/infrastructure/communications"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/communications_scheduling/runtime_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "math",
+      "reflect",
+      "testing",
+      "traffic/core/foundation",
+      "traffic/core/infrastructure/communications"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/config/city.go",
+    "kind": "runtime",
+    "responsibility": "domain value types and non-mutating physical/business invariants",
+    "imports": [],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/config/communications.go",
+    "kind": "runtime",
+    "responsibility": "domain value types and non-mutating physical/business invariants",
+    "imports": [
+      "fmt",
+      "math",
+      "traffic/core/utils/maths"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/config/metro.go",
+    "kind": "runtime",
+    "responsibility": "domain value types and non-mutating physical/business invariants",
+    "imports": [
+      "fmt",
+      "math"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/config/taxi.go",
+    "kind": "runtime",
+    "responsibility": "domain value types and non-mutating physical/business invariants",
+    "imports": [
+      "fmt",
+      "math"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/foundation/clock.go",
+    "kind": "runtime",
+    "responsibility": "clock, command queue, revision and journal",
+    "imports": [
+      "math"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/foundation/geometry/pose.go",
+    "kind": "runtime",
+    "responsibility": "clock, command queue, revision and journal",
+    "imports": [
+      "traffic/core/utils/maths"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/foundation/kernel.go",
+    "kind": "runtime",
+    "responsibility": "clock, command queue, revision and journal",
+    "imports": [
+      "sort"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/foundation/kernel_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "testing"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/foundation/runtime.go",
+    "kind": "runtime",
+    "responsibility": "clock, command queue, revision and journal",
+    "imports": [],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/foundation/runtime_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "testing"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/communications/layout.go",
+    "kind": "runtime",
+    "responsibility": "facility topology, geometry, domain compilation and consistency",
+    "imports": [
+      "traffic/core/config"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/metro/circular.go",
+    "kind": "runtime",
+    "responsibility": "facility topology, geometry, domain compilation and consistency",
+    "imports": [
+      "math",
+      "traffic/core/utils/maths"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/metro/layout.go",
+    "kind": "runtime",
+    "responsibility": "facility topology, geometry, domain compilation and consistency",
+    "imports": [
+      "fmt",
+      "math",
+      "sort",
+      "traffic/core/foundation/geometry",
+      "traffic/core/operations/metro",
+      "traffic/core/utils/maths"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/cache.go",
+    "kind": "runtime",
+    "responsibility": "facility topology, geometry, domain compilation and consistency",
+    "imports": [
+      "context",
+      "sync/atomic"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/cache_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "context",
+      "errors",
+      "sync",
+      "sync/atomic",
+      "testing"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/cloverleaf_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "testing"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/config_integration_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "math",
+      "testing"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/connections.go",
+    "kind": "runtime",
+    "responsibility": "facility topology, geometry, domain compilation and consistency",
+    "imports": [
+      "math"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/cross_section.go",
+    "kind": "runtime",
+    "responsibility": "facility topology, geometry, domain compilation and consistency",
+    "imports": [
+      "fmt",
+      "math",
+      "sort"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/cross_section_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "math",
+      "testing"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/crossroads.go",
+    "kind": "runtime",
+    "responsibility": "facility topology, geometry, domain compilation and consistency",
+    "imports": [],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/fixture_load_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "encoding/json",
+      "fmt",
+      "os",
+      "path/filepath",
+      "strings",
+      "traffic/api/communications",
+      "traffic/api/metro"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/fixture_presets_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "encoding/json",
+      "fmt",
+      "os",
+      "path/filepath",
+      "sort",
+      "strings"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/geometry.go",
+    "kind": "runtime",
+    "responsibility": "facility topology, geometry, domain compilation and consistency",
+    "imports": [
+      "math",
+      "traffic/core/utils/maths"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/graph.go",
+    "kind": "runtime",
+    "responsibility": "facility topology, geometry, domain compilation and consistency",
+    "imports": [
+      "context",
+      "fmt",
+      "sort",
+      "traffic/core/utils/maths"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/graph_config.go",
+    "kind": "runtime",
+    "responsibility": "facility topology, geometry, domain compilation and consistency",
+    "imports": [
+      "fmt",
+      "math",
+      "traffic/core/utils/maths"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/graph_control.go",
+    "kind": "runtime",
+    "responsibility": "facility topology, geometry, domain compilation and consistency",
+    "imports": [
+      "sort"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/graph_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "math",
+      "testing",
+      "W",
+      "N",
+      "W",
+      "WC",
+      "SC"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/graph_validation.go",
+    "kind": "runtime",
+    "responsibility": "facility topology, geometry, domain compilation and consistency",
+    "imports": [
+      "fmt"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/graph_ways.go",
+    "kind": "runtime",
+    "responsibility": "facility topology, geometry, domain compilation and consistency",
+    "imports": [
+      "fmt",
+      "math",
+      "traffic/core/utils/maths"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/interchange/generator.go",
+    "kind": "runtime",
+    "responsibility": "facility topology, geometry, domain compilation and consistency",
+    "imports": [
+      "context",
+      "fmt",
+      "math",
+      "traffic/core/infrastructure/road",
+      "traffic/core/utils/clone"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/interchange/graph.go",
+    "kind": "runtime",
+    "responsibility": "facility topology, geometry, domain compilation and consistency",
+    "imports": [
+      "context",
+      "sort",
+      "traffic/core/infrastructure/road"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/interchange/graph_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "testing",
+      "traffic/api/road",
+      "traffic/core/infrastructure/road"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/interchange_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "math",
+      "testing"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/map3_stack_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "math",
+      "testing"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/map3_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "math",
+      "strings",
+      "testing"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/network/contract.go",
+    "kind": "runtime",
+    "responsibility": "facility topology, geometry, domain compilation and consistency",
+    "imports": [
+      "context",
+      "fmt",
+      "traffic/core/infrastructure/road",
+      "traffic/core/infrastructure/road/interchange",
+      "traffic/core/utils/clone"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/presets.go",
+    "kind": "runtime",
+    "responsibility": "facility topology, geometry, domain compilation and consistency",
+    "imports": [],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/presets_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "math",
+      "os",
+      "path/filepath",
+      "testing",
+      "20-second.json",
+      "10-first.JSON",
+      "notes.txt"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/region.go",
+    "kind": "runtime",
+    "responsibility": "facility topology, geometry, domain compilation and consistency",
+    "imports": [
+      "context",
+      "fmt",
+      "math"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/region_validation.go",
+    "kind": "runtime",
+    "responsibility": "facility topology, geometry, domain compilation and consistency",
+    "imports": [
+      "fmt",
+      "math",
+      "traffic/core/utils/maths"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/region_validation_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "testing"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/signal_plan.go",
+    "kind": "runtime",
+    "responsibility": "facility topology, geometry, domain compilation and consistency",
+    "imports": [
+      "fmt",
+      "math",
+      "sort",
+      "traffic/core/utils/maths",
+      "through",
+      "left",
+      "right",
+      "Local",
+      "u_turn",
+      "through",
+      "left",
+      "right",
+      "left",
+      "right",
+      "u_turn",
+      "left",
+      "right",
+      "u_turn",
+      "arterial",
+      "collector",
+      "ramp"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/spatial.go",
+    "kind": "runtime",
+    "responsibility": "facility topology, geometry, domain compilation and consistency",
+    "imports": [
+      "fmt",
+      "math",
+      "sort",
+      "traffic/core/utils/maths"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/spatial_connections.go",
+    "kind": "runtime",
+    "responsibility": "facility topology, geometry, domain compilation and consistency",
+    "imports": [
+      "fmt",
+      "math"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/spatial_json.go",
+    "kind": "runtime",
+    "responsibility": "facility topology, geometry, domain compilation and consistency",
+    "imports": [
+      "context",
+      "fmt"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/spatial_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "math",
+      "testing"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/spatial_validation.go",
+    "kind": "runtime",
+    "responsibility": "facility topology, geometry, domain compilation and consistency",
+    "imports": [
+      "fmt",
+      "math",
+      "traffic/core/utils/maths"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/traffic.go",
+    "kind": "runtime",
+    "responsibility": "facility topology, geometry, domain compilation and consistency",
+    "imports": [
+      "math",
+      "sort"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/infrastructure/road/types.go",
+    "kind": "runtime",
+    "responsibility": "facility topology, geometry, domain compilation and consistency",
+    "imports": [
+      "sync",
+      "traffic/core/config",
+      "traffic/core/infrastructure/communications",
+      "traffic/core/infrastructure/metro",
+      "traffic/core/utils/maths"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/metro_scheduling/controls.go",
+    "kind": "runtime",
+    "responsibility": "train execution, capacity and occupancy constraints",
+    "imports": [
+      "fmt",
+      "math"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/metro_scheduling/controls_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "testing",
+      "traffic/api/metro",
+      "traffic/api/protocol/config"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/metro_scheduling/elevation_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "math",
+      "testing",
+      "traffic/api/metro"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/metro_scheduling/layout_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "math",
+      "testing",
+      "traffic/api/metro"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/metro_scheduling/map3_lattice_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "testing",
+      "traffic/api/metro"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/metro_scheduling/map3_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "math",
+      "testing",
+      "traffic/api/metro"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/metro_scheduling/network.go",
+    "kind": "runtime",
+    "responsibility": "train execution, capacity and occupancy constraints",
+    "imports": [
+      "fmt"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/metro_scheduling/network_assembly.go",
+    "kind": "runtime",
+    "responsibility": "train execution, capacity and occupancy constraints",
+    "imports": [
+      "fmt",
+      "math",
+      "sort",
+      "traffic/core/infrastructure/metro"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/metro_scheduling/network_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "fmt",
+      "math",
+      "testing",
+      "traffic/api/protocol/config"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/metro_scheduling/runtime.go",
+    "kind": "runtime",
+    "responsibility": "train execution, capacity and occupancy constraints",
+    "imports": [
+      "fmt",
+      "math",
+      "math/rand"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/metro_scheduling/runtime_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "math",
+      "testing",
+      "traffic/api/protocol/config"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/metro_scheduling/sections.go",
+    "kind": "runtime",
+    "responsibility": "train execution, capacity and occupancy constraints",
+    "imports": [],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/metro_scheduling/service.go",
+    "kind": "runtime",
+    "responsibility": "train execution, capacity and occupancy constraints",
+    "imports": [
+      "fmt",
+      "math",
+      "sort",
+      "sync",
+      "depot",
+      "withdrawn"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/metro_scheduling/service_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "math",
+      "testing",
+      "traffic/api/metro"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/metro_scheduling/station_details.go",
+    "kind": "runtime",
+    "responsibility": "train execution, capacity and occupancy constraints",
+    "imports": [
+      "math"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/metro_scheduling/station_details_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "math",
+      "testing",
+      "traffic/api/metro"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/metro_scheduling/transfers.go",
+    "kind": "runtime",
+    "responsibility": "train execution, capacity and occupancy constraints",
+    "imports": [
+      "math",
+      "math/rand",
+      "sort",
+      "traffic/core/operations/metro"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/metro_scheduling/transfers_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "reflect",
+      "testing",
+      "traffic/api/metro"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/metro_scheduling/types.go",
+    "kind": "runtime",
+    "responsibility": "train execution, capacity and occupancy constraints",
+    "imports": [
+      "traffic/core/infrastructure/metro",
+      "traffic/core/operations/metro"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/operations/demand/arrivals.go",
+    "kind": "runtime",
+    "responsibility": "business entities and domain rules",
+    "imports": [
+      "math"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/operations/demand/arrivals_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "testing"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/operations/demand/dispatch.go",
+    "kind": "runtime",
+    "responsibility": "business entities and domain rules",
+    "imports": [
+      "fmt"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/operations/demand/modes.go",
+    "kind": "runtime",
+    "responsibility": "business entities and domain rules",
+    "imports": [
+      "fmt",
+      "math",
+      "math/rand",
+      "car",
+      "taxi",
+      "metro"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/operations/demand/stream.go",
+    "kind": "runtime",
+    "responsibility": "business entities and domain rules",
+    "imports": [
+      "math",
+      "math/rand"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/operations/demand/stream_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "reflect",
+      "testing"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/operations/journey/cache_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "context",
+      "sync",
+      "testing",
+      "traffic/api/road",
+      "traffic/core/infrastructure/road",
+      "traffic/experiments/road"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/operations/journey/planner.go",
+    "kind": "runtime",
+    "responsibility": "business entities and domain rules",
+    "imports": [
+      "container/heap",
+      "context",
+      "fmt",
+      "math",
+      "sort",
+      "traffic/core/infrastructure/metro",
+      "traffic/core/infrastructure/road",
+      "traffic/core/utils/maths"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/operations/journey/planner_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "context",
+      "math",
+      "testing",
+      "time",
+      "traffic/api/road",
+      "traffic/core/infrastructure/road",
+      "traffic/core/utils/maths",
+      "traffic/experiments/road"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/operations/metro/config.go",
+    "kind": "runtime",
+    "responsibility": "business entities and domain rules",
+    "imports": [
+      "traffic/core/config"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/operations/metro/routing.go",
+    "kind": "runtime",
+    "responsibility": "business entities and domain rules",
+    "imports": [
+      "math"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/operations/metro/transfers.go",
+    "kind": "runtime",
+    "responsibility": "business entities and domain rules",
+    "imports": [
+      "sort"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/operations/metro/views.go",
+    "kind": "runtime",
+    "responsibility": "business entities and domain rules",
+    "imports": [],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/operations/taxi/config.go",
+    "kind": "runtime",
+    "responsibility": "business entities and domain rules",
+    "imports": [],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/operations/taxi/dispatch/dispatch.go",
+    "kind": "runtime",
+    "responsibility": "business entities and domain rules",
+    "imports": [
+      "context",
+      "fmt",
+      "sort",
+      "sync"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/operations/taxi/dispatch/dispatch_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "context",
+      "testing"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/operations/taxi/domain.go",
+    "kind": "runtime",
+    "responsibility": "business entities and domain rules",
+    "imports": [
+      "traffic/core/config"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/operations/taxi/lifecycle.go",
+    "kind": "runtime",
+    "responsibility": "business entities and domain rules",
+    "imports": [],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/operations/taxi/lifecycle_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "testing"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/operations/taxi/vehicle.go",
+    "kind": "runtime",
+    "responsibility": "business entities and domain rules",
+    "imports": [
+      "math"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/algorithm_extensions.go",
+    "kind": "runtime",
+    "responsibility": "vehicle, signal, routing and taxi execution",
+    "imports": [
+      "fmt",
+      "math",
+      "traffic/core/algorithms",
+      "traffic/core/operations/demand",
+      "traffic/core/operations/metro",
+      "demand",
+      "motion",
+      "supply",
+      "metro"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/algorithm_extensions_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "encoding/json",
+      "os/exec",
+      "path/filepath",
+      "testing",
+      "traffic/api/algorithms",
+      "traffic/api/protocol/config",
+      "traffic/core/algorithms",
+      "traffic/core/operations/demand",
+      "demand",
+      "motion",
+      "metro",
+      "supply",
+      "demand",
+      "motion",
+      "metro",
+      "supply",
+      "phases",
+      "signals",
+      "supply",
+      "taxi/supply"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/algorithm_runtime.go",
+    "kind": "runtime",
+    "responsibility": "vehicle, signal, routing and taxi execution",
+    "imports": [
+      "context",
+      "fmt",
+      "math",
+      "sort",
+      "traffic/core/algorithms",
+      "traffic/core/road_scheduling/routing",
+      "traffic/core/utils/clone"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/algorithm_runtime_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "encoding/json",
+      "fmt",
+      "os",
+      "reflect",
+      "strings",
+      "testing",
+      "time",
+      "traffic/api/algorithms",
+      "traffic/api/road",
+      "traffic/core/algorithms",
+      "traffic/core/infrastructure/road",
+      "traffic/core/road_scheduling/routing"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/assembly_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "traffic/api/protocol/config",
+      "traffic/core/foundation",
+      "traffic/core/infrastructure/road",
+      "traffic/core/metro_scheduling",
+      "traffic/core/operations/demand"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/coupling.go",
+    "kind": "runtime",
+    "responsibility": "vehicle, signal, routing and taxi execution",
+    "imports": [],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/cross_section_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "testing",
+      "traffic/core/infrastructure/road"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/dynamics_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "math",
+      "testing",
+      "traffic/core/road_scheduling/motion"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/fixed_step_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "reflect",
+      "testing",
+      "traffic/api/protocol/config"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/flow_reservations.go",
+    "kind": "runtime",
+    "responsibility": "vehicle, signal, routing and taxi execution",
+    "imports": [
+      "math",
+      "sort",
+      "traffic/core/foundation",
+      "traffic/core/road_scheduling/motion"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/flow_reservations_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "math",
+      "testing"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/hierarchical_taxi_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "testing",
+      "traffic/api/protocol/config"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/interchange_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "context",
+      "encoding/json",
+      "math",
+      "os",
+      "testing",
+      "traffic/api/road",
+      "traffic/core/infrastructure/road",
+      "traffic/core/infrastructure/road/interchange",
+      "traffic/experiments/interchange"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/intersections/max_pressure.go",
+    "kind": "runtime",
+    "responsibility": "vehicle, signal, routing and taxi execution",
+    "imports": [
+      "math",
+      "traffic/core/utils/maths",
+      "traffic/core/infrastructure/road"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/kernel.go",
+    "kind": "runtime",
+    "responsibility": "vehicle, signal, routing and taxi execution",
+    "imports": [
+      "fmt",
+      "traffic/core/foundation",
+      "traffic/core/infrastructure/road",
+      "traffic/core/operations/demand",
+      "traffic/core/operations/metro",
+      "set_metro",
+      "set_taxi_config",
+      "set_demand",
+      "set_algorithms",
+      "pause",
+      "resume",
+      "step",
+      "reset",
+      "set_walk_speed",
+      "set_time_scale",
+      "set_spacing",
+      "set_load",
+      "set_graph",
+      "set_mode",
+      "set_taxi_load"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/kernel_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "strings",
+      "testing",
+      "traffic/api/protocol/config",
+      "traffic/core/foundation"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/lane_changes.go",
+    "kind": "runtime",
+    "responsibility": "vehicle, signal, routing and taxi execution",
+    "imports": [
+      "fmt",
+      "math",
+      "sort",
+      "traffic/core/road_scheduling/motion",
+      "traffic/core/infrastructure/road"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/lane_entry.go",
+    "kind": "runtime",
+    "responsibility": "vehicle, signal, routing and taxi execution",
+    "imports": [
+      "math",
+      "traffic/core/road_scheduling/intersections",
+      "traffic/core/infrastructure/road"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/map3_stack_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "context",
+      "testing",
+      "traffic/api/road",
+      "traffic/core/infrastructure/road",
+      "traffic/core/infrastructure/road/interchange",
+      "traffic/experiments/interchange"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/map3_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "testing",
+      "traffic/api/protocol/config",
+      "traffic/api/road",
+      "traffic/core/infrastructure/road",
+      "traffic/core/operations/demand"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/max_pressure_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "math",
+      "testing",
+      "traffic/api/road",
+      "traffic/core/road_scheduling/intersections",
+      "traffic/core/infrastructure/road"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/metro_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "reflect",
+      "testing"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/mixed.go",
+    "kind": "runtime",
+    "responsibility": "vehicle, signal, routing and taxi execution",
+    "imports": [
+      "fmt",
+      "math",
+      "math/rand",
+      "traffic/core/operations/demand",
+      "traffic/core/operations/taxi/dispatch"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/mixed_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "testing",
+      "traffic/api/protocol/config",
+      "traffic/core/operations/demand"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/motion/dynamics.go",
+    "kind": "runtime",
+    "responsibility": "vehicle, signal, routing and taxi execution",
+    "imports": [
+      "math"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/parallel.go",
+    "kind": "runtime",
+    "responsibility": "vehicle, signal, routing and taxi execution",
+    "imports": [
+      "runtime",
+      "sync"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/phases.go",
+    "kind": "runtime",
+    "responsibility": "vehicle, signal, routing and taxi execution",
+    "imports": [],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/physical_controls_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "math",
+      "testing",
+      "traffic/core/infrastructure/road"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/policies.go",
+    "kind": "runtime",
+    "responsibility": "vehicle, signal, routing and taxi execution",
+    "imports": [
+      "fmt",
+      "math",
+      "sort",
+      "sync"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/policies_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "math",
+      "testing",
+      "traffic/api/protocol/config",
+      "traffic/core/operations/taxi/dispatch"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/routing/map3_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "testing",
+      "traffic/api/road",
+      "traffic/core/infrastructure/road"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/routing/routing.go",
+    "kind": "runtime",
+    "responsibility": "vehicle, signal, routing and taxi execution",
+    "imports": [
+      "container/heap",
+      "math",
+      "sort",
+      "traffic/core/infrastructure/road"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/routing/routing_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "math",
+      "math/rand",
+      "reflect",
+      "testing",
+      "traffic/api/road",
+      "traffic/core/infrastructure/road"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/routing.go",
+    "kind": "runtime",
+    "responsibility": "vehicle, signal, routing and taxi execution",
+    "imports": [
+      "math",
+      "traffic/core/infrastructure/road",
+      "traffic/core/road_scheduling/routing"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/signal_types.go",
+    "kind": "runtime",
+    "responsibility": "vehicle, signal, routing and taxi execution",
+    "imports": [
+      "traffic/core/road_scheduling/intersections"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/signals.go",
+    "kind": "runtime",
+    "responsibility": "vehicle, signal, routing and taxi execution",
+    "imports": [
+      "math",
+      "traffic/core/road_scheduling/intersections",
+      "traffic/core/infrastructure/road",
+      "amber",
+      "all_red",
+      "amber",
+      "all_red",
+      "green",
+      "amber",
+      "all_red",
+      "amber",
+      "all_red"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/simulation.go",
+    "kind": "runtime",
+    "responsibility": "vehicle, signal, routing and taxi execution",
+    "imports": [
+      "context",
+      "fmt",
+      "math",
+      "math/rand",
+      "sync",
+      "time",
+      "traffic/core/foundation",
+      "traffic/core/infrastructure/communications",
+      "traffic/core/infrastructure/road/interchange",
+      "traffic/core/operations/demand",
+      "traffic/core/operations/metro",
+      "traffic/core/road_scheduling/motion",
+      "traffic/core/road_scheduling/routing",
+      "traffic/core/utils/maths",
+      "traffic/core/infrastructure/road",
+      "walking_to_lane",
+      "waiting",
+      "arrived"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/simulation_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "encoding/json",
+      "fmt",
+      "math",
+      "strings",
+      "testing",
+      "traffic/api/road",
+      "traffic/core/foundation",
+      "traffic/core/infrastructure/road"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/taxi.go",
+    "kind": "runtime",
+    "responsibility": "vehicle, signal, routing and taxi execution",
+    "imports": [
+      "context",
+      "fmt",
+      "math",
+      "math/rand",
+      "sort",
+      "time",
+      "traffic/core/operations/taxi/dispatch",
+      "traffic/core/operations/demand",
+      "traffic/core/operations/taxi",
+      "ToPickup",
+      "WithPassenger",
+      "Idle"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/taxi_live_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "math",
+      "testing",
+      "traffic/api/protocol/config"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/taxi_load_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "testing",
+      "traffic/api/protocol/config"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/taxi_original_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "testing",
+      "traffic/api/protocol/config",
+      "traffic/api/road",
+      "traffic/core/infrastructure/road"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/road_scheduling/taxi_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "context",
+      "testing",
+      "time",
+      "traffic/api/protocol/config",
+      "traffic/api/road",
+      "traffic/core/infrastructure/road",
+      "traffic/core/operations/taxi/dispatch"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/simulation/communications.go",
+    "kind": "runtime",
+    "responsibility": "multi-system execution coordination",
+    "imports": [
+      "fmt",
+      "math",
+      "traffic/core/communications_scheduling",
+      "traffic/core/infrastructure/communications",
+      "traffic/core/road_scheduling",
+      "all"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/simulation/communications_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "math",
+      "testing",
+      "traffic/api/road",
+      "traffic/core/foundation",
+      "traffic/core/infrastructure/communications",
+      "traffic/core/infrastructure/road",
+      "traffic/core/operations/demand",
+      "traffic/core/operations/metro",
+      "traffic/core/road_scheduling"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/simulation/phases.go",
+    "kind": "runtime",
+    "responsibility": "multi-system execution coordination",
+    "imports": [],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/simulation/preview_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "encoding/json",
+      "reflect",
+      "testing",
+      "traffic/api/road",
+      "traffic/core/infrastructure/road"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/simulation/radio_gate_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "math",
+      "testing",
+      "traffic/api/road",
+      "traffic/core/infrastructure/road"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/simulation/world.go",
+    "kind": "runtime",
+    "responsibility": "multi-system execution coordination",
+    "imports": [
+      "context",
+      "sync",
+      "sync/atomic",
+      "time",
+      "traffic/core/communications_scheduling",
+      "traffic/core/foundation",
+      "traffic/core/infrastructure/road",
+      "traffic/core/metro_scheduling",
+      "traffic/core/operations/demand",
+      "traffic/core/road_scheduling"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/simulation/world_test.go",
+    "kind": "test",
+    "responsibility": "domain/fixture test, excluded from production",
+    "imports": [
+      "math",
+      "testing",
+      "traffic/api/road",
+      "traffic/core/infrastructure/road",
+      "traffic/core/operations/demand"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/utils/clone/clone.go",
+    "kind": "runtime",
+    "responsibility": "pure math and in-memory value isolation",
+    "imports": [
+      "reflect"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/utils/maths/geometry.go",
+    "kind": "runtime",
+    "responsibility": "pure math and in-memory value isolation",
+    "imports": [
+      "math"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/utils/maths/polyline.go",
+    "kind": "runtime",
+    "responsibility": "pure math and in-memory value isolation",
+    "imports": [],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/utils/maths/scalar.go",
+    "kind": "runtime",
+    "responsibility": "pure math and in-memory value isolation",
+    "imports": [
+      "math"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/utils/maths/vector2.go",
+    "kind": "runtime",
+    "responsibility": "pure math and in-memory value isolation",
+    "imports": [
+      "math"
+    ],
+    "outer_dependency": false
+  },
+  {
+    "file": "core/utils/maths/vector3.go",
+    "kind": "runtime",
+    "responsibility": "pure math and in-memory value isolation",
+    "imports": [
+      "math"
+    ],
+    "outer_dependency": false
+  }
+]

@@ -3,7 +3,7 @@ package interchange
 import (
 	"context"
 	"encoding/json"
-	road "traffic/internal/infrastructure/road"
+	road "traffic/core/infrastructure/road"
 )
 
 // NewConnections supplies the same lane-continuity algorithm to offline city

@@ -26,10 +26,10 @@ undirected router. Algorithm code proposes assignments; only the host commits th
 | backend/app/dispatch/{nearest_driver,fifo,greedy,hungarian,batch,score_based}.py | Baseline behavior | Port to Go or run in isolated experimental worker; compare on identical inputs |
 | backend/app/simulation/engine.py | Cancellation, supply changes, relocation, counters | All transitions driven by traffic's actual arrival events |
 | backend/app/simulation/benchmark.py | Seeded scenario comparison | Fixed demand tapes, multiple seeds, resource budgets, failure accounting |
-| traffic/internal/road_scheduling/simulation.go | Clock, following, lane changes and turning | Extract shared road-agent movement; attach taxi task completion |
-| traffic/internal/road_scheduling/routing.go | Lane-valid route search and occupancy costs | Current-position routing and calibrated time estimates |
-| traffic/internal/infrastructure/road/types.go | Directed roads, elevation, access flags, kilometer scale | Stop and demand-zone definitions |
-| traffic/internal/server/server.go and web/ | API, stream, canvas and floating UI | Taxi commands, views, metrics and experiment controls |
+| traffic/core/road_scheduling/simulation.go | Clock, following, lane changes and turning | Extract shared road-agent movement; attach taxi task completion |
+| traffic/core/road_scheduling/routing.go | Lane-valid route search and occupancy costs | Current-position routing and calibrated time estimates |
+| traffic/core/infrastructure/road/types.go | Directed roads, elevation, access flags, kilometer scale | Stop and demand-zone definitions |
+| traffic/api/server/server.go and web/ | API, stream, canvas and floating UI | Taxi commands, views, metrics and experiment controls |
 
 Source algorithm names describe implementations, not guaranteed optimal service.
 Hungarian minimizes a supplied assignment matrix, not overall future wait or

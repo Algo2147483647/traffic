@@ -40,7 +40,7 @@
         "to": "traffic-runtime"
       },
       {
-        "from": "../example",
+        "from": "../public/example",
         "to": "example",
         "filter": [
           "**/*.json"

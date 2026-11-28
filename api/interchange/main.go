@@ -1,0 +1,62 @@
+// interchange exposes the native closure as a one-shot JSON worker for tooling.
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	roadapi "traffic/api/road"
+	road "traffic/core/infrastructure/road"
+	contract "traffic/core/infrastructure/road/interchange"
+	native "traffic/experiments/interchange"
+	spatial "traffic/experiments/road"
+)
+
+func run() error {
+	spatialCity := flag.Bool("spatial-city", false, "Compile ordinary roads and emit spatial city JSON")
+	connections := flag.Bool("connections", false, "Assemble lane continuity for a city")
+	flag.Parse()
+	decoder := json.NewDecoder(io.LimitReader(os.Stdin, 32<<20))
+	var result any
+	if *spatialCity {
+		var document roadapi.CityDocument
+		if err := decoder.Decode(&document); err != nil {
+			return err
+		}
+		out, err := spatial.New()(context.Background(), road.CityConfig(document))
+		if err != nil {
+			return err
+		}
+		result = roadapi.CityDocument(out)
+	} else if *connections {
+		var document roadapi.CityDocument
+		if err := decoder.Decode(&document); err != nil {
+			return err
+		}
+		nodes, err := native.NewConnections()(context.Background(), road.CityConfig(document))
+		if err != nil {
+			return err
+		}
+		result = nodes
+	} else {
+		var in contract.Input
+		if err := decoder.Decode(&in); err != nil {
+			return err
+		}
+		out, err := contract.Generate(context.Background(), native.New(), in)
+		if err != nil {
+			return err
+		}
+		result = out
+	}
+	return json.NewEncoder(os.Stdout).Encode(result)
+}
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
