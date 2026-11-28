@@ -7,10 +7,9 @@ import (
 )
 
 type CityDocument domain.CityConfig
-type cityJSON CityDocument
 
 func (c *CityDocument) UnmarshalJSON(data []byte) error {
-	var raw cityJSON
+	var raw domain.CityConfig
 	if e := json.Unmarshal(data, &raw); e != nil {
 		return e
 	}
@@ -26,7 +25,7 @@ func (c *CityDocument) UnmarshalJSON(data []byte) error {
 			Points    json.RawMessage `json:"points"`
 			Alignment []struct {
 				Controls []map[string]*float64 `json:"controls"`
-			} `json:"alignment_3d"`
+			} `json:"reference_line"`
 		}
 	}
 	if e := json.Unmarshal(data, &doc); e != nil {
@@ -63,7 +62,7 @@ func (c *CityDocument) UnmarshalJSON(data []byte) error {
 	}
 	for i, w := range c.Ways {
 		if doc.Ways[i].Points != nil || len(w.Alignment) == 0 {
-			return fmt.Errorf("way %s: spatial schema requires alignment_3d and forbids points", w.ID)
+			return fmt.Errorf("way %s: spatial schema requires reference_line and forbids points", w.ID)
 		}
 	}
 	return nil

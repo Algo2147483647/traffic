@@ -92,16 +92,16 @@ func signalMaps(g *domain.Graph, id string) (map[string]*Way, map[string]*Way, [
 }
 func prepareTraffic(g *domain.Graph, c *domain.CityConfig) error {
 	for i := range c.Intersections {
-		node := &c.Intersections[i]
+		node := c.Intersections[i]
 		input := &node.Traffic
 		if input.Mode != "" && input.Mode != "flow" {
 			return fmt.Errorf("unknown traffic mode %s", input.Mode)
 		}
-		in, out, exits := signalMaps(g, node.ID)
+		in, out, exits := signalMaps(g, i)
 		complete := func(m *TrafficMovementConfig) error {
 			a, b := in[m.FromWayID], out[m.ToWayID]
 			if a == nil || b == nil {
-				return fmt.Errorf("movement %s/%s outside junction %s", m.FromWayID, m.ToWayID, node.ID)
+				return fmt.Errorf("movement %s/%s outside junction %s", m.FromWayID, m.ToWayID, i)
 			}
 			turn := ClassifyMovement(a, b, c.MovementRules)
 			if m.Turn != "" && m.Turn != turn {

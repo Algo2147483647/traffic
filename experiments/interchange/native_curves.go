@@ -69,17 +69,12 @@ func (b *builder) finishSpatial() error {
 			if !port.Position.Finite() || !port.Forward.Finite() || !port.Up.Finite() || math.Abs(port.Forward.Length()-1) > 1e-5 || port.Up.Sub(maths.Vec3{Z: 1}).Length() > 1e-5 {
 				return fmt.Errorf("invalid or banked spatial boundary port %s", port.ID)
 			}
-			found := false
-			for i := range b.out.Nodes {
-				if b.out.Nodes[i].ID == port.ID {
-					b.out.Nodes[i].Position = port.Position
-					b.nodes[port.ID] = b.out.Nodes[i]
-					found = true
-				}
-			}
-			if !found {
+			node := b.out.Nodes[port.ID]
+			if node == nil {
 				return fmt.Errorf("unknown spatial boundary port %s", port.ID)
 			}
+			node.Position = port.Position
+			b.nodes[port.ID] = *node
 			for _, w := range index {
 				if w.From == port.ID {
 					c := &w.Alignment[0]

@@ -64,8 +64,8 @@ func (b *builder) stackSpatial() error {
 		// fixed lead-in or separate level lateral shift.
 		appendCurve(start, end, ta, tb)
 	}
-	for i, n := range b.out.Nodes {
-		b.out.Nodes[i].Position = b.nodes[n.ID].Position
+	for i := range b.out.Nodes {
+		b.out.Nodes[i].Position = b.nodes[i].Position
 	}
 	return nil
 }

@@ -43,7 +43,7 @@ func TestSpatialCityJSON(t *testing.T) {
 	var doc map[string]any
 	json.Unmarshal(data, &doc)
 	nodes := doc["intersections"].(map[string]any)
-	position := nodes[c.Intersections[0].ID].(map[string]any)["position"].(map[string]any)
+	position := nodes["G-6000_-6000"].(map[string]any)["position"].(map[string]any)
 	delete(position, "z")
 	bad, _ := json.Marshal(doc)
 	if json.Unmarshal(bad, &restored) == nil {
@@ -51,7 +51,7 @@ func TestSpatialCityJSON(t *testing.T) {
 	}
 	json.Unmarshal(data, &doc)
 	ways := doc["ways"].([]any)
-	delete(ways[0].(map[string]any), "alignment_3d")
+	delete(ways[0].(map[string]any), "reference_line")
 	bad, _ = json.Marshal(doc)
 	if json.Unmarshal(bad, &restored) == nil {
 		t.Fatal("2D fallback accepted")

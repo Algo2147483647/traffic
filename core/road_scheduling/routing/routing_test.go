@@ -192,7 +192,7 @@ func TestMacroTransferRequiresRealLaneConnection(t *testing.T) {
 	// port-only/all-to-all graph would incorrectly declare this always reachable.
 	g := &model.Graph{Interchanges: []model.Interchange{{ID: "X"}}, Ways: map[string]*model.Way{}, Intersections: map[string]*junction.Intersection{}, Outgoing: map[string][]*model.Way{}}
 	for _, id := range []string{"A", "in", "out", "B"} {
-		g.Intersections[id] = &junction.Intersection{IntersectionConfig: junction.IntersectionConfig{ID: id}}
+		g.Intersections[id] = &junction.Intersection{ID: id}
 	}
 	g.Intersections["in"].Interchange = "X"
 	g.Intersections["out"].Interchange = "X"

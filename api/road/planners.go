@@ -51,22 +51,20 @@ func applyPlanner(id string, c CityConfig) (CityConfig, error) {
 		if m.Capability == "phases" {
 			// A phase worker cannot modify topology, dimensions or metro data.
 			baseline := CityDocument(c)
-			baseline.Intersections = append([]junction.IntersectionConfig(nil), c.Intersections...)
+			baseline.Intersections = make(junction.IntersectionConfigs, len(c.Intersections))
 			baseline.GeometryAlgorithm = ""
 			baseline.PhaseAlgorithm = ""
 			if len(candidate.Intersections) != len(baseline.Intersections) {
 				return c, fmt.Errorf("phase worker changed junction count")
 			}
-			byID := make(map[string]junction.IntersectionConfig, len(candidate.Intersections))
-			for _, node := range candidate.Intersections {
-				byID[node.ID] = node
-			}
-			for i, node := range baseline.Intersections {
-				updated, ok := byID[node.ID]
-				if !ok {
-					return c, fmt.Errorf("phase worker changed junction %q", node.ID)
+			for id, node := range c.Intersections {
+				updated := candidate.Intersections[id]
+				if updated == nil {
+					return c, fmt.Errorf("phase worker changed junction %q", id)
 				}
-				baseline.Intersections[i].Traffic = updated.Traffic
+				copy := *node
+				copy.Traffic = updated.Traffic
+				baseline.Intersections[id] = &copy
 			}
 			candidate = baseline
 		}

@@ -97,17 +97,13 @@ func NewFacility(generate contract.Generator) network.Capability {
 		if err := selectFacility(&spec); err != nil {
 			return c, err
 		}
-		nodes := map[string]bool{}
 		ways := map[string]road.WayConfig{}
-		for _, n := range c.Intersections {
-			nodes[n.ID] = true
-		}
 		for _, w := range c.Ways {
 			ways[w.ID] = w
 		}
 		removeNodes, removeWays := map[string]bool{}, map[string]bool{}
 		for _, id := range spec.ReplaceNodes {
-			if !nodes[id] || removeNodes[id] {
+			if c.Intersections[id] == nil || removeNodes[id] {
 				return c, fmt.Errorf("invalid owned node %s", id)
 			}
 			removeNodes[id] = true
@@ -131,10 +127,7 @@ func NewFacility(generate contract.Generator) network.Capability {
 		for _, p := range spec.Design.Ports {
 			explicit[p.ID] = true
 		}
-		nodeByID := map[string]junction.IntersectionConfig{}
-		for _, n := range c.Intersections {
-			nodeByID[n.ID] = n
-		}
+		nodeByID := c.Intersections
 		for _, w := range c.Ways {
 			if removeWays[w.ID] {
 				continue
@@ -168,19 +161,19 @@ func NewFacility(generate contract.Generator) network.Capability {
 			return c, err
 		}
 		next := c
-		next.Intersections = nil
+		next.Intersections = make(junction.IntersectionConfigs)
 		next.Ways = nil
-		next.Interchanges = nil
-		for _, n := range c.Intersections {
-			if !removeNodes[n.ID] {
-				next.Intersections = append(next.Intersections, n)
+		next.Interchanges = make(map[string]road.InterchangeConfig)
+		for id, n := range c.Intersections {
+			if !removeNodes[id] {
+				next.Intersections[id] = n
 			}
 		}
-		for _, n := range out.Nodes {
-			if nodes[n.ID] && !removeNodes[n.ID] {
-				return c, fmt.Errorf("node ownership collision %s", n.ID)
+		for id, n := range out.Nodes {
+			if c.Intersections[id] != nil && !removeNodes[id] {
+				return c, fmt.Errorf("node ownership collision %s", id)
 			}
-			next.Intersections = append(next.Intersections, n)
+			next.Intersections[id] = n
 		}
 		for _, w := range c.Ways {
 			if !removeWays[w.ID] {
@@ -193,9 +186,9 @@ func NewFacility(generate contract.Generator) network.Capability {
 			}
 			next.Ways = append(next.Ways, w)
 		}
-		for _, group := range c.Interchanges {
-			if group.ID != out.Interchange.ID {
-				next.Interchanges = append(next.Interchanges, group)
+		for id, group := range c.Interchanges {
+			if id != out.Interchange.ID {
+				next.Interchanges[id] = group
 			}
 		}
 		if spec.Name != "" {
@@ -204,15 +197,7 @@ func NewFacility(generate contract.Generator) network.Capability {
 		if spec.Routes != nil {
 			out.Interchange.Routes = spec.Routes
 		}
-		next.Interchanges = append(next.Interchanges, out.Interchange)
-		oldNodes := map[string]junction.IntersectionConfig{}
-		newNodes := map[string]junction.IntersectionConfig{}
-		for _, n := range c.Intersections {
-			oldNodes[n.ID] = n
-		}
-		for _, n := range next.Intersections {
-			newNodes[n.ID] = n
-		}
+		next.Interchanges[out.Interchange.ID] = out.Interchange.InterchangeConfig
 		for _, w := range c.Ways {
 			if removeWays[w.ID] {
 				continue
@@ -221,18 +206,14 @@ func NewFacility(generate contract.Generator) network.Capability {
 				if !removeNodes[id] {
 					continue
 				}
-				a, b := oldNodes[id], newNodes[id]
+				a, b := c.Intersections[id], next.Intersections[id]
 				if a.Position.Sub(b.Position).Length() > 1e-5 || a.Position.Z != b.Position.Z {
 					return c, fmt.Errorf("external port %s moved; reconnect the retained road explicitly", id)
 				}
 			}
 		}
-		present := map[string]bool{}
-		for _, n := range next.Intersections {
-			present[n.ID] = true
-		}
 		for _, w := range next.Ways {
-			if !present[w.From] || !present[w.To] {
+			if next.Intersections[w.From] == nil || next.Intersections[w.To] == nil {
 				return c, fmt.Errorf("lost external endpoint on %s", w.ID)
 			}
 		}

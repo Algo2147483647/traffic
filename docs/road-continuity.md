@@ -32,7 +32,7 @@
 
 ## 其他立交配置
 
-同一 `Generator` 按 `Input.Type` 分派，所有返回道路必须包含 `alignment_3d`，结果必须带 `geometry_version`。Python/其他进程闭包遵守同一标准；离线桥接脚本保留这些三维控制点。
+同一 `Generator` 按 `Input.Type` 分派，所有返回道路必须包含 `reference_line`，结果必须带 `geometry_version`。Python/其他进程闭包遵守同一标准；离线桥接脚本保留这些三维控制点。
 
 运行时使用 road-design/v1 计划。每个步骤显式指定能力和输入，立交参数、朝向、空间端口、约束及替换范围均由配置给出；应用不按类型猜测参数来源。见 road-design-pipeline.md。
 

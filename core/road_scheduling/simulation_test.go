@@ -22,9 +22,9 @@ func simulationGraph(t *testing.T) *model.Graph {
 	graph, err := roadcompile.BuildGraph(model.CityConfig{
 		Name: "Queue City", Bounds: config.Bounds{MaxX: 120, MaxY: 80},
 		Simulation: config.SimulationConfig{People: 4, TickMS: 50, WalkSpeed: 10, DriveSpeed: 20, SafeGap: 10, VehicleSize: 4, Seed: 1},
-		Intersections: []junction.IntersectionConfig{
-			{ID: "A", Position: maths.Vec3{X: 10, Y: 40}},
-			{ID: "B", Position: maths.Vec3{X: 110, Y: 40}},
+		Intersections: junction.IntersectionConfigs{
+			"A": {Position: maths.Vec3{X: 10, Y: 40}},
+			"B": {Position: maths.Vec3{X: 110, Y: 40}},
 		},
 		Ways: []model.WayConfig{
 			{ID: "AB", From: "A", To: "B", Lanes: 1, LaneWidth: 4, SpeedLimit: 20},
@@ -42,11 +42,11 @@ func multiLaneGraph(t *testing.T) *model.Graph {
 	graph, err := roadcompile.BuildGraph(model.CityConfig{
 		Name: "Lane Change City", Bounds: config.Bounds{MaxX: 700, MaxY: 400},
 		Simulation: config.SimulationConfig{People: 1, TickMS: 50, WalkSpeed: 10, DriveSpeed: 20, SafeGap: 10, VehicleSize: 4, Intersection: 22, Seed: 2},
-		Intersections: []junction.IntersectionConfig{
-			{ID: "A", Position: maths.Vec3{X: 20, Y: 200}},
-			{ID: "B", Position: maths.Vec3{X: 620, Y: 200}},
-			{ID: "N", Position: maths.Vec3{X: 620, Y: 20}},
-			{ID: "S", Position: maths.Vec3{X: 620, Y: 380}},
+		Intersections: junction.IntersectionConfigs{
+			"A": {Position: maths.Vec3{X: 20, Y: 200}},
+			"B": {Position: maths.Vec3{X: 620, Y: 200}},
+			"N": {Position: maths.Vec3{X: 620, Y: 20}},
+			"S": {Position: maths.Vec3{X: 620, Y: 380}},
 		},
 		Ways: []model.WayConfig{
 			{ID: "AB", From: "A", To: "B", Lanes: 3, LaneWidth: 7, SpeedLimit: 20},
@@ -210,9 +210,9 @@ func TestPersonCompletesVehicleAndFinalWalkingLegs(t *testing.T) {
 
 func TestVehicleWaitsForRedSignal(t *testing.T) {
 	cfg := model.CityConfig{Name: "Signal City", Bounds: config.Bounds{MaxX: 120, MaxY: 80}, Simulation: config.SimulationConfig{People: 1, DriveSpeed: 20, Intersection: 22},
-		Intersections: []junction.IntersectionConfig{
-			{ID: "A", Position: maths.Vec3{X: 10, Y: 40}},
-			{ID: "B", Position: maths.Vec3{X: 110, Y: 40}, Traffic: signals.TrafficControlConfig{Phases: []signals.TrafficPhaseConfig{
+		Intersections: junction.IntersectionConfigs{
+			"A": {Position: maths.Vec3{X: 10, Y: 40}},
+			"B": {Position: maths.Vec3{X: 110, Y: 40}, Traffic: signals.TrafficControlConfig{Phases: []signals.TrafficPhaseConfig{
 				{ID: "red", DurationSeconds: 5}, {ID: "green", DurationSeconds: 5, AllowedIncoming: []string{"AB"}},
 			}}},
 		},
@@ -349,12 +349,12 @@ func TestCongestionRerouteAvoidsBlockedImmediateWay(t *testing.T) {
 	graph, err := roadcompile.BuildGraph(model.CityConfig{
 		Name: "Reroute City", Bounds: config.Bounds{MaxX: 320, MaxY: 220},
 		Simulation: config.SimulationConfig{People: 1, DriveSpeed: 20, SafeGap: 10, VehicleSize: 4, Intersection: 18},
-		Intersections: []junction.IntersectionConfig{
-			{ID: "A", Position: maths.Vec3{X: 10, Y: 100}},
-			{ID: "B", Position: maths.Vec3{X: 90, Y: 100}},
-			{ID: "C", Position: maths.Vec3{X: 160, Y: 190}},
-			{ID: "D", Position: maths.Vec3{X: 230, Y: 100}},
-			{ID: "E", Position: maths.Vec3{X: 310, Y: 100}},
+		Intersections: junction.IntersectionConfigs{
+			"A": {Position: maths.Vec3{X: 10, Y: 100}},
+			"B": {Position: maths.Vec3{X: 90, Y: 100}},
+			"C": {Position: maths.Vec3{X: 160, Y: 190}},
+			"D": {Position: maths.Vec3{X: 230, Y: 100}},
+			"E": {Position: maths.Vec3{X: 310, Y: 100}},
 		},
 		Ways: []model.WayConfig{
 			{ID: "AB", From: "A", To: "B", Lanes: 1, SpeedLimit: 20},

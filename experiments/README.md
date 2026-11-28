@@ -33,7 +33,7 @@ same closure type. It sends one Input JSON on stdin and reads one Result JSON on
 stdout; diagnostics go to stderr. The adapter enforces cancellation, timeout and
 output limits. It does not require adding a new type to the infrastructure layer.
 Native implementations must cooperate with context cancellation. Every result requires
-`geometry_version`; every generated road requires `alignment_3d`. All four native
+`geometry_version`; every generated road requires `reference_line`. All four native
 algorithms produce XYZ curves directly, using shared spatial compilation and lane
 connections. See `docs/road-continuity.md` for runtime profile configuration.
 

@@ -7,7 +7,7 @@ result = {k: r[k] for k in ("contract_version", "algorithm", "algorithm_version"
 axis = p["bounds"]["min_x"] + p["bounds"]["max_x"]
 for node in p["intersections"].values(): node["position"]["x"] = axis - node["position"]["x"]
 for way in p["ways"]:
-    for curve in way["alignment_3d"]:
+    for curve in way["reference_line"]:
         for control in curve["controls"]:
             control["x"] = axis - control["x"]
         for key in ("bank_start", "bank_end"):

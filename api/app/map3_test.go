@@ -9,7 +9,6 @@ import (
 	roadapi "traffic/api/road"
 	road "traffic/core/infrastructure/road"
 	contract "traffic/core/infrastructure/road/interchange"
-	"traffic/core/infrastructure/road/junction"
 	native "traffic/experiments/interchange"
 	design "traffic/experiments/road"
 )
@@ -40,14 +39,10 @@ func TestMap3RuntimeGeneration(t *testing.T) {
 	if len(city.Ways) != len(old.Ways) || len(city.Intersections) != len(old.Intersections) {
 		t.Fatal("facility count drift")
 	}
-	nodes := map[string]junction.IntersectionConfig{}
-	for _, n := range old.Intersections {
-		nodes[n.ID] = n
-	}
-	for _, n := range city.Intersections {
-		o, ok := nodes[n.ID]
+	for id, n := range city.Intersections {
+		o, ok := old.Intersections[id]
 		if !ok || n.Position.Sub(o.Position).Length() > 1e-4 || math.Abs(n.Position.Z-o.Position.Z) > 1e-8 {
-			t.Fatalf("node drift %s", n.ID)
+			t.Fatalf("node drift %s", id)
 		}
 	}
 	ways := map[string]road.WayConfig{}
@@ -63,7 +58,7 @@ func TestMap3RuntimeGeneration(t *testing.T) {
 	}
 	// Runtime generation repairs deliberately corrupted legacy geometry.
 	for i := range old.Intersections {
-		if old.Intersections[i].ID == "S0_left_in" {
+		if i == "S0_left_in" {
 			old.Intersections[i].Position.X = 99999
 		}
 	}
@@ -71,8 +66,8 @@ func TestMap3RuntimeGeneration(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, n := range fresh.Intersections {
-		if n.ID == "S0_left_in" && n.Position.X == 99999 {
+	for id, n := range fresh.Intersections {
+		if id == "S0_left_in" && n.Position.X == 99999 {
 			t.Fatal("runtime reused stale geometry")
 		}
 	}
@@ -83,12 +78,12 @@ func TestMap3GenerationFailureIsAtomic(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	x := city.Intersections[0].Position
+	x := city.Intersections["S0_left_in"].Position
 	bad := func(ctx context.Context, in contract.Input) (contract.Result, error) { return contract.Result{}, nil }
 	if _, err = composeFixture(context.Background(), path, city, bad); err == nil {
 		t.Fatal("accepted malformed result")
 	}
-	if city.Intersections[0].Position != x {
+	if city.Intersections["S0_left_in"].Position != x {
 		t.Fatal("mutated input")
 	}
 }

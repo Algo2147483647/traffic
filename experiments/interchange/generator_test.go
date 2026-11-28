@@ -33,7 +33,7 @@ func TestPythonClosure(t *testing.T) {
 	dir := t.TempDir()
 	code := `import json,sys
 x=json.load(sys.stdin)
-print(json.dumps({"geometry_version":"python-spatial-1","nodes":[{"id":"a","interchange":x["id"]},{"id":"b","interchange":x["id"],"position":{"x":10,"y":0}}],"ways":[{"id":"ab","from":"a","to":"b","lanes":1,"lane_width":3.5,"alignment_3d":[{"controls":[{"x":0,"y":0,"z":0},{"x":10,"y":0,"z":0}]}]}],"interchange":{"id":x["id"],"type":x["type"],"routes":[{"way_ids":["ab"]}]}}))
+print(json.dumps({"geometry_version":"python-spatial-1","nodes":[{"id":"a","interchange":x["id"]},{"id":"b","interchange":x["id"],"position":{"x":10,"y":0}}],"ways":[{"id":"ab","from":"a","to":"b","lanes":1,"lane_width":3.5,"reference_line":[{"controls":[{"x":0,"y":0,"z":0},{"x":10,"y":0,"z":0}]}]}],"interchange":{"id":x["id"],"type":x["type"],"routes":[{"way_ids":["ab"]}]}}))
 `
 	if err = os.WriteFile(filepath.Join(dir, "worker.py"), []byte(code), 0600); err != nil {
 		t.Fatal(err)

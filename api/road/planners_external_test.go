@@ -19,7 +19,12 @@ func TestExternalScenarioPlanners(t *testing.T) {
 			if e != nil {
 				t.Fatal(e)
 			}
-			x := c.Intersections[1].Position.X
+			var nodeID string
+			for key := range c.Intersections {
+				nodeID = key
+				break
+			}
+			x := c.Intersections[nodeID].Position.X
 			id := t.Name()
 			if e = algorithmapi.RegisterProcess(algorithmapi.Manifest{ID: id, Capability: cap, AlgorithmVersion: "1", ContractVersion: 1, Command: []string{python, filepath.Join(workerFolder(cap), cap+".py")}, Directory: dir, Timeout: 1500}); e != nil {
 				t.Fatal(e)
@@ -33,10 +38,10 @@ func TestExternalScenarioPlanners(t *testing.T) {
 			if e != nil {
 				t.Fatal(e)
 			}
-			if cap == "geometry" && g.Intersections[c.Intersections[1].ID].Position.X == x {
+			if cap == "geometry" && g.Intersections[nodeID].Position.X == x {
 				t.Fatal("geometry not applied")
 			}
-			if c.Intersections[1].Position.X != x {
+			if c.Intersections[nodeID].Position.X != x {
 				t.Fatal("input mutated")
 			}
 		})

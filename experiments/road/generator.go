@@ -5,7 +5,6 @@ import (
 	"fmt"
 	model "traffic/core/infrastructure/road"
 	"traffic/core/infrastructure/road/geometry"
-	"traffic/core/infrastructure/road/junction"
 	"traffic/core/utils/maths"
 )
 
@@ -14,10 +13,7 @@ import (
 func New() model.NetworkGenerator {
 	return func(ctx context.Context, c model.CityConfig) (model.CityConfig, error) {
 		c.Ways = append([]model.WayConfig(nil), c.Ways...)
-		nodes := map[string]junction.IntersectionConfig{}
-		for _, n := range c.Intersections {
-			nodes[n.ID] = n
-		}
+		nodes := c.Intersections
 		for i := range c.Ways {
 			if e := ctx.Err(); e != nil {
 				return c, e

@@ -10,8 +10,8 @@ import (
 
 // NewConnections supplies the same lane-continuity algorithm to offline city
 // assemblers, after all external approach roads have been attached.
-func NewConnections() func(context.Context, road.CityConfig) ([]junction.IntersectionConfig, error) {
-	return func(ctx context.Context, city road.CityConfig) ([]junction.IntersectionConfig, error) {
+func NewConnections() func(context.Context, road.CityConfig) (junction.IntersectionConfigs, error) {
+	return func(ctx context.Context, city road.CityConfig) (junction.IntersectionConfigs, error) {
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
@@ -31,16 +31,16 @@ func compileFlow(c *road.CityConfig) {
 		return false
 	}
 	for ni := range c.Intersections {
-		n := &c.Intersections[ni]
+		n := c.Intersections[ni]
 		if n.Interchange == "" || n.Traffic.Mode != "flow" {
 			continue
 		}
 		ins, outs := []road.WayConfig{}, []road.WayConfig{}
 		for _, w := range c.Ways {
-			if w.To == n.ID {
+			if w.To == ni {
 				ins = append(ins, w)
 			}
-			if w.From == n.ID {
+			if w.From == ni {
 				outs = append(outs, w)
 			}
 		}

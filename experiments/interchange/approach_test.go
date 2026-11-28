@@ -52,32 +52,32 @@ func TestSkewFacilityRoads(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			for _, n := range base.Nodes {
+			for id, n := range base.Nodes {
 				boundary := false
 				switch kind {
 				case "cloverleaf":
 					for k := 0; k < 4; k++ {
 						for _, end := range []string{"in", "out"} {
-							boundary = boundary || n.ID == fmt.Sprintf("site_D%d_%s", k, end)
+							boundary = boundary || id == fmt.Sprintf("site_D%d_%s", k, end)
 						}
 					}
 				case "diamond":
 					for _, side := range []string{"outbound", "inbound"} {
 						for _, end := range []string{"in", "out", "terminal"} {
-							boundary = boundary || n.ID == "site_"+side+"_"+end
+							boundary = boundary || id == "site_"+side+"_"+end
 						}
 					}
 				case "trumpet":
 					for _, arm := range []string{"W", "E", "S"} {
 						for _, end := range []string{"in", "out"} {
-							boundary = boundary || n.ID == "site_"+arm+"_"+end
+							boundary = boundary || id == "site_"+arm+"_"+end
 						}
 					}
 				}
 				if boundary {
 					p := n.Position
 					p.X += .12 * p.Y
-					in.Ports = append(in.Ports, contract.SpatialPort{ID: n.ID, PositionOnly: true, Position: p, Forward: v(1, 0), Up: maths.Vec3{Z: 1}})
+					in.Ports = append(in.Ports, contract.SpatialPort{ID: id, PositionOnly: true, Position: p, Forward: v(1, 0), Up: maths.Vec3{Z: 1}})
 				}
 			}
 			out, err := generate(context.Background(), in)

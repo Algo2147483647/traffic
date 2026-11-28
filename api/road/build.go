@@ -56,9 +56,11 @@ func BuildGraph(c domain.CityConfig) (*domain.Graph, error) {
 	if err := validateRoadInput(c); err != nil {
 		return nil, err
 	}
-	c.Intersections = append([]junction.IntersectionConfig(nil), c.Intersections...)
-	for i := range c.Intersections {
-		n := &c.Intersections[i]
+	original := c.Intersections
+	c.Intersections = make(junction.IntersectionConfigs, len(original))
+	for id, source := range original {
+		n := *source
+		c.Intersections[id] = &n
 		n.Traffic.Phases = append([]signals.TrafficPhaseConfig(nil), n.Traffic.Phases...)
 		for j := range n.Traffic.Phases {
 			p := &n.Traffic.Phases[j]
@@ -95,11 +97,11 @@ func validateRoadInput(c domain.CityConfig) error {
 	if len(c.Intersections) < 2 || len(c.Ways) == 0 {
 		return fmt.Errorf("road network requires nodes and directed ways")
 	}
-	for _, n := range c.Intersections {
-		if n.ID == "" || nodes[n.ID] || !n.Position.Finite() {
-			return fmt.Errorf("invalid or duplicate node %q", n.ID)
+	for id, n := range c.Intersections {
+		if id == "" || n == nil || !n.Position.Finite() {
+			return fmt.Errorf("invalid or duplicate node %q", id)
 		}
-		nodes[n.ID] = true
+		nodes[id] = true
 	}
 	for _, w := range c.Ways {
 		if ways[w.ID] || !nodes[w.From] || !nodes[w.To] || w.From == w.To || w.Lanes < 1 {

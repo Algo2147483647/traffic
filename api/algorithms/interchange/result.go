@@ -24,11 +24,11 @@ func Guard(generate Generator) Generator {
 		finite := func(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
 		nodes := map[string]bool{}
 		ways := map[string]road.WayConfig{}
-		for _, n := range out.Nodes {
-			if n.ID == "" || nodes[n.ID] || n.Interchange != in.ID || !finite(n.Position.X) || !finite(n.Position.Y) || !finite(n.Position.Z) {
-				return Result{}, fmt.Errorf("invalid interchange node %s", n.ID)
+		for id, n := range out.Nodes {
+			if id == "" || n == nil || n.Interchange != in.ID || !finite(n.Position.X) || !finite(n.Position.Y) || !finite(n.Position.Z) {
+				return Result{}, fmt.Errorf("invalid interchange node %s", id)
 			}
-			nodes[n.ID] = true
+			nodes[id] = true
 		}
 		for _, w := range out.Ways {
 			if e := roadapi.ValidateAlignment(w.Alignment); e != nil {
@@ -38,7 +38,7 @@ func Guard(generate Generator) Generator {
 				return Result{}, fmt.Errorf("invalid interchange way %s", w.ID)
 			}
 			if len(w.Alignment) == 0 {
-				return Result{}, fmt.Errorf("way %s must provide native alignment_3d", w.ID)
+				return Result{}, fmt.Errorf("way %s must provide native reference_line", w.ID)
 			}
 			if len(w.Alignment) > 0 {
 				path, e := road.CompilePath3D(w.Alignment, 2)

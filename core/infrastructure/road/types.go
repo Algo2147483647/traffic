@@ -10,7 +10,7 @@ import (
 
 type WayConfig struct {
 	CrossSections []CrossSection   `json:"cross_sections,omitempty"`
-	Alignment     []geometry.Curve `json:"alignment_3d,omitempty"`
+	Alignment     []geometry.Curve `json:"reference_line,omitempty"`
 	TripAccess    *bool            `json:"trip_access,omitempty"`
 	Role          string           `json:"role,omitempty"`
 	Geometry      string           `json:"geometry,omitempty"`
@@ -50,8 +50,12 @@ type LayoutMetrics struct {
 }
 
 type Interchange struct {
+	ID string `json:"id"`
+	InterchangeConfig
+}
+
+type InterchangeConfig struct {
 	Layout *LayoutMetrics     `json:"layout,omitempty"`
-	ID     string             `json:"id"`
 	Name   string             `json:"name"`
 	Type   string             `json:"type"`
 	Center maths.Vec3         `json:"center"`
@@ -67,7 +71,7 @@ type CityConfig struct {
 	GeometryAlgorithm  string                       `json:"geometry_algorithm,omitempty"`
 	PhaseAlgorithm     string                       `json:"phase_algorithm,omitempty"`
 	WorldUnitsPerKM    float64                      `json:"world_units_per_km"`
-	Interchanges       InterchangeConfigs           `json:"interchanges,omitempty"`
+	Interchanges       map[string]InterchangeConfig `json:"interchanges,omitempty"`
 	Name               string                       `json:"name"`
 	Description        string                       `json:"description"`
 	DrivingSide        string                       `json:"driving_side"`

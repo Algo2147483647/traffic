@@ -2,6 +2,8 @@
 package compile
 
 import (
+	"maps"
+	"slices"
 	road "traffic/core/infrastructure/road"
 	"traffic/core/infrastructure/road/junction"
 	"traffic/core/infrastructure/road/signals"
@@ -24,15 +26,18 @@ func BuildGraph(cfg road.CityConfig) (*road.Graph, error) {
 func (p Parser) Parse(cfg road.CityConfig, nodes map[string]*junction.Intersection) (*road.Graph, error) {
 	p.cfg, p.g = cfg, newGraph(cfg, nodes)
 	p.compileGraphWays().
-		compileRegions().parseTraffic().
-		finishGraph()
+		compileRegions().parseTraffic()
 	return p.g, p.err
 }
 
 func newGraph(cfg road.CityConfig, nodes map[string]*junction.Intersection) *road.Graph {
+	groups := make([]road.Interchange, 0, len(cfg.Interchanges))
+	for _, id := range slices.Sorted(maps.Keys(cfg.Interchanges)) {
+		groups = append(groups, road.Interchange{ID: id, InterchangeConfig: cfg.Interchanges[id]})
+	}
 	return &road.Graph{
 		WorldUnitsPerKM: cfg.WorldUnitsPerKM,
-		Interchanges:    cfg.Interchanges,
+		Interchanges:    groups,
 		Name:            cfg.Name,
 		Description:     cfg.Description,
 		DrivingSide:     cfg.DrivingSide,
@@ -51,8 +56,8 @@ func (parser *Parser) parseTraffic() *Parser {
 		return parser
 	}
 	inputs := map[string]signals.TrafficControlConfig{}
-	for _, n := range parser.cfg.Intersections {
-		inputs[n.ID] = n.Traffic
+	for id, n := range parser.cfg.Intersections {
+		inputs[id] = n.Traffic
 	}
 	parser.err = compileGraphTraffic(parser.g, inputs)
 	return parser

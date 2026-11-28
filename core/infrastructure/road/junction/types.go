@@ -8,7 +8,6 @@ import (
 
 type IntersectionConfig struct {
 	Interchange string     `json:"interchange,omitempty"`
-	ID          string     `json:"id"`
 	Name        string     `json:"name"`
 	Position    maths.Vec3 `json:"position"`
 
@@ -38,6 +37,7 @@ type Intersection struct {
 	Kind               string              `json:"kind"`
 
 	IntersectionConfig
+	ID             string                 `json:"id"`
 	Transform      maths.Matrix3          `json:"transform"`
 	Approaches     []Approach             `json:"approaches"`
 	TrafficControl signals.TrafficControl `json:"traffic_control"`
@@ -49,4 +49,14 @@ type SpatialConnection struct {
 	FromLane int             `json:"from_lane"`
 	ToLane   int             `json:"to_lane"`
 	Path     geometry.Path3D `json:"path"`
+}
+
+type IntersectionConfigs map[string]*IntersectionConfig
+
+func (nodes IntersectionConfigs) NewIntersections() map[string]*Intersection {
+	result := make(map[string]*Intersection, len(nodes))
+	for id, node := range nodes {
+		result[id] = &Intersection{ID: id, IntersectionConfig: *node}
+	}
+	return result
 }

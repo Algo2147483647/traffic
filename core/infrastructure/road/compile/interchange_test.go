@@ -67,7 +67,7 @@ func TestVec3DefinesRoadGeometry(t *testing.T) {
 	a, b := maths.Vec3{Z: 7}, maths.Vec3{X: 100, Z: 12}
 	cfg := CityConfig{DrivingSide: DrivingSideRight}
 	graph := &Graph{Ways: map[string]*Way{}, Intersections: map[string]*junction.Intersection{
-		"a": {IntersectionConfig: junction.IntersectionConfig{ID: "a", Position: a}}, "b": {IntersectionConfig: junction.IntersectionConfig{ID: "b", Position: b}},
+		"a": {ID: "a", IntersectionConfig: junction.IntersectionConfig{Position: a}}, "b": {ID: "b", IntersectionConfig: junction.IntersectionConfig{Position: b}},
 	}}
 	way, err := compileGraphWay(graph, cfg, WayConfig{ID: "ab", From: "a", To: "b", Alignment: []geometry.Curve{{Controls: []maths.Vec3{a, b}}}, Lanes: 1, LaneWidth: 3.5, Structure: "ground"}, map[utils.DirectedPair]bool{})
 	if err != nil {

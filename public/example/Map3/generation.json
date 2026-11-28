@@ -1176,7 +1176,7 @@
             "road_class": "arterial",
             "structure": "ground",
             "role": "mainline",
-            "alignment_3d": [
+            "reference_line": [
               {
                 "controls": [
                   {
@@ -1252,7 +1252,7 @@
             "road_class": "arterial",
             "structure": "ground",
             "role": "mainline",
-            "alignment_3d": [
+            "reference_line": [
               {
                 "controls": [
                   {
@@ -1328,7 +1328,7 @@
             "road_class": "arterial",
             "structure": "ground",
             "role": "mainline",
-            "alignment_3d": [
+            "reference_line": [
               {
                 "controls": [
                   {
@@ -1404,7 +1404,7 @@
             "road_class": "arterial",
             "structure": "ground",
             "role": "mainline",
-            "alignment_3d": [
+            "reference_line": [
               {
                 "controls": [
                   {
@@ -1480,7 +1480,7 @@
             "road_class": "arterial",
             "structure": "ramp",
             "role": "branch",
-            "alignment_3d": [
+            "reference_line": [
               {
                 "controls": [
                   {
@@ -1541,7 +1541,7 @@
             "road_class": "arterial",
             "structure": "ramp",
             "role": "branch",
-            "alignment_3d": [
+            "reference_line": [
               {
                 "controls": [
                   {
@@ -1602,7 +1602,7 @@
             "road_class": "arterial",
             "structure": "ground",
             "role": "mainline",
-            "alignment_3d": [
+            "reference_line": [
               {
                 "controls": [
                   {
@@ -1678,7 +1678,7 @@
             "road_class": "arterial",
             "structure": "ground",
             "role": "mainline",
-            "alignment_3d": [
+            "reference_line": [
               {
                 "controls": [
                   {
@@ -1754,7 +1754,7 @@
             "road_class": "arterial",
             "structure": "ground",
             "role": "mainline",
-            "alignment_3d": [
+            "reference_line": [
               {
                 "controls": [
                   {
@@ -1830,7 +1830,7 @@
             "road_class": "arterial",
             "structure": "ground",
             "role": "mainline",
-            "alignment_3d": [
+            "reference_line": [
               {
                 "controls": [
                   {
@@ -1906,7 +1906,7 @@
             "road_class": "arterial",
             "structure": "ramp",
             "role": "branch",
-            "alignment_3d": [
+            "reference_line": [
               {
                 "controls": [
                   {
@@ -1967,7 +1967,7 @@
             "road_class": "arterial",
             "structure": "ramp",
             "role": "branch",
-            "alignment_3d": [
+            "reference_line": [
               {
                 "controls": [
                   {
@@ -2028,7 +2028,7 @@
             "road_class": "arterial",
             "structure": "ground",
             "role": "mainline",
-            "alignment_3d": [
+            "reference_line": [
               {
                 "controls": [
                   {
@@ -2104,7 +2104,7 @@
             "road_class": "arterial",
             "structure": "ground",
             "role": "mainline",
-            "alignment_3d": [
+            "reference_line": [
               {
                 "controls": [
                   {
@@ -2180,7 +2180,7 @@
             "road_class": "arterial",
             "structure": "ground",
             "role": "mainline",
-            "alignment_3d": [
+            "reference_line": [
               {
                 "controls": [
                   {
@@ -2256,7 +2256,7 @@
             "road_class": "arterial",
             "structure": "ground",
             "role": "mainline",
-            "alignment_3d": [
+            "reference_line": [
               {
                 "controls": [
                   {
@@ -2332,7 +2332,7 @@
             "road_class": "arterial",
             "structure": "ramp",
             "role": "branch",
-            "alignment_3d": [
+            "reference_line": [
               {
                 "controls": [
                   {
@@ -2393,7 +2393,7 @@
             "road_class": "arterial",
             "structure": "ramp",
             "role": "branch",
-            "alignment_3d": [
+            "reference_line": [
               {
                 "controls": [
                   {
@@ -2454,7 +2454,7 @@
             "road_class": "arterial",
             "structure": "ground",
             "role": "mainline",
-            "alignment_3d": [
+            "reference_line": [
               {
                 "controls": [
                   {
@@ -2530,7 +2530,7 @@
             "road_class": "arterial",
             "structure": "ground",
             "role": "mainline",
-            "alignment_3d": [
+            "reference_line": [
               {
                 "controls": [
                   {
@@ -2606,7 +2606,7 @@
             "road_class": "arterial",
             "structure": "ground",
             "role": "mainline",
-            "alignment_3d": [
+            "reference_line": [
               {
                 "controls": [
                   {
@@ -2682,7 +2682,7 @@
             "road_class": "arterial",
             "structure": "ground",
             "role": "mainline",
-            "alignment_3d": [
+            "reference_line": [
               {
                 "controls": [
                   {
@@ -2758,7 +2758,7 @@
             "road_class": "arterial",
             "structure": "ramp",
             "role": "branch",
-            "alignment_3d": [
+            "reference_line": [
               {
                 "controls": [
                   {
@@ -2819,7 +2819,7 @@
             "road_class": "arterial",
             "structure": "ramp",
             "role": "branch",
-            "alignment_3d": [
+            "reference_line": [
               {
                 "controls": [
                   {

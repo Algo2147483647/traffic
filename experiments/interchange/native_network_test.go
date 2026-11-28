@@ -18,9 +18,9 @@ func nativeLegacyCity(t *testing.T) road.CityConfig {
 	}
 	for _, in := range legacyInputs(t) {
 		members := map[string]bool{}
-		for _, n := range c.Intersections {
+		for nodeID, n := range c.Intersections {
 			if n.Interchange == in.ID {
-				members[n.ID] = true
+				members[nodeID] = true
 			}
 		}
 		for _, w := range c.Ways {
@@ -32,13 +32,16 @@ func nativeLegacyCity(t *testing.T) road.CityConfig {
 		if e != nil {
 			t.Fatal(e)
 		}
-		nodes := []junction.IntersectionConfig{}
-		for _, n := range c.Intersections {
-			if !members[n.ID] {
-				nodes = append(nodes, n)
+		nodes := junction.IntersectionConfigs{}
+		for nodeID, n := range c.Intersections {
+			if !members[nodeID] {
+				nodes[nodeID] = n
 			}
 		}
-		c.Intersections = append(nodes, out.Nodes...)
+		for id, node := range out.Nodes {
+			nodes[id] = node
+		}
+		c.Intersections = nodes
 		ways := []road.WayConfig{}
 		for _, w := range c.Ways {
 			if !(members[w.From] && members[w.To]) {

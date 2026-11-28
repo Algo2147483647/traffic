@@ -75,7 +75,7 @@ func TestFacilitySelectionAndTypeIndependence(t *testing.T) {
 		if in.Type != "custom-three-arm" {
 			t.Fatal("selection wrong", in.Type)
 		}
-		return contract.Result{GeometryVersion: "test-1", Interchange: road.Interchange{ID: in.ID, Type: in.Type, Center: in.Center}, Nodes: []junction.IntersectionConfig{{ID: "a", Interchange: in.ID}, {ID: "b", Position: maths.Vec3{X: 20}, Interchange: in.ID}}, Ways: []road.WayConfig{{ID: "ab", From: "a", To: "b", Lanes: 1, LaneWidth: 3.5, Alignment: []geometry.Curve{{Controls: []maths.Vec3{{}, {X: 20}}}}}}}, nil
+		return contract.Result{GeometryVersion: "test-1", Interchange: road.Interchange{ID: in.ID, InterchangeConfig: road.InterchangeConfig{Type: in.Type, Center: in.Center}}, Nodes: junction.IntersectionConfigs{"a": {Interchange: in.ID}, "b": {Position: maths.Vec3{X: 20}, Interchange: in.ID}}, Ways: []road.WayConfig{{ID: "ab", From: "a", To: "b", Lanes: 1, LaneWidth: 3.5, Alignment: []geometry.Curve{{Controls: []maths.Vec3{{}, {X: 20}}}}}}}, nil
 	}
 	spec := network.Facility{Design: contract.Input{ID: "facility"}, Selection: &network.Selection{Approaches: []maths.Vec3{{X: 1}, {X: -1}, {Y: 1}}, Choices: []network.Choice{{Type: "custom-three-arm", ApproachCount: 3}, {Type: "custom-four-arm", ApproachCount: 4}}}}
 	r := network.Request{Plan: network.Plan{Schema: network.Schema, Steps: []network.Step{{ID: "facility", Capability: "interchange", Input: raw(t, spec)}}}}

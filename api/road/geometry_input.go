@@ -10,7 +10,7 @@ import (
 
 func ValidateAlignment(curves []geometry.Curve) error {
 	if len(curves) == 0 {
-		return fmt.Errorf("alignment_3d is required")
+		return fmt.Errorf("reference_line is required")
 	}
 	for _, c := range curves {
 		if len(c.Controls) < 2 || len(c.Controls) > 6 || !maths.Finite(c.BankStart) || !maths.Finite(c.BankEnd) {
@@ -48,10 +48,10 @@ func validateGeometryInput(c domain.CityConfig) error {
 			}
 		}
 	}
-	for _, facility := range c.Interchanges {
+	for groupID, facility := range c.Interchanges {
 		for _, route := range facility.Routes {
 			if len(route.WayIDs) == 0 {
-				return fmt.Errorf("interchange %s has empty route", facility.ID)
+				return fmt.Errorf("interchange %s has empty route", groupID)
 			}
 			var previous domain.WayConfig
 			for i, id := range route.WayIDs {

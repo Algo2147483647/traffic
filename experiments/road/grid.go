@@ -3,6 +3,7 @@ package road
 import (
 	"context"
 	"fmt"
+	"maps"
 	"math"
 	"traffic/core/algorithms"
 	road "traffic/core/infrastructure/road"
@@ -24,9 +25,9 @@ func NewGrid() network.Capability {
 		if !p.Origin.Finite() || !p.AxisX.Finite() || !p.AxisY.Finite() || math.Abs(p.AxisX.Length()-1) > 1e-6 || math.Abs(p.AxisY.Length()-1) > 1e-6 || math.Abs(p.AxisX.Dot(p.AxisY)) > 1e-6 {
 			return c, fmt.Errorf("grid needs an orthonormal spatial frame")
 		}
-		occupied := map[string]bool{}
-		for _, n := range c.Intersections {
-			occupied[n.ID] = true
+		c.Intersections = maps.Clone(c.Intersections)
+		if c.Intersections == nil {
+			c.Intersections = make(junction.IntersectionConfigs)
 		}
 		id := func(x, y int) string { return fmt.Sprintf("%s:%d:%d", p.Prefix, x, y) }
 		point := func(x, y int) maths.Vec3 {
@@ -38,11 +39,11 @@ func NewGrid() network.Capability {
 					return c, err
 				}
 				name := id(x, y)
-				if occupied[name] {
+				if c.Intersections[name] != nil {
 					return c, fmt.Errorf("grid node collision %s", name)
 				}
 				v := point(x, y)
-				c.Intersections = append(c.Intersections, junction.IntersectionConfig{ID: name, Name: name, Position: v})
+				c.Intersections[name] = &junction.IntersectionConfig{Name: name, Position: v}
 				for _, d := range [][2]int{{1, 0}, {0, 1}} {
 					xx, yy := x+d[0], y+d[1]
 					if xx >= p.Columns || yy >= p.Rows {

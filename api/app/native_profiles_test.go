@@ -33,18 +33,18 @@ func TestNativeProfilesRuntime(t *testing.T) {
 	profiles["trumpet"]["deck_height"] = profiles["cloverleaf"]["deck_height"]
 
 	plan := network.Plan{Schema: network.Schema}
-	for _, g := range city.Interchanges {
+	for groupID, g := range city.Interchanges {
 		params := map[string]float64{}
 		for k, v := range profiles[g.Type] {
 			params[k] = v
 		}
-		params["rotation_radians"] = map[string]float64{"N": 0, "S": math.Pi, "W": -math.Pi / 2, "E": math.Pi / 2}[g.ID]
-		spec := network.Facility{Design: contract.Input{ID: g.ID, Type: g.Type, Center: g.Center, Conditions: legacyFixtureConditions(params)}}
+		params["rotation_radians"] = map[string]float64{"N": 0, "S": math.Pi, "W": -math.Pi / 2, "E": math.Pi / 2}[groupID]
+		spec := network.Facility{Design: contract.Input{ID: groupID, Type: g.Type, Center: g.Center, Conditions: legacyFixtureConditions(params)}}
 		members := map[string]bool{}
-		for _, n := range city.Intersections {
-			if n.Interchange == g.ID {
-				members[n.ID] = true
-				spec.ReplaceNodes = append(spec.ReplaceNodes, n.ID)
+		for nodeID, n := range city.Intersections {
+			if n.Interchange == groupID {
+				members[nodeID] = true
+				spec.ReplaceNodes = append(spec.ReplaceNodes, nodeID)
 			}
 		}
 		for _, w := range city.Ways {
@@ -55,7 +55,7 @@ func TestNativeProfilesRuntime(t *testing.T) {
 			}
 		}
 		raw, _ := json.Marshal(spec)
-		plan.Steps = append(plan.Steps, network.Step{ID: g.ID, Capability: "interchange", Input: raw})
+		plan.Steps = append(plan.Steps, network.Step{ID: groupID, Capability: "interchange", Input: raw})
 	}
 	data, _ = json.Marshal(plan)
 	actual, err := generateRoadDesign(context.Background(), data, city, native.NewDesign())

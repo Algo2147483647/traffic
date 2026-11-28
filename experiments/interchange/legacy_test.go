@@ -10,7 +10,6 @@ import (
 	roadapi "traffic/api/road"
 	road "traffic/core/infrastructure/road"
 	contract "traffic/core/infrastructure/road/interchange"
-	"traffic/core/infrastructure/road/junction"
 	"traffic/core/infrastructure/road/signals"
 	"traffic/core/utils/maths"
 )
@@ -49,17 +48,11 @@ func TestNativeTopologyParity(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	nodes := map[string]junction.IntersectionConfig{}
+	nodes := city.Intersections
 	ways := map[string]road.WayConfig{}
-	groups := map[string]road.Interchange{}
-	for _, n := range city.Intersections {
-		nodes[n.ID] = n
-	}
+	groups := city.Interchanges
 	for _, w := range city.Ways {
 		ways[w.ID] = w
-	}
-	for _, g := range city.Interchanges {
-		groups[g.ID] = g
 	}
 	for _, in := range legacyInputs(t) {
 		t.Run(in.ID, func(t *testing.T) {
@@ -90,10 +83,10 @@ func TestNativeTopologyParity(t *testing.T) {
 			if len(out.Nodes) != wantNodes || len(out.Ways) != wantWays {
 				t.Fatal("facility count mismatch")
 			}
-			for _, n := range out.Nodes {
-				o := nodes[n.ID]
+			for id, n := range out.Nodes {
+				o := nodes[id]
 				if n.Position.Sub(o.Position).Length() > 1e-5 || n.Position.Z != o.Position.Z {
-					t.Fatalf("node mismatch %s", n.ID)
+					t.Fatalf("node mismatch %s", id)
 				}
 				movements := func(cs []signals.TrafficMovementConfig) map[string][]signals.LaneConnectionConfig {
 					m := map[string][]signals.LaneConnectionConfig{}
@@ -103,7 +96,7 @@ func TestNativeTopologyParity(t *testing.T) {
 					return m
 				}
 				if !reflect.DeepEqual(movements(n.Traffic.Connections), movements(o.Traffic.Connections)) {
-					t.Fatalf("lane connection mismatch %s", n.ID)
+					t.Fatalf("lane connection mismatch %s", id)
 				}
 			}
 			for _, w := range out.Ways {

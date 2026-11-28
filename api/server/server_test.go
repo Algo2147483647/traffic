@@ -24,7 +24,7 @@ func testHandler(t *testing.T) http.Handler {
 	graph, err := roadapi.BuildGraph(model.CityConfig{
 		Name: "API City", Bounds: config.Bounds{MaxX: 100, MaxY: 100},
 		Simulation:    config.SimulationConfig{People: 2},
-		Intersections: []junction.IntersectionConfig{{ID: "A", Position: maths.Vec3{X: 10, Y: 50}}, {ID: "B", Position: maths.Vec3{X: 90, Y: 50}}},
+		Intersections: junction.IntersectionConfigs{"A": {Position: maths.Vec3{X: 10, Y: 50}}, "B": {Position: maths.Vec3{X: 90, Y: 50}}},
 		Ways:          []model.WayConfig{{ID: "AB", From: "A", To: "B", Lanes: 2}},
 	})
 	if err != nil {
@@ -82,7 +82,7 @@ func TestMapPresetSwitch(t *testing.T) {
 		t.Helper()
 		graph, err := roadapi.BuildGraph(model.CityConfig{
 			Name: name, Bounds: config.Bounds{MaxX: 100, MaxY: 100}, Simulation: config.SimulationConfig{People: people},
-			Intersections: []junction.IntersectionConfig{{ID: "A", Position: maths.Vec3{X: 10, Y: 50}}, {ID: "B", Position: maths.Vec3{X: 90, Y: 50}}},
+			Intersections: junction.IntersectionConfigs{"A": {Position: maths.Vec3{X: 10, Y: 50}}, "B": {Position: maths.Vec3{X: 90, Y: 50}}},
 			Ways:          []model.WayConfig{{ID: "AB", From: "A", To: "B", Lanes: 2}},
 		})
 		if err != nil {

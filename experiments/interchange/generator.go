@@ -81,7 +81,8 @@ func buildLayout() func(context.Context, layoutInput) (contract.Result, error) {
 			in.Ports[i].Position.Z -= zOrigin
 		}
 		b := builder{in: in, nodes: map[string]junction.IntersectionConfig{}}
-		b.out.Interchange = road.Interchange{ID: in.ID, Type: in.Type, Center: in.Center}
+		b.out.Nodes = make(junction.IntersectionConfigs)
+		b.out.Interchange = road.Interchange{ID: in.ID, InterchangeConfig: road.InterchangeConfig{Type: in.Type, Center: in.Center}}
 		switch in.Type {
 		case "stack":
 			b.stack()
@@ -123,12 +124,12 @@ type builder struct {
 }
 
 func (b *builder) node(id string, p maths.Vec3, z float64, flow bool) string {
-	n := junction.IntersectionConfig{ID: id, Name: id, Position: maths.Vec3{X: p.X, Y: p.Y, Z: z}, Interchange: b.in.ID}
+	n := junction.IntersectionConfig{Name: id, Position: maths.Vec3{X: p.X, Y: p.Y, Z: z}, Interchange: b.in.ID}
 	if flow {
 		n.Traffic.Mode = "flow"
 	}
 	b.nodes[id] = n
-	b.out.Nodes = append(b.out.Nodes, n)
+	b.out.Nodes[id] = &n
 	return id
 }
 func (b *builder) way(a, c string, lanes int, role string) string {

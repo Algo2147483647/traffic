@@ -25,8 +25,8 @@ func TestRegionSurfaceIndependentOfTrafficPhases(t *testing.T) {
 		t.Fatal(e)
 	}
 	for i := range c.Intersections {
-		n := &c.Intersections[i]
-		phases := append([]signals.TrafficPhaseConfig(nil), first.Intersections[n.ID].TrafficControl.Phases...)
+		n := c.Intersections[i]
+		phases := append([]signals.TrafficPhaseConfig(nil), first.Intersections[i].TrafficControl.Phases...)
 		for a, b := 0, len(phases)-1; a < b; a, b = a+1, b-1 {
 			phases[a], phases[b] = phases[b], phases[a]
 		}

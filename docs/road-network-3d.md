@@ -1,10 +1,12 @@
 # 全路网三维 JSON 标准
 
+[道路参考线与横断面交互图](road-parameters.html)
+
 ## 已执行范围
 
 Map3 的 796 条道路全部使用原生 XYZ 控制点。节点 JSON 位置为 `position: {x,y,z}`，米制、Z 向上，X/Y 保持项目原坐标方向。版本为 `schema_version: "road-network-3d/v1"`。
 
-新格式禁止节点独立 `elevation` 和道路 `points`，每条道路必须提供非空 `alignment_3d`。控制点必须显式提供 x/y/z，缺失不能当作 0。地面道路的高度可以非零，layer 只表示逻辑层级，不是高程约束。
+新格式禁止节点独立 `elevation` 和道路 `points`，每条道路必须提供非空 `reference_line`。控制点必须显式提供 x/y/z，缺失不能当作 0。地面道路的高度可以非零，layer 只表示逻辑层级，不是高程约束。
 
 ```json
 {
@@ -17,7 +19,7 @@ Map3 的 796 条道路全部使用原生 XYZ 控制点。节点 JSON 位置为 `
   "ways": [{
     "id":"A_B", "from":"A", "to":"B", "lanes":2,
     "lane_width":3.5, "speed_limit":16.67,
-    "alignment_3d":[{
+    "reference_line":[{
       "controls":[{"x":0,"y":0,"z":12},{"x":100,"y":0,"z":12}],
       "bank_start":0,"bank_end":0
     }]

@@ -66,7 +66,7 @@ func driveProfileMovements(t *testing.T, spatial bool) {
 		if e = json.Unmarshal(data, &profiles); e != nil {
 			t.Fatal(e)
 		}
-		for _, g := range c.Interchanges {
+		for groupID, g := range c.Interchanges {
 			params := map[string]float64{}
 			source := profiles.Cloverleaf
 			if g.Type == "trumpet" {
@@ -77,11 +77,11 @@ func driveProfileMovements(t *testing.T, spatial bool) {
 			}
 			params["lane_width"] = profiles.Cloverleaf["lane_width"]
 			params["deck_height"] = profiles.Cloverleaf["deck_height"]
-			params["rotation_radians"] = map[string]float64{"N": 0, "S": math.Pi, "W": -math.Pi / 2, "E": math.Pi / 2}[g.ID]
+			params["rotation_radians"] = map[string]float64{"N": 0, "S": math.Pi, "W": -math.Pi / 2, "E": math.Pi / 2}[groupID]
 			members := map[string]bool{}
-			for _, n := range c.Intersections {
-				if n.Interchange == g.ID {
-					members[n.ID] = true
+			for nodeID, n := range c.Intersections {
+				if n.Interchange == groupID {
+					members[nodeID] = true
 				}
 			}
 			boundary := []model.WayConfig{}
@@ -90,17 +90,20 @@ func driveProfileMovements(t *testing.T, spatial bool) {
 					boundary = append(boundary, w)
 				}
 			}
-			result, e := contract.Generate(context.Background(), native.New(), contract.Input{ID: g.ID, Type: g.Type, Center: g.Center, Conditions: legacyFixtureConditions(params), BoundaryWays: boundary})
+			result, e := contract.Generate(context.Background(), native.New(), contract.Input{ID: groupID, Type: g.Type, Center: g.Center, Conditions: legacyFixtureConditions(params), BoundaryWays: boundary})
 			if e != nil {
 				t.Fatal(e)
 			}
-			nodes := []junction.IntersectionConfig{}
-			for _, n := range c.Intersections {
-				if !members[n.ID] {
-					nodes = append(nodes, n)
+			nodes := junction.IntersectionConfigs{}
+			for nodeID, n := range c.Intersections {
+				if !members[nodeID] {
+					nodes[nodeID] = n
 				}
 			}
-			c.Intersections = append(nodes, result.Nodes...)
+			for id, node := range result.Nodes {
+				nodes[id] = node
+			}
+			c.Intersections = nodes
 			ways := []model.WayConfig{}
 			for _, w := range c.Ways {
 				if !(members[w.From] && members[w.To]) {

@@ -24,9 +24,9 @@ func driveMap3Group(t *testing.T, target string, spatial ...bool) {
 	}
 	if len(spatial) > 0 && spatial[0] {
 		members := map[string]bool{}
-		for _, n := range c.Intersections {
+		for nodeID, n := range c.Intersections {
 			if n.Interchange == target {
-				members[n.ID] = true
+				members[nodeID] = true
 			}
 		}
 		boundary := []model.WayConfig{}
@@ -46,13 +46,16 @@ func driveMap3Group(t *testing.T, target string, spatial ...bool) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		nodes := []junction.IntersectionConfig{}
-		for _, n := range c.Intersections {
-			if !members[n.ID] {
-				nodes = append(nodes, n)
+		nodes := junction.IntersectionConfigs{}
+		for nodeID, n := range c.Intersections {
+			if !members[nodeID] {
+				nodes[nodeID] = n
 			}
 		}
-		c.Intersections = append(nodes, result.Nodes...)
+		for id, node := range result.Nodes {
+			nodes[id] = node
+		}
+		c.Intersections = nodes
 		ways := []model.WayConfig{}
 		for _, w := range c.Ways {
 			if !(members[w.From] && members[w.To]) || (target != "STACK" && w.Role == "") {
@@ -64,9 +67,9 @@ func driveMap3Group(t *testing.T, target string, spatial ...bool) {
 	c.Simulation.People = 0
 	ids := map[string]bool{}
 	central := map[string]bool{}
-	for _, n := range c.Intersections {
+	for nodeID, n := range c.Intersections {
 		if n.Interchange == target {
-			central[n.ID] = true
+			central[nodeID] = true
 		}
 	}
 	for _, w := range c.Ways {
@@ -75,21 +78,21 @@ func driveMap3Group(t *testing.T, target string, spatial ...bool) {
 			ids[w.To] = true
 		}
 	}
-	for _, group := range c.Interchanges {
-		if group.ID == target {
-			c.Interchanges = []model.Interchange{group}
+	for groupID, group := range c.Interchanges {
+		if groupID == target {
+			c.Interchanges = map[string]model.InterchangeConfig{groupID: group}
 			break
 		}
 	}
-	keptNodes := c.Intersections[:0]
-	for _, n := range c.Intersections {
-		if ids[n.ID] || n.ID == "G1000_1000" || n.ID == "G2000_1000" {
+	keptNodes := junction.IntersectionConfigs{}
+	for nodeID, n := range c.Intersections {
+		if ids[nodeID] || nodeID == "G1000_1000" || nodeID == "G2000_1000" {
 			if n.Interchange != target {
 				n.Interchange = ""
 				n.Traffic = signals.TrafficControlConfig{}
 			}
-			keptNodes = append(keptNodes, n)
-			ids[n.ID] = true
+			keptNodes[nodeID] = n
+			ids[nodeID] = true
 		}
 	}
 	c.Intersections = keptNodes

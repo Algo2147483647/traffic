@@ -47,12 +47,12 @@ type DesignConditions struct {
 }
 
 type Result struct {
-	SolvedLayout    map[string]float64            `json:"solved_layout,omitempty"`
-	Layout          *road.LayoutMetrics           `json:"layout,omitempty"`
-	GeometryVersion string                        `json:"geometry_version,omitempty"`
-	Nodes           []junction.IntersectionConfig `json:"nodes"`
-	Ways            []road.WayConfig              `json:"ways"`
-	Interchange     road.Interchange              `json:"interchange"`
+	SolvedLayout    map[string]float64           `json:"solved_layout,omitempty"`
+	Layout          *road.LayoutMetrics          `json:"layout,omitempty"`
+	GeometryVersion string                       `json:"geometry_version,omitempty"`
+	Nodes           junction.IntersectionConfigs `json:"nodes"`
+	Ways            []road.WayConfig             `json:"ways"`
+	Interchange     road.Interchange             `json:"interchange"`
 }
 
 // Generate detaches input and rejects malformed local graphs before assembly.
