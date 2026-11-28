@@ -39,7 +39,7 @@ func TestNativeProfilesRuntime(t *testing.T) {
 			params[k] = v
 		}
 		params["rotation_radians"] = map[string]float64{"N": 0, "S": math.Pi, "W": -math.Pi / 2, "E": math.Pi / 2}[g.ID]
-		spec := network.Facility{Design: contract.Input{ID: g.ID, Type: g.Type, Center: g.Center, Parameters: params}}
+		spec := network.Facility{Design: contract.Input{ID: g.ID, Type: g.Type, Center: g.Center, Conditions: legacyFixtureConditions(params)}}
 		members := map[string]bool{}
 		for _, n := range city.Intersections {
 			if n.Interchange == g.ID {

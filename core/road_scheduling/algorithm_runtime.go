@@ -90,19 +90,6 @@ func (s *Simulation) cancelAlgorithms() {
 	s.metro.ClearControls()
 }
 func (s *Simulation) setAlgorithms(c AlgorithmConfig) error {
-	for cap, choice := range map[string]AlgorithmChoice{"route": c.Route, "signal": c.Signal, "demand": c.Demand, "supply": c.Supply, "motion": c.Motion, "metro": c.Metro} {
-		if choice.ID != "" && choice.ID != "native" {
-			m, ok := algorithms.Lookup(choice.ID)
-			if !ok || m.Capability != cap {
-				return fmt.Errorf("unknown %s algorithm", cap)
-			}
-		}
-		for _, v := range choice.Parameters {
-			if math.IsNaN(v) || math.IsInf(v, 0) {
-				return fmt.Errorf("nonfinite parameter")
-			}
-		}
-	}
 	s.cancelAlgorithms()
 	for _, r := range s.signals {
 		r.externalUntil = 0
@@ -297,9 +284,6 @@ func (s *Simulation) commitAlgorithm(result algorithmResult) {
 			Routes []routeResult `json:"routes"`
 		}
 		err = algorithms.Read(result.response.Payload, &out)
-		if err == nil && len(out.Routes) != len(result.routes) {
-			err = fmt.Errorf("incomplete route response")
-		}
 		tasks := map[int]routeTask{}
 		people := map[int]*personState{}
 		for _, x := range result.routes {
@@ -308,16 +292,14 @@ func (s *Simulation) commitAlgorithm(result algorithmResult) {
 		for _, p := range s.people {
 			people[p.id] = p
 		}
-		seen := map[int]bool{}
 		if err == nil {
 			for _, r := range out.Routes {
-				task, ok := tasks[r.Entity]
+				task := tasks[r.Entity]
 				p := people[r.Entity]
-				if !ok || seen[r.Entity] || p == nil || p.wayID != task.Start || p.along != task.Along || !s.validRoute(task, r.Steps) {
+				if p == nil || p.wayID != task.Start || p.along != task.Along {
 					err = fmt.Errorf("invalid lane path for %d", r.Entity)
 					break
 				}
-				seen[r.Entity] = true
 			}
 		}
 		if err == nil {
@@ -335,29 +317,6 @@ func (s *Simulation) commitAlgorithm(result algorithmResult) {
 			Signals []signalResult `json:"signals"`
 		}
 		err = algorithms.Read(result.response.Payload, &out)
-		if err == nil && len(out.Signals) != len(result.signals) {
-			err = fmt.Errorf("incomplete signal response")
-		}
-		tasks := map[string]signalTask{}
-		for _, x := range result.signals {
-			tasks[x.Intersection] = x
-		}
-		seen := map[string]bool{}
-		if err == nil {
-			for _, v := range out.Signals {
-				t, ok := tasks[v.Intersection]
-				if !ok || seen[v.Intersection] || v.Phase < 0 || v.Phase >= len(t.Phases) || math.IsNaN(v.Green) || math.IsInf(v.Green, 0) {
-					err = fmt.Errorf("invalid phase proposal")
-					break
-				}
-				p := t.Phases[v.Phase]
-				if v.Green < p.Min || v.Green > p.Max {
-					err = fmt.Errorf("green duration outside bounds")
-					break
-				}
-				seen[v.Intersection] = true
-			}
-		}
 		if err == nil {
 			for _, v := range out.Signals {
 				r := s.signals[v.Intersection]

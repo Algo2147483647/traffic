@@ -2,7 +2,6 @@ package metroscheduling
 
 import (
 	"fmt"
-	"math"
 )
 
 // Control proposes a short-lived speed ceiling and earliest departure time.
@@ -24,13 +23,11 @@ func (r *Runtime) ApplyControls(controls []Control) error {
 			trains[t.ID] = t
 		}
 	}
-	seen := map[int]bool{}
 	for _, v := range controls {
 		owner := owners[v.Train]
-		if owner == nil || seen[v.Train] || math.IsNaN(v.Speed) || math.IsInf(v.Speed, 0) || v.Speed < 0 || v.Speed > owner.config.MaxSpeed/3.6 || math.IsNaN(v.DepartAfter) || math.IsInf(v.DepartAfter, 0) || v.DepartAfter < r.time || v.DepartAfter > r.time+5 {
-			return fmt.Errorf("invalid train control")
+		if owner == nil || v.DepartAfter < r.time {
+			return fmt.Errorf("train control state changed")
 		}
-		seen[v.Train] = true
 	}
 	for _, v := range controls {
 		t := trains[v.Train]

@@ -74,7 +74,27 @@ func BuildGraph(c domain.CityConfig) (*domain.Graph, error) {
 		}
 	}
 	c.TaxiDefaults = config.DefaultTaxiConfig()
-	return domain.BuildGraph(c)
+	c.RegionGenerator = GuardRegions(c.RegionGenerator)
+	g, e := domain.CompileGeometry(c)
+	if e != nil {
+		return nil, e
+	}
+	if e = acceptCrossSectionCoverage(g); e != nil {
+		return nil, e
+	}
+	if e = prepareTraffic(g, &c); e != nil {
+		return nil, e
+	}
+	if e = domain.CompileTraffic(g, c); e != nil {
+		return nil, e
+	}
+	if e = acceptTraffic(g); e != nil {
+		return nil, e
+	}
+	if e = domain.FinishGraph(g, c.SpatialConstraints); e != nil {
+		return nil, e
+	}
+	return g, nil
 }
 
 func validateRoadInput(c domain.CityConfig) error {
@@ -95,5 +115,5 @@ func validateRoadInput(c domain.CityConfig) error {
 		}
 		ways[w.ID] = true
 	}
-	return nil
+	return validateGeometryInput(c)
 }

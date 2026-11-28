@@ -3,46 +3,98 @@ package model
 import (
 	"context"
 	"fmt"
+	"math"
 	"sort"
 	"traffic/core/utils/maths"
 )
 
+func newGraph(cfg CityConfig) *Graph {
+	return &Graph{
+		TaxiDefaults:    cfg.TaxiDefaults,
+		WorldUnitsPerKM: cfg.WorldUnitsPerKM,
+		Interchanges:    cfg.Interchanges,
+		Name:            cfg.Name,
+		Description:     cfg.Description,
+		DrivingSide:     cfg.DrivingSide,
+		MovementRules:   cfg.MovementRules,
+		Bounds:          cfg.Bounds,
+		Simulation:      cfg.Simulation,
+		Intersections:   make(map[string]*Intersection, len(cfg.Intersections)),
+		Ways:            make(map[string]*Way, len(cfg.Ways)),
+		Outgoing:        make(map[string][]*Way),
+		Incoming:        make(map[string][]*Way),
+	}
+
+}
+
 // BuildGraph compiles a private candidate. A topology version is assigned only
 // after all geometry and traffic validations succeed.
 func BuildGraph(cfg CityConfig) (*Graph, error) {
-	graph := newGraph(cfg)
-	trafficInputs, err := compileGraphNodes(graph, cfg)
-	if err != nil {
-		return nil, err
+	g, e := CompileGeometry(cfg)
+	if e != nil {
+		return nil, e
 	}
-	if err = compileGraphWays(graph, cfg); err != nil {
-		return nil, err
+	if e = CompileTraffic(g, cfg); e != nil {
+		return nil, e
 	}
-	// Physical mouths and trims must exist before planning traffic movements.
-	if err = compileRegions(graph, cfg.RegionGenerator); err != nil {
-		return nil, err
+	if e = FinishGraph(g, cfg.SpatialConstraints); e != nil {
+		return nil, e
 	}
-	if err = compileGraphTraffic(graph, trafficInputs); err != nil {
-		return nil, err
+	return g, nil
+}
+
+// CompileGeometry prepares immutable cross sections and junction mouths before
+// any lane connectivity is derived. The API accepts explicit traffic next.
+func CompileGeometry(cfg CityConfig) (*Graph, error) {
+	g := newGraph(cfg)
+	if _, e := compileGraphNodes(g, cfg); e != nil {
+		return nil, e
 	}
-	if err = validateInterchangeRoutes(graph); err != nil {
-		return nil, err
+	if e := compileGraphWays(g, cfg); e != nil {
+		return nil, e
 	}
-	sort.Slice(graph.Edges, func(i, j int) bool { return graph.Edges[i].WayID < graph.Edges[j].WayID })
-	if err = validateMovementLaneAccess(graph); err != nil {
-		return nil, err
+	if e := compileRegions(g, cfg.RegionGenerator); e != nil {
+		return nil, e
 	}
-	if err = compileSpatialConnections(graph); err != nil {
-		return nil, err
+	return g, nil
+}
+
+func compileGraphNodes(graph *Graph, cfg CityConfig) (map[string]TrafficControlConfig, error) {
+	trafficInputs := make(map[string]TrafficControlConfig, len(cfg.Intersections))
+	for _, intersection := range cfg.Intersections {
+		angle := intersection.Rotation * math.Pi / 180
+		tangent := Vec3{X: math.Cos(angle), Y: math.Sin(angle)}
+		graph.Intersections[intersection.ID] = &Intersection{
+			ID: intersection.ID, Name: intersection.Name, Position: intersection.Position,
+			Layer: intersection.Layer, Interchange: intersection.Interchange,
+			Transform: maths.Transform(intersection.Position, tangent),
+		}
+		trafficInputs[intersection.ID] = intersection.Traffic
 	}
-	for _, w := range graph.Ways {
+
+	return trafficInputs, nil
+}
+
+func CompileTraffic(g *Graph, cfg CityConfig) error {
+	inputs := map[string]TrafficControlConfig{}
+	for _, n := range cfg.Intersections {
+		inputs[n.ID] = n.Traffic
+	}
+	return compileGraphTraffic(g, inputs)
+}
+func FinishGraph(g *Graph, constraints SpatialConstraints) error {
+	sort.Slice(g.Edges, func(i, j int) bool { return g.Edges[i].WayID < g.Edges[j].WayID })
+	if e := compileSpatialConnections(g); e != nil {
+		return e
+	}
+	for _, w := range g.Ways {
 		w.geometrySealed = true
 	}
-	if err = auditGraphGeometry(graph, cfg.SpatialConstraints); err != nil {
-		return nil, err
+	if e := auditGraphGeometry(g, constraints); e != nil {
+		return e
 	}
-	graph.version = nextTopology.Add(1)
-	return graph, nil
+	g.version = nextTopology.Add(1)
+	return nil
 }
 
 func buildTrafficControl(intersection *Intersection, input TrafficControlConfig, incoming, outgoing []*Way, rules MovementRulesConfig, drivingSide string, intersectionRadius float64) (TrafficControl, error) {

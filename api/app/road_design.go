@@ -20,12 +20,12 @@ func LoadCityConfig(path string) (road.CityConfig, error) {
 	}
 	data, err := os.ReadFile(filepath.Join(filepath.Dir(path), "generation.json"))
 	if os.IsNotExist(err) {
-		return generateRoadDesign(context.Background(), nil, city, native.NewDesign())
+		return generateRoadDesign(context.Background(), nil, city, native.NewDesignWith(cachedInterchanges()))
 	}
 	if err != nil {
 		return city, err
 	}
-	return generateRoadDesign(context.Background(), data, city, native.NewDesign())
+	return generateRoadDesign(context.Background(), data, city, native.NewDesignWith(cachedInterchanges()))
 }
 func generateRoadDesign(ctx context.Context, data []byte, city road.CityConfig, g network.Generator) (road.CityConfig, error) {
 	if len(data) == 0 {

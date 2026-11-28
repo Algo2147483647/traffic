@@ -1,7 +1,6 @@
 package contract
 
 import (
-	"fmt"
 	"traffic/core/foundation"
 )
 
@@ -34,11 +33,4 @@ type Response struct {
 	Request          uint64           `json:"request"`
 	Tick             uint64           `json:"input_tick"`
 	Payload          any              `json:"payload"`
-}
-
-func ValidateResponse(in Request, r Response) error {
-	if r.Version != in.Version || r.Algorithm != in.Algorithm || r.AlgorithmVersion != in.AlgorithmVersion || r.Capability != in.Capability || r.Stamp != in.Stamp || r.Tick != in.Tick || r.Request != in.Request {
-		return fmt.Errorf("mismatched result envelope")
-	}
-	return nil
 }

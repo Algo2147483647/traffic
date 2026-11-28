@@ -25,7 +25,7 @@ func legacyInputs(t *testing.T) []contract.Input {
 	if e = json.Unmarshal(data, &profiles); e != nil {
 		t.Fatal(e)
 	}
-	out := []contract.Input{{ID: "C", Type: "cloverleaf", Center: road.Vec3{X: 3000, Y: 3000}, Parameters: profiles.Cloverleaf}}
+	out := []contract.Input{{ID: "C", Type: "cloverleaf", Center: road.Vec3{X: 3000, Y: 3000}, Conditions: legacyFixtureConditions(profiles.Cloverleaf)}}
 	for _, item := range []struct {
 		id          string
 		x, y, angle float64
@@ -37,7 +37,7 @@ func legacyInputs(t *testing.T) []contract.Input {
 		p["rotation_radians"] = item.angle
 		p["lane_width"] = profiles.Cloverleaf["lane_width"]
 		p["deck_height"] = profiles.Cloverleaf["deck_height"]
-		out = append(out, contract.Input{ID: item.id, Type: "trumpet", Center: road.Vec3{X: item.x, Y: item.y}, Parameters: p})
+		out = append(out, contract.Input{ID: item.id, Type: "trumpet", Center: road.Vec3{X: item.x, Y: item.y}, Conditions: legacyFixtureConditions(p)})
 	}
 	return out
 }
@@ -120,17 +120,17 @@ func TestNativeTopologyParity(t *testing.T) {
 }
 func TestLegacyConstraints(t *testing.T) {
 	inputs := legacyInputs(t)
-	inputs[0].Parameters["right_radius"] = 200
+	inputs[0].Conditions.ApproachReach = 1
 	if _, e := contract.Generate(context.Background(), New(), inputs[0]); e == nil {
 		t.Fatal("accepted overlapping ramps")
 	}
 	inputs = legacyInputs(t)
-	inputs[1].Parameters["branch_station"] = 1
+	inputs[1].Conditions.BranchReach = 1
 	if _, e := contract.Generate(context.Background(), New(), inputs[1]); e == nil {
 		t.Fatal("accepted invalid branch stations")
 	}
 	inputs = legacyInputs(t)
-	inputs[0].Parameters["sample_spacing"] = 1e-12
+	inputs[0].Conditions.LaneWidth = 0
 	if _, e := contract.Generate(context.Background(), New(), inputs[0]); e == nil {
 		t.Fatal("accepted unbounded sampling")
 	}

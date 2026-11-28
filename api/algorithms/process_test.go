@@ -16,6 +16,7 @@ func TestProcessHelper(t *testing.T) {
 	if e := json.NewDecoder(os.Stdin).Decode(&q); e != nil {
 		os.Exit(2)
 	}
+	q["payload"] = map[string]any{"routes": []any{}}
 	delete(q, "seed")
 	delete(q, "parameters")
 	json.NewEncoder(os.Stdout).Encode(q)
@@ -31,16 +32,14 @@ func TestProcessCapabilityBoundary(t *testing.T) {
 	if e = RegisterProcess(m); e != nil {
 		t.Fatal(e)
 	}
-	r, e := core.Invoke(context.Background(), core.Request{Version: 1, Algorithm: m.ID, AlgorithmVersion: "1", Capability: "route", Request: 9, Payload: struct {
-		Value int `json:"value"`
-	}{7}})
+	r, e := core.Invoke(context.Background(), core.Request{Version: 1, Algorithm: m.ID, AlgorithmVersion: "1", Capability: "route", Request: 9, Payload: map[string]any{"tasks": []any{}}})
 	if e != nil {
 		t.Fatal(e)
 	}
 	var result struct {
-		Value int `json:"value"`
+		Routes []any `json:"routes"`
 	}
-	if e = core.Read(r.Payload, &result); e != nil || result.Value != 7 {
+	if e = core.Read(r.Payload, &result); e != nil || len(result.Routes) != 0 {
 		t.Fatal(e, result)
 	}
 }

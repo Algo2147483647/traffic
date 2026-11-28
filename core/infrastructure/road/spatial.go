@@ -36,22 +36,10 @@ func QuinticHermite(a, b, ta, tb Vec3, handle float64) Curve3D {
 }
 func CompilePath3D(curves []Curve3D, spacing float64) (Path3D, error) {
 	out := Path3D{}
-	if !maths.Finite(spacing) || spacing < .25 {
-		return out, fmt.Errorf("sampling spacing must be finite and at least 0.25 metres")
-	}
 	var lateral Vec3
 	for curveIndex, c := range curves {
-		if len(c.Controls) < 2 || len(c.Controls) > 6 {
-			return out, fmt.Errorf("spatial curve requires 2 to 6 controls")
-		}
-		if math.IsNaN(c.BankStart) || math.IsNaN(c.BankEnd) || math.IsInf(c.BankStart, 0) || math.IsInf(c.BankEnd, 0) {
-			return out, fmt.Errorf("nonfinite bank angle")
-		}
 		length := 0.
 		for i, p := range c.Controls {
-			if !p.Finite() {
-				return out, fmt.Errorf("nonfinite spatial control")
-			}
 			if i > 0 {
 				length += p.Sub(c.Controls[i-1]).Length()
 			}

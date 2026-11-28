@@ -160,7 +160,7 @@ func (l *FacilityLoader) load(path string, refresh bool) (*road.Graph, error) {
 		if e != nil {
 			return nil, e
 		}
-		generated, e = generateRoadDesign(context.Background(), generation, city, native.NewDesign())
+		generated, e = generateRoadDesign(context.Background(), generation, city, native.NewDesignWith(cachedInterchanges()))
 		if e != nil {
 			return nil, e
 		}

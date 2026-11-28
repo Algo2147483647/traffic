@@ -31,12 +31,12 @@ func driveMap3Group(t *testing.T, target string, spatial ...bool) {
 				boundary = append(boundary, w)
 			}
 		}
-		in := contract.Input{ID: target, Type: "stack", Parameters: map[string]float64{"portal_m": 850, "turn_station_m": 350, "right_station_m": 550, "carriageway_offset_m": 9, "deck_spacing_m": 5, "sample_spacing_m": 10, "lane_width_m": 3.5, "speed_limit_kmh": 60}, BoundaryWays: boundary}
+		in := contract.Input{ID: target, Type: "stack", Conditions: legacyFixtureConditions(map[string]float64{"portal_m": 850, "turn_station_m": 350, "right_station_m": 550, "carriageway_offset_m": 9, "deck_spacing_m": 5, "sample_spacing_m": 10, "lane_width_m": 3.5, "speed_limit_kmh": 60}), BoundaryWays: boundary}
 		if target != "STACK" {
 			in.Type = "diamond"
 			in.Center = model.Vec3{X: 2000}
 			in.Direction = model.Vec3{X: 1}
-			in.Parameters = map[string]float64{"portal_m": 400, "split_m": 280, "carriageway_offset_m": 9, "terminal_offset_m": 100, "deck_height_m": 5, "lane_width_m": 3.5, "speed_limit_kmh": 60}
+			in.Conditions = legacyFixtureConditions(map[string]float64{"portal_m": 400, "split_m": 280, "carriageway_offset_m": 9, "terminal_offset_m": 100, "deck_height_m": 5, "lane_width_m": 3.5, "speed_limit_kmh": 60})
 		}
 		result, err := contract.Generate(context.Background(), native.New(), in)
 		if err != nil {

@@ -1,6 +1,9 @@
 package model
 
-import "traffic/core/infrastructure/road/signals"
+import (
+	"fmt"
+	"traffic/core/infrastructure/road/signals"
+)
 
 func makeApproachMovements(from *Way, out []*Way, rules MovementRulesConfig, side string) []TrafficMovementConfig {
 	a, b := signalViews([]*Way{from}, out)
@@ -49,7 +52,14 @@ func validateCompatiblePhase(id string, p TrafficPhaseConfig, in, out map[string
 	for _, w := range y {
 		yy[w.ID] = w
 	}
-	return signals.ValidateCompatiblePhase(id, p, xx, yy, radius)
+	for i, a := range p.AllowedMovements {
+		for _, b := range p.AllowedMovements[i+1:] {
+			if signals.MovementsConflict(a, b, xx, yy, radius) {
+				return fmt.Errorf("conflicting phase")
+			}
+		}
+	}
+	return nil
 }
 
 var spatialPathsConflict = signals.SpatialPathsConflict

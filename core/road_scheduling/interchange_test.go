@@ -88,7 +88,7 @@ func driveProfileMovements(t *testing.T, spatial bool) {
 					boundary = append(boundary, w)
 				}
 			}
-			result, e := contract.Generate(context.Background(), native.New(), contract.Input{ID: g.ID, Type: g.Type, Center: g.Center, Parameters: params, BoundaryWays: boundary})
+			result, e := contract.Generate(context.Background(), native.New(), contract.Input{ID: g.ID, Type: g.Type, Center: g.Center, Conditions: legacyFixtureConditions(params), BoundaryWays: boundary})
 			if e != nil {
 				t.Fatal(e)
 			}

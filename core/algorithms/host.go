@@ -107,9 +107,5 @@ func Invoke(parent context.Context, in Request) (Response, error) {
 		return r, fmt.Errorf("missing capability")
 	}
 
-	if e := external.ValidateResponse(in, r); e != nil {
-		return r, e
-	}
-
 	return r, nil
 }

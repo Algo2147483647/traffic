@@ -2,11 +2,11 @@ package interchange
 
 import (
 	"fmt"
-	"math"
+
 	road "traffic/core/infrastructure/road"
 )
 
-const GeometryVersion = "interchange-layout-5"
+const GeometryVersion = "interchange-layout-6"
 
 // stackSpatial creates spatial Hermite alignments with horizontal, zero-curvature
 // endpoint jets. Entry/exit ports lie on the receiving outer lane, not the road centre.
@@ -18,13 +18,7 @@ func (b *builder) stackSpatial() error {
 		if len(points) < 2 {
 			points = []road.Vec3{a.Position, c.Position}
 		}
-		cardinal := func(v road.Vec3) road.Vec3 {
-			if math.Abs(v.X) > math.Abs(v.Y) {
-				return road.Vec3{X: math.Copysign(1, v.X)}
-			}
-			return road.Vec3{Y: math.Copysign(1, v.Y)}
-		}
-		ta, tb := cardinal(points[1].Sub(points[0])), cardinal(points[len(points)-1].Sub(points[len(points)-2]))
+		ta, tb := points[1].Sub(points[0]).XY().Unit(), points[len(points)-1].Sub(points[len(points)-2]).XY().Unit()
 		if directions, ok := b.spatialDirections[w.ID]; ok {
 			ta, tb = directions[0], directions[1]
 		}
@@ -35,11 +29,19 @@ func (b *builder) stackSpatial() error {
 			}
 			if port.ID == w.From {
 				start = port.Position
-				ta = port.Forward.Unit()
+				a.Position = start
+				b.nodes[w.From] = a
+				if !port.PositionOnly {
+					ta = port.Forward.Unit()
+				}
 			}
 			if port.ID == w.To {
 				end = port.Position
-				tb = port.Forward.Unit()
+				c.Position = end
+				b.nodes[w.To] = c
+				if !port.PositionOnly {
+					tb = port.Forward.Unit()
+				}
 			}
 		}
 		ramp := w.Lanes == 1
@@ -63,6 +65,9 @@ func (b *builder) stackSpatial() error {
 		// Elevation and lateral movement share one spatial curve; there is no
 		// fixed lead-in or separate level lateral shift.
 		appendCurve(start, end, ta, tb)
+	}
+	for i, n := range b.out.Nodes {
+		b.out.Nodes[i].Position = b.nodes[n.ID].Position
 	}
 	return nil
 }

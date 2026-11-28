@@ -18,7 +18,12 @@ type Manifest struct {
 type Request = contract.Request
 type Response = contract.Response
 
-func ValidateResponse(q Request, r Response) error { return contract.ValidateResponse(q, r) }
+func ValidateResponse(in Request, r Response) error {
+	if r.Version != in.Version || r.Algorithm != in.Algorithm || r.AlgorithmVersion != in.AlgorithmVersion || r.Capability != in.Capability || r.Stamp != in.Stamp || r.Tick != in.Tick || r.Request != in.Request {
+		return fmt.Errorf("mismatched result envelope")
+	}
+	return nil
+}
 
 func ValidateManifest(m Manifest, native bool) error {
 	if m.ID == "" || m.AlgorithmVersion == "" || m.ContractVersion != 1 || !validCapability(m.Capability) || (len(m.Command) == 0 && !native) || m.Timeout < 50 || m.Timeout > 10000 {

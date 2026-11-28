@@ -68,13 +68,13 @@ func (b *builder) cloverleaf() {
 	dirs := []direction{}
 	arrivals, departures := []string{"W", "N", "E", "S"}, []string{"E", "S", "W", "N"}
 	for k := 0; k < 4; k++ {
-		angle := float64(k) * math.Pi / 2
+		axis := b.axis(k)
 		level := 0
 		if k%2 == 0 {
 			level = 1
 		}
 		n := func(tag string, x, y float64, z int) string {
-			return b.profileNode(fmt.Sprintf("%s_D%d_%s", b.in.ID, k, tag), rotate(v(x, y), angle, b.in.Center.XY()), z)
+			return b.profileNode(fmt.Sprintf("%s_D%d_%s", b.in.ID, k, tag), axis.point(x, y), z)
 		}
 		a, c := n("in", -p["portal_station"], p["mainline_offset"], 0), n("out", p["portal_station"], p["mainline_offset"], 0)
 		split, merge := n("split", -p["split_station"], p["mainline_offset"], level), n("merge", p["split_station"], p["mainline_offset"], level)
@@ -95,7 +95,7 @@ func (b *builder) cloverleaf() {
 		d.approach = add(a, split, p["mainline_lanes"], "mainline", approachStructure, p["mainline_speed"], nil)
 		d.bypass = add(split, merge, p["mainline_lanes"], "mainline", structure, p["mainline_speed"], nil)
 		d.departure = add(merge, c, p["mainline_lanes"], "mainline", approachStructure, p["mainline_speed"], nil)
-		transform := func(point road.Vec3) road.Vec3 { return rotate(point, angle, b.in.Center.XY()) }
+		transform := func(point road.Vec3) road.Vec3 { return axis.point(point.X, point.Y) }
 		entry := spatialBend(v(-p["split_station"], p["mainline_offset"]), v(-p["split_station"]+70, p["mainline_offset"]), v(-p["cd_station"]-70, o), v(-p["cd_station"], o), float64(level)*p["deck_height"], float64(level)*p["deck_height"], transform)
 		exit := spatialBend(v(p["cd_station"], o), v(p["cd_station"]+70, o), v(p["split_station"]-70, p["mainline_offset"]), v(p["split_station"], p["mainline_offset"]), float64(level)*p["deck_height"], float64(level)*p["deck_height"], transform)
 		d.entry = add(split, cd[0], p["cd_lanes"], "cd_transition", structure, p["cd_speed"], entry)
@@ -107,10 +107,24 @@ func (b *builder) cloverleaf() {
 	}
 	for k, d := range dirs {
 		left, right := dirs[(k+3)%4], dirs[(k+1)%4]
-		angle := float64(k) * math.Pi / 2
-		transform := func(point road.Vec3) road.Vec3 { return rotate(point, angle, b.in.Center.XY()) }
-		loop := b.profileWay(d.cd[3], left.cd[2], 1, "loop_ramp", "ramp", p["loop_speed"], spatialArc(v(r+o, r+o), r, -math.Pi/2, 1.5*math.Pi, b.nodes[d.cd[3]].Position.Z, b.nodes[left.cd[2]].Position.Z, transform))
-		direct := b.profileWay(d.cd[1], right.cd[4], 1, "right_ramp", "ramp", p["right_speed"], spatialArc(v(-rr-o, rr+o), rr, -math.Pi/2, math.Pi/2, b.nodes[d.cd[1]].Position.Z, b.nodes[right.cd[4]].Position.Z, transform))
+		axis := b.axis(k)
+		arc := func(from, to string, target int, radius, start, sweep float64, center road.Vec3) []road.Curve3D {
+			a, z := b.nodes[from].Position, b.nodes[to].Position
+			u, w := axis.t, b.axis(target).t
+			cross := func(a, b road.Vec3) float64 { return a.X*b.Y - a.Y*b.X }
+			delta := z.Sub(a)
+			det := cross(u, w)
+			x := cross(delta, w) / det
+			y := cross(u, delta) / det
+			begin := center.Add(v(radius*math.Cos(start), radius*math.Sin(start)))
+			finish := center.Add(v(radius*math.Cos(start+sweep), radius*math.Sin(start+sweep)))
+			project := func(p road.Vec3) road.Vec3 {
+				return a.XY().Add(u.Mul(x * (p.X - begin.X) / (finish.X - begin.X))).Add(w.Mul(y * (p.Y - begin.Y) / (finish.Y - begin.Y)))
+			}
+			return spatialArc(center, radius, start, sweep, a.Z, z.Z, project)
+		}
+		loop := b.profileWay(d.cd[3], left.cd[2], 1, "loop_ramp", "ramp", p["loop_speed"], arc(d.cd[3], left.cd[2], (k+3)%4, r, -math.Pi/2, 1.5*math.Pi, v(r+o, r+o)))
+		direct := b.profileWay(d.cd[1], right.cd[4], 1, "right_ramp", "ramp", p["right_speed"], arc(d.cd[1], right.cd[4], (k+1)%4, rr, -math.Pi/2, math.Pi/2, v(-rr-o, rr+o)))
 		b.route(arrivals[k], departures[k], "through", []string{d.approach, d.bypass, d.departure})
 		path := []string{d.approach, d.entry}
 		path = append(path, d.segments[:3]...)

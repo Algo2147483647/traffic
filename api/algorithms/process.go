@@ -15,7 +15,7 @@ func RegisterProcess(m Manifest) error {
 		return err
 	}
 	command := append([]string(nil), m.Command...)
-	return core.RegisterNative(core.Manifest{ID: m.ID, Name: m.Name, Capability: m.Capability, AlgorithmVersion: m.AlgorithmVersion, ContractVersion: m.ContractVersion, Timeout: m.Timeout}, func(ctx context.Context, in core.Request) (core.Response, error) {
+	return RegisterNative(core.Manifest{ID: m.ID, Name: m.Name, Capability: m.Capability, AlgorithmVersion: m.AlgorithmVersion, ContractVersion: m.ContractVersion, Timeout: m.Timeout}, func(ctx context.Context, in core.Request) (core.Response, error) {
 		var out core.Response
 		b, err := json.Marshal(in)
 		if err != nil {

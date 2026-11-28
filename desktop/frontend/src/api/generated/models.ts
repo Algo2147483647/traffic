@@ -481,6 +481,7 @@ export interface RoadEdge {
 }
 
 export interface RoadInterchange {
+  "layout"?: RoadLayoutMetrics;
   "id": string;
   "name": string;
   "type": string;
@@ -516,6 +517,14 @@ export interface RoadJunctionRegion {
   "vertices": Array<MathsVec3>;
   "triangles": Array<Array<number>>;
   "boundary": Array<RoadRegionBoundary>;
+}
+
+export interface RoadLayoutMetrics {
+  "envelope_area_m2": number;
+  "ramp_length_m": number;
+  "max_grade": number;
+  "min_radius_m": number;
+  "candidates": number;
 }
 
 export interface RoadPath3D {

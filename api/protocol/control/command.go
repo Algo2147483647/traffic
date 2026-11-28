@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"math"
 	"traffic/api/protocol/config"
+	"traffic/core/algorithms"
+	roadscheduling "traffic/core/road_scheduling"
 	sim "traffic/core/simulation"
 )
 
@@ -12,7 +14,22 @@ func validateCommand(c sim.Command) error {
 		return fmt.Errorf("command value must be finite")
 	}
 	switch c.Kind {
-	case "pause", "resume", "reset", "set_mode", "step", "set_algorithms", "set_taxi_config", "set_metro":
+	case "set_algorithms":
+		for cap, choice := range map[string]roadscheduling.AlgorithmChoice{"route": c.Algorithms.Route, "signal": c.Algorithms.Signal, "demand": c.Algorithms.Demand, "supply": c.Algorithms.Supply, "motion": c.Algorithms.Motion, "metro": c.Algorithms.Metro} {
+			if choice.ID != "" && choice.ID != "native" {
+				m, ok := algorithms.Lookup(choice.ID)
+				if !ok || m.Capability != cap {
+					return fmt.Errorf("unknown %s algorithm", cap)
+				}
+			}
+			for _, v := range choice.Parameters {
+				if math.IsNaN(v) || math.IsInf(v, 0) {
+					return fmt.Errorf("nonfinite parameter")
+				}
+			}
+		}
+
+	case "pause", "resume", "reset", "set_mode", "step", "set_taxi_config", "set_metro":
 	case "set_demand":
 		d := c.Demand
 		if math.IsNaN(d.Rate+d.TaxiShare+d.MetroShare) || math.IsInf(d.Rate+d.TaxiShare+d.MetroShare, 0) || d.Rate < 0 || d.TaxiShare < 0 || d.MetroShare < 0 || d.TaxiShare+d.MetroShare > 1 {

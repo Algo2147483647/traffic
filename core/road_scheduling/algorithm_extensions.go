@@ -2,7 +2,6 @@ package roadscheduling
 
 import (
 	"fmt"
-	"math"
 	"traffic/core/algorithms"
 	"traffic/core/operations/demand"
 	"traffic/core/operations/metro"
@@ -98,36 +97,6 @@ func (s *Simulation) commitExtension(r algorithmResult) error {
 		if e := algorithms.Read(r.response.Payload, &out); e != nil {
 			return e
 		}
-		var in demandBatch
-		_ = algorithms.Read(r.input.Payload, &in)
-		if len(out.Journeys) != len(in.Tasks) {
-			return fmt.Errorf("incomplete demand batch")
-		}
-		original := map[int]demand.Journey{}
-		for _, j := range in.Tasks {
-			original[j.ID] = j
-		}
-		seen := map[int]bool{}
-		for _, j := range out.Journeys {
-			src, ok := original[j.ID]
-			if math.IsNaN(j.DepartAt) || math.IsInf(j.DepartAt, 0) || j.DepartAt < src.DepartAt || j.DepartAt > in.Time+5 || !ok || seen[j.ID] || j.Mode != src.Mode || j.State != "queued" || j.Entity != 0 || j.Origin == j.Destination {
-				return fmt.Errorf("invalid demand identity or mode")
-			}
-			seen[j.ID] = true
-			valid := j.Origin >= 0 && j.Destination >= 0 && j.Origin < len(in.Stops) && j.Destination < len(in.Stops)
-			if j.Mode == "metro" {
-				valid = false
-				for _, pair := range in.Pairs {
-					if pair == [2]int{j.Origin, j.Destination} {
-						valid = true
-						break
-					}
-				}
-			}
-			if !valid {
-				return fmt.Errorf("unserved demand OD")
-			}
-		}
 		for _, v := range out.Journeys {
 			for _, j := range s.demandContext.Stream.Journeys {
 				if j.ID == v.ID && j.State == "queued" {
@@ -152,9 +121,8 @@ func (s *Simulation) commitExtension(r algorithmResult) error {
 		}
 		for _, v := range out.Motions {
 			p := people[v.Entity]
-			_, dup := seen[v.Entity]
-			if math.IsNaN(v.MergePriority) || math.IsInf(v.MergePriority, 0) || v.MergePriority < -1 || v.MergePriority > 1 || p == nil || dup || p.state != "driving" || math.IsNaN(v.Speed) || math.IsInf(v.Speed, 0) || v.Speed < 0 || v.Speed > s.graph.Ways[p.wayID].SpeedLimit || v.Lane < 0 || v.Lane >= s.graph.Ways[p.wayID].Lanes || absInt(v.Lane-p.lane) > 1 {
-				return fmt.Errorf("invalid motion proposal")
+			if p == nil || p.state != "driving" {
+				return fmt.Errorf("motion target state changed")
 			}
 			seen[v.Entity] = v
 		}
@@ -178,7 +146,6 @@ func (s *Simulation) commitExtension(r algorithmResult) error {
 		if s.taxi == nil {
 			return fmt.Errorf("fleet unavailable")
 		}
-		seen := map[int]bool{}
 		plans := map[int]taxiPlan{}
 		vehicles := map[int]*TaxiVehicle{}
 		for _, v := range s.taxi.vehicles {
@@ -186,14 +153,10 @@ func (s *Simulation) commitExtension(r algorithmResult) error {
 		}
 		for _, v := range out.Targets {
 			car := vehicles[v.Vehicle]
-			if car == nil || seen[v.Vehicle] || car.State != "Idle" || car.OrderID != 0 || car.Retiring || car.p.state == "turning" || car.p.laneChanging {
+			if car == nil || car.State != "Idle" || car.OrderID != 0 || car.Retiring || car.p.state == "turning" || car.p.laneChanging {
 				return fmt.Errorf("taxi is not eligible")
 			}
-			seen[v.Vehicle] = true
 			stop := s.taxi.stop(v.Stop)
-			if stop.ID == "" {
-				return fmt.Errorf("unknown stop")
-			}
 			plan, ok := s.taxiRoute(car.p, stop)
 			if !ok {
 				return fmt.Errorf("unreachable target")

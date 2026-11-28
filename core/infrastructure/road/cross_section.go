@@ -1,7 +1,6 @@
 package model
 
 import (
-	"fmt"
 	"math"
 	"sort"
 )
@@ -119,28 +118,6 @@ func (w *Way) LanePoint(s, lane float64) Vec3 {
 func (w *Way) compileCrossSections() error {
 	if len(w.CrossSections) == 0 {
 		return nil
-	}
-	if len(w.CrossSections) < 2 {
-		return fmt.Errorf("cross_sections requires at least two stations")
-	}
-	for i, c := range w.CrossSections {
-		if math.IsNaN(c.S) || math.IsInf(c.S, 0) || math.IsNaN(c.Offset) || math.IsInf(c.Offset, 0) || len(c.Widths) != w.Lanes {
-			return fmt.Errorf("invalid cross section %d", i)
-		}
-		if c.S < 0 || c.S > w.Length+1e-5 || (i > 0 && c.S <= w.CrossSections[i-1].S) {
-			return fmt.Errorf("unordered cross section station %d", i)
-		}
-		for _, v := range c.Widths {
-			if math.IsNaN(v) || math.IsInf(v, 0) || v < 0 || v > 20 {
-				return fmt.Errorf("invalid lane width")
-			}
-		}
-		if c.Width() < 1 {
-			return fmt.Errorf("empty road surface")
-		}
-	}
-	if math.Abs(w.CrossSections[0].S) > 1e-6 || math.Abs(w.CrossSections[len(w.CrossSections)-1].S-w.Length) > 1e-4 {
-		return fmt.Errorf("cross sections must cover full spatial length %.6f", w.Length)
 	}
 	constant := true
 	for _, c := range w.CrossSections[1:] {

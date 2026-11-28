@@ -13,83 +13,30 @@ type phaseDraft struct {
 	phase TrafficPhaseConfig
 }
 
+// Plan consumes accepted explicit movements or generates movements from open lanes.
 func Plan(intersection *Intersection, input TrafficControlConfig, incoming, outgoing []*Way, rules MovementRulesConfig, drivingSide string, intersectionRadius float64) (TrafficControl, error) {
-	if input.Mode != "" && input.Mode != "flow" {
-		return TrafficControl{}, fmt.Errorf("unknown control mode %s", input.Mode)
-	}
 	if input.Mode == "flow" {
-		continuation := intersection.Kind == "continuation" || (len(incoming) == 2 && len(outgoing) == 2 && incoming[0].From != incoming[1].From)
-		if len(incoming) != 1 && len(outgoing) != 1 && !continuation {
-			return TrafficControl{}, fmt.Errorf("flow node %s must be a simple merge or split", intersection.ID)
-		}
-		phase := TrafficPhaseConfig{ID: "flow", Name: "Merge / diverge", DurationSeconds: 3600}
-		for _, from := range incoming {
-			phase.AllowedIncoming = append(phase.AllowedIncoming, from.ID)
-			phase.AllowedMovements = append(phase.AllowedMovements, MakeApproachMovements(from, outgoing, rules, drivingSide)...)
+		phase := TrafficPhaseConfig{ID: "flow", Name: "Merge / diverge", DurationSeconds: 3600, MinGreenSeconds: 3600, MaxGreenSeconds: 3600}
+		for _, w := range incoming {
+			phase.AllowedIncoming = append(phase.AllowedIncoming, w.ID)
 		}
 		if len(input.Connections) > 0 {
-			byIn, byOut := map[string]*Way{}, map[string]*Way{}
+			phase.AllowedMovements = append([]TrafficMovementConfig(nil), input.Connections...)
+		} else {
 			for _, w := range incoming {
-				byIn[w.ID] = w
-			}
-			for _, w := range outgoing {
-				byOut[w.ID] = w
-			}
-			covered := map[string]map[int]bool{}
-			phase.AllowedMovements = nil
-			for _, m := range input.Connections {
-				a, b := byIn[m.FromWayID], byOut[m.ToWayID]
-				if a == nil || b == nil {
-					return TrafficControl{}, fmt.Errorf("flow node %s references an unrelated road", intersection.ID)
-				}
-				if err := validateLaneIndices(m.FromLanes, a.Lanes); err != nil {
-					return TrafficControl{}, err
-				}
-				if err := validateLaneIndices(m.ToLanes, b.Lanes); err != nil {
-					return TrafficControl{}, err
-				}
-				if err := validateLaneConnections(m); err != nil {
-					return TrafficControl{}, err
-				}
-				if len(m.LaneConnections) == 0 {
-					return TrafficControl{}, fmt.Errorf("empty flow lane connections")
-				}
-				m.Turn = ClassifyMovement(a, b, rules)
-				if covered[a.ID] == nil {
-					covered[a.ID] = map[int]bool{}
-				}
-				for _, c := range m.LaneConnections {
-					covered[a.ID][c.FromLane] = true
-				}
-				phase.AllowedMovements = append(phase.AllowedMovements, m)
-			}
-			for _, w := range incoming {
-				for lane := 0; lane < w.Lanes; lane++ {
-					if w.LaneOpen(w.Length-w.EndTrim, lane) && !covered[w.ID][lane] {
-						return TrafficControl{}, fmt.Errorf("flow node %s leaves open incoming lane %d disconnected", intersection.ID, lane)
-					}
-				}
+				phase.AllowedMovements = append(phase.AllowedMovements, MakeApproachMovements(w, outgoing, rules, drivingSide)...)
 			}
 		}
-		if continuation {
-			if len(phase.AllowedMovements) != len(incoming) {
-				return TrafficControl{}, fmt.Errorf("continuation %s needs one straight movement per incoming road", intersection.ID)
-			}
-			ins, outs := map[string]*Way{}, map[string]*Way{}
-			for _, w := range incoming {
-				ins[w.ID] = w
-			}
-			for _, w := range outgoing {
-				outs[w.ID] = w
-			}
-			for _, m := range phase.AllowedMovements {
-				if ClassifyMovement(ins[m.FromWayID], outs[m.ToWayID], rules) != "through" {
-					return TrafficControl{}, fmt.Errorf("continuation contains a turn")
-				}
-			}
-			if err := ValidateCompatiblePhase(intersection.ID, phase, ins, outs, intersectionRadius); err != nil {
-				return TrafficControl{}, err
-			}
+		byIn, byOut := map[string]*Way{}, map[string]*Way{}
+		for _, w := range incoming {
+			byIn[w.ID] = w
+		}
+		for _, w := range outgoing {
+			byOut[w.ID] = w
+		}
+		for i := range phase.AllowedMovements {
+			m := &phase.AllowedMovements[i]
+			m.Turn = ClassifyMovement(byIn[m.FromWayID], byOut[m.ToWayID], rules)
 		}
 		return TrafficControl{Mode: "flow", Phases: []TrafficPhaseConfig{phase}, CycleSeconds: 3600, PlanningBasis: "Unsignalized merge / diverge with receiving-lane storage checks", TimingMethod: "Continuous flow"}, nil
 	}
@@ -99,128 +46,99 @@ func Plan(intersection *Intersection, input TrafficControlConfig, incoming, outg
 		phases = generateTrafficPhases(intersection, incoming, outgoing, rules, drivingSide, intersectionRadius)
 	}
 	if len(phases) == 0 {
-		phases = []TrafficPhaseConfig{{ID: "open", Name: "Open junction", DurationSeconds: 15}}
+		phases = []TrafficPhaseConfig{{ID: "open", Name: "Open junction", DurationSeconds: 15, MinGreenSeconds: 15, MaxGreenSeconds: 15}}
 	}
-
-	incomingByID, outgoingByID := make(map[string]*Way, len(incoming)), make(map[string]*Way, len(outgoing))
-	for _, way := range incoming {
-		incomingByID[way.ID] = way
-	}
-	for _, way := range outgoing {
-		outgoingByID[way.ID] = way
-	}
-	coveredIncoming := make(map[string]bool, len(incoming))
-	phaseIDs := make(map[string]bool, len(phases))
 	control := TrafficControl{OffsetSeconds: input.OffsetSeconds, Generated: generated, Adaptive: generated, PlanningBasis: generatedPlanBasis, TimingMethod: "Webster green bounds + differential-queue max-pressure scheduling"}
 	if !generated {
 		control.PlanningBasis = "explicit movement plan from city configuration"
 		control.TimingMethod = "configured fixed-time cycle"
-		control.MaxRedSeconds = 0
 	}
-
-	for index := range phases {
-		phase := phases[index]
-		if generated && phase.ID == "" {
-			phase.ID = fmt.Sprintf("phase-%d", index+1)
-		}
-		if phaseIDs[phase.ID] {
-			return TrafficControl{}, fmt.Errorf("intersection %q has duplicate phase %q", intersection.ID, phase.ID)
-		}
-		phaseIDs[phase.ID] = true
-		if generated && phase.Name == "" {
-			phase.Name = phase.ID
-		}
-		if phase.DurationSeconds <= 0 {
-			return TrafficControl{}, fmt.Errorf("intersection %q phase %q needs a positive duration", intersection.ID, phase.ID)
-		}
-		if phase.AmberSeconds < 0 || phase.AllRedSeconds < 0 {
-			return TrafficControl{}, fmt.Errorf("intersection %q phase %q has a negative clearance", intersection.ID, phase.ID)
-		}
-		if generated && phase.MinGreenSeconds <= 0 {
-			phase.MinGreenSeconds = phase.DurationSeconds
-		}
-		if generated && phase.MaxGreenSeconds <= 0 {
-			phase.MaxGreenSeconds = phase.DurationSeconds
-		}
-		if phase.MinGreenSeconds > phase.DurationSeconds || phase.MaxGreenSeconds < phase.DurationSeconds {
-			return TrafficControl{}, fmt.Errorf("intersection %q phase %q green %.1fs is outside its %.1f–%.1fs bounds", intersection.ID, phase.ID, phase.DurationSeconds, phase.MinGreenSeconds, phase.MaxGreenSeconds)
-		}
-		if len(phase.AllowedMovements) == 0 && len(phase.AllowedIncoming) > 0 {
-			for _, fromID := range phase.AllowedIncoming {
-				from := incomingByID[fromID]
-				if from == nil {
-					return TrafficControl{}, fmt.Errorf("intersection %q phase %q allows non-incoming way %q", intersection.ID, phase.ID, fromID)
-				}
-				phase.AllowedMovements = append(phase.AllowedMovements, MakeApproachMovements(from, outgoing, rules, drivingSide)...)
+	byID := map[string]*Way{}
+	for _, w := range incoming {
+		byID[w.ID] = w
+	}
+	for index, phase := range phases {
+		if generated {
+			if phase.ID == "" {
+				phase.ID = fmt.Sprintf("phase-%d", index+1)
+			}
+			if phase.Name == "" {
+				phase.Name = phase.ID
+			}
+			if phase.MinGreenSeconds <= 0 {
+				phase.MinGreenSeconds = phase.DurationSeconds
+			}
+			if phase.MaxGreenSeconds <= 0 {
+				phase.MaxGreenSeconds = phase.DurationSeconds
 			}
 		}
 		phase.AllowedIncoming = nil
 		phase.DemandScore = 0
-		incomingSeen := make(map[string]bool)
-		for movementIndex := range phase.AllowedMovements {
-			movement := &phase.AllowedMovements[movementIndex]
-			from, to := incomingByID[movement.FromWayID], outgoingByID[movement.ToWayID]
-			if from == nil || to == nil {
-				return TrafficControl{}, fmt.Errorf("intersection %q phase %q has movement %s -> %s outside the junction", intersection.ID, phase.ID, movement.FromWayID, movement.ToWayID)
+		seen := map[string]bool{}
+		for i := range phase.AllowedMovements {
+			m := &phase.AllowedMovements[i]
+			if m.DemandScore <= 0 {
+				m.DemandScore = movementDemand(byID[m.FromWayID], m.Turn, len(m.FromLanes))
 			}
-			expectedTurn := ClassifyMovement(from, to, rules)
-			if movement.Turn == "" {
-				movement.Turn = expectedTurn
-			} else if movement.Turn != expectedTurn {
-				return TrafficControl{}, fmt.Errorf("intersection %q phase %q movement %s -> %s is labeled %q but geometry is %q", intersection.ID, phase.ID, movement.FromWayID, movement.ToWayID, movement.Turn, expectedTurn)
-			}
-			if len(movement.LaneConnections) == 0 {
-				if len(movement.FromLanes) == 0 {
-					movement.FromLanes = LanesForTurn(from.Lanes, movement.Turn, drivingSide)
-				}
-				if len(movement.ToLanes) == 0 {
-					movement.ToLanes = lanesForMovementExit(to.Lanes, movement.Turn, drivingSide)
-				}
-				movement.LaneConnections = ConnectLaneSets(movement.FromLanes, movement.ToLanes)
-			} else {
-				if len(movement.FromLanes) == 0 {
-					movement.FromLanes = ConnectionLaneUnion(movement.LaneConnections, true)
-				}
-				if len(movement.ToLanes) == 0 {
-					movement.ToLanes = ConnectionLaneUnion(movement.LaneConnections, false)
-				}
-			}
-			if err := validateLaneIndices(movement.FromLanes, from.Lanes); err != nil {
-				return TrafficControl{}, fmt.Errorf("intersection %q phase %q movement %s: %w", intersection.ID, phase.ID, movement.FromWayID, err)
-			}
-			if err := validateLaneIndices(movement.ToLanes, to.Lanes); err != nil {
-				return TrafficControl{}, fmt.Errorf("intersection %q phase %q movement %s: %w", intersection.ID, phase.ID, movement.ToWayID, err)
-			}
-			if err := validateLaneConnections(*movement); err != nil {
-				return TrafficControl{}, fmt.Errorf("intersection %q phase %q movement %s -> %s: %w", intersection.ID, phase.ID, movement.FromWayID, movement.ToWayID, err)
-			}
-			if movement.DemandScore <= 0 {
-				movement.DemandScore = movementDemand(from, movement.Turn, len(movement.FromLanes))
-			}
-			phase.DemandScore += movement.DemandScore
-			incomingSeen[from.ID], coveredIncoming[from.ID] = true, true
+			phase.DemandScore += m.DemandScore
+			seen[m.FromWayID] = true
 		}
-		for wayID := range incomingSeen {
-			phase.AllowedIncoming = append(phase.AllowedIncoming, wayID)
+		for id := range seen {
+			phase.AllowedIncoming = append(phase.AllowedIncoming, id)
 		}
 		sort.Strings(phase.AllowedIncoming)
-		if err := ValidateCompatiblePhase(intersection.ID, phase, incomingByID, outgoingByID, intersectionRadius); err != nil {
-			return TrafficControl{}, err
-		}
 		control.CycleSeconds += phase.DurationSeconds + phase.AmberSeconds + phase.AllRedSeconds
 		control.LostTime += phase.AmberSeconds + phase.AllRedSeconds
 		control.VolumeRatio += phase.FlowRatio
 		control.Phases = append(control.Phases, phase)
 	}
-	for _, way := range incoming {
-		if len(outgoing) > 0 && !coveredIncoming[way.ID] {
-			return TrafficControl{}, fmt.Errorf("intersection %q traffic plan permanently blocks incoming way %q", intersection.ID, way.ID)
-		}
-	}
 	if generated {
 		control.MaxRedSeconds = control.CycleSeconds
 	}
 	return control, nil
+}
+func OpenLanes(w *Way, station float64) []int {
+	out := []int{}
+	for i := 0; i < w.Lanes; i++ {
+		if w.LaneOpen(station, i) {
+			out = append(out, i)
+		}
+	}
+	return out
+}
+func turnLanes(open []int, turn, side string, entry bool) []int {
+	positions := LanesForTurn(len(open), turn, side)
+	if !entry {
+		positions = lanesForMovementExit(len(open), turn, side)
+	}
+	out := []int{}
+	for _, i := range positions {
+		if i < len(open) {
+			out = append(out, open[i])
+		}
+	}
+	return out
+}
+
+// CompleteMovement derives missing lane choices only from the physical mouth.
+func CompleteMovement(m TrafficMovementConfig, from, to *Way, side string) TrafficMovementConfig {
+	if len(m.LaneConnections) > 0 {
+		if len(m.FromLanes) == 0 {
+			m.FromLanes = ConnectionLaneUnion(m.LaneConnections, true)
+		}
+		if len(m.ToLanes) == 0 {
+			m.ToLanes = ConnectionLaneUnion(m.LaneConnections, false)
+		}
+		return m
+	}
+	if len(m.FromLanes) == 0 {
+		m.FromLanes = turnLanes(OpenLanes(from, from.Length-from.EndTrim), m.Turn, side, true)
+	}
+	if len(m.ToLanes) == 0 {
+		m.ToLanes = turnLanes(OpenLanes(to, to.StartTrim), m.Turn, side, false)
+	}
+	m.LaneConnections = ConnectLaneSets(m.FromLanes, m.ToLanes)
+	return m
 }
 
 func generateTrafficPhases(intersection *Intersection, incoming, outgoing []*Way, rules MovementRulesConfig, drivingSide string, intersectionRadius float64) []TrafficPhaseConfig {
@@ -919,11 +837,21 @@ func MakeApproachMovements(from *Way, outgoing []*Way, rules MovementRulesConfig
 		clockwiseSteps := index + 1
 		targets[index].distance = min(clockwiseSteps, directionCount-clockwiseSteps)
 	}
-	lanesByTarget := assignApproachTargetLanes(targets, from.Lanes)
+	openFrom := OpenLanes(from, from.Length-from.EndTrim)
+	if len(openFrom) == 0 {
+		return nil
+	}
+	lanesByTarget := assignApproachTargetLanes(targets, len(openFrom))
 	movements := make([]TrafficMovementConfig, 0, len(targets))
 	for index, target := range targets {
-		fromLanes := lanesByTarget[index]
-		toLanes := lanesForMovementExit(target.way.Lanes, target.turn, drivingSide)
+		fromLanes := []int{}
+		for _, i := range lanesByTarget[index] {
+			fromLanes = append(fromLanes, openFrom[i])
+		}
+		toLanes := turnLanes(OpenLanes(target.way, target.way.StartTrim), target.turn, drivingSide, false)
+		if len(toLanes) == 0 {
+			continue
+		}
 		movements = append(movements, TrafficMovementConfig{
 			FromWayID: from.ID, ToWayID: target.way.ID, FromLanes: fromLanes, ToLanes: toLanes,
 			LaneConnections: ConnectLaneSets(fromLanes, toLanes), Turn: target.turn,
@@ -1042,25 +970,10 @@ func balancedDirectionGroupSizes(targets []approachMovementTarget, laneCount int
 	return solve(0, 0).sizes
 }
 
-func makeMovement(from, to *Way, turn, drivingSide string) TrafficMovementConfig {
-	fromLanes := LanesForTurn(from.Lanes, turn, drivingSide)
-	toLanes := lanesForMovementExit(to.Lanes, turn, drivingSide)
-	open := func(w *Way, s float64, lanes []int) []int {
-		out := []int{}
-		for _, l := range lanes {
-			if w.LaneOpen(s, l) {
-				out = append(out, l)
-			}
-		}
-		return out
-	}
-	fromLanes = open(from, from.Length-from.EndTrim, fromLanes)
-	toLanes = open(to, to.StartTrim, toLanes)
-	return TrafficMovementConfig{
-		FromWayID: from.ID, ToWayID: to.ID, FromLanes: fromLanes, ToLanes: toLanes,
-		LaneConnections: ConnectLaneSets(fromLanes, toLanes), Turn: turn,
-		DemandScore: movementDemand(from, turn, len(fromLanes)),
-	}
+func makeMovement(from, to *Way, turn, side string) TrafficMovementConfig {
+	m := CompleteMovement(TrafficMovementConfig{FromWayID: from.ID, ToWayID: to.ID, Turn: turn}, from, to, side)
+	m.DemandScore = movementDemand(from, turn, len(m.FromLanes))
+	return m
 }
 
 func LanesForTurn(lanes int, turn, drivingSide string) []int {
@@ -1136,45 +1049,6 @@ func ConnectionLaneUnion(connections []LaneConnectionConfig, from bool) []int {
 	}
 	sort.Ints(lanes)
 	return lanes
-}
-
-func validateLaneConnections(movement TrafficMovementConfig) error {
-	if len(movement.LaneConnections) == 0 {
-		return fmt.Errorf("has no lane connections")
-	}
-	fromSeen, toSeen := make(map[int]bool), make(map[int]bool)
-	pairs := make(map[[2]int]bool, len(movement.LaneConnections))
-	for _, connection := range movement.LaneConnections {
-		if !containsLane(movement.FromLanes, connection.FromLane) {
-			return fmt.Errorf("connection source lane %d is not declared in from_lanes", connection.FromLane)
-		}
-		if !containsLane(movement.ToLanes, connection.ToLane) {
-			return fmt.Errorf("connection target lane %d is not declared in to_lanes", connection.ToLane)
-		}
-		pair := [2]int{connection.FromLane, connection.ToLane}
-		if pairs[pair] {
-			return fmt.Errorf("connection %d -> %d is duplicated", connection.FromLane, connection.ToLane)
-		}
-		pairs[pair], fromSeen[connection.FromLane], toSeen[connection.ToLane] = true, true, true
-	}
-	for first, a := range movement.LaneConnections {
-		for _, b := range movement.LaneConnections[first+1:] {
-			if (a.FromLane-b.FromLane)*(a.ToLane-b.ToLane) < 0 {
-				return fmt.Errorf("connections %d -> %d and %d -> %d cross", a.FromLane, a.ToLane, b.FromLane, b.ToLane)
-			}
-		}
-	}
-	for _, lane := range movement.FromLanes {
-		if !fromSeen[lane] {
-			return fmt.Errorf("source lane %d has no connection", lane)
-		}
-	}
-	for _, lane := range movement.ToLanes {
-		if !toSeen[lane] {
-			return fmt.Errorf("target lane %d has no connection", lane)
-		}
-	}
-	return nil
 }
 
 func AllLanes(lanes int) []int {
@@ -1269,20 +1143,6 @@ func phaseFlowRatio(phase TrafficPhaseConfig) float64 {
 	return phase.DemandScore / math.Max(2, float64(len(lanes))*2)
 }
 
-func ValidateCompatiblePhase(intersectionID string, phase TrafficPhaseConfig, incoming, outgoing map[string]*Way, radius float64) error {
-	for first := 0; first < len(phase.AllowedMovements); first++ {
-		for second := first + 1; second < len(phase.AllowedMovements); second++ {
-			a, b := phase.AllowedMovements[first], phase.AllowedMovements[second]
-			if MovementsConflict(a, b, incoming, outgoing, radius) {
-				return fmt.Errorf("intersection %q phase %q contains geometrically conflicting movements %s L%v -> %s L%v and %s L%v -> %s L%v",
-					intersectionID, phase.ID, a.FromWayID, a.FromLanes, a.ToWayID, a.ToLanes,
-					b.FromWayID, b.FromLanes, b.ToWayID, b.ToLanes)
-			}
-		}
-	}
-	return nil
-}
-
 func MovementsConflict(a, b TrafficMovementConfig, incoming, outgoing map[string]*Way, radius float64) bool {
 	if a.FromWayID == b.FromWayID && lanesOverlap(a.FromLanes, b.FromLanes) {
 		// Route choices from one physical lane are serialized at the stop line.
@@ -1364,20 +1224,6 @@ func polylinesWithin(a, b []Vec3, clearance float64) bool {
 		}
 	}
 	return false
-}
-
-func validateLaneIndices(indices []int, lanes int) error {
-	seen := make(map[int]bool, len(indices))
-	for _, lane := range indices {
-		if lane < 0 || lane >= lanes {
-			return fmt.Errorf("lane %d outside [0,%d)", lane, lanes)
-		}
-		if seen[lane] {
-			return fmt.Errorf("lane %d is duplicated", lane)
-		}
-		seen[lane] = true
-	}
-	return nil
 }
 
 // Movement returns the configured movement for a lane, independent of phase.

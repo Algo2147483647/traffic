@@ -9,6 +9,9 @@ func compileGraphTraffic(graph *Graph, trafficInputs map[string]TrafficControlCo
 	for _, intersection := range graph.Intersections {
 		compileNodeApproaches(graph, intersection)
 		input := trafficInputs[intersection.ID]
+		if input.GeneratedConnections {
+			input.Connections = generateFlowConnections(graph, intersection)
+		}
 		if intersection.Kind == "continuation" && len(input.Phases) == 0 {
 			input = continuousTrafficInput(graph, intersection)
 		}
@@ -47,8 +50,14 @@ func continuousTrafficInput(graph *Graph, intersection *Intersection) TrafficCon
 		for _, b := range graph.Outgoing[intersection.ID] {
 			m := TrafficMovementConfig{FromWayID: a.ID, ToWayID: b.ID, Turn: "through"}
 			for i := 0; i < a.Lanes; i++ {
+				if !a.LaneOpen(a.Length-a.EndTrim, i) {
+					continue
+				}
 				p := a.Sample3D(a.Length, float64(i))
 				for j := 0; j < b.Lanes; j++ {
+					if !b.LaneOpen(b.StartTrim, j) {
+						continue
+					}
 					q := b.Sample3D(0, float64(j))
 					if p.Position.Sub(q.Position).Length() < .05 && p.Tangent.Dot(q.Tangent) > .999 {
 						m.LaneConnections = append(m.LaneConnections, LaneConnectionConfig{FromLane: i, ToLane: j})
@@ -63,4 +72,49 @@ func continuousTrafficInput(graph *Graph, intersection *Intersection) TrafficCon
 		}
 	}
 	return input
+}
+
+func generateFlowConnections(g *Graph, n *Intersection) []TrafficMovementConfig {
+	ins, outs := g.Incoming[n.ID], g.Outgoing[n.ID]
+	ramp := func(role string) bool {
+		switch role {
+		case "loop_ramp", "right_ramp", "semi_direct_ramp", "cd_transition", "exit_ramp", "entry_ramp":
+			return true
+		}
+		return false
+	}
+	movements := []TrafficMovementConfig{}
+	for _, a := range ins {
+		for _, b := range outs {
+			if a.From == b.To {
+				continue
+			}
+			from, to := []int{}, []int{}
+			for i := 0; i < a.Lanes; i++ {
+				if a.LaneOpen(a.Length-a.EndTrim, i) {
+					from = append(from, i)
+				}
+			}
+			for i := 0; i < b.Lanes; i++ {
+				if b.LaneOpen(b.StartTrim, i) {
+					to = append(to, i)
+				}
+			}
+			if len(from) == 0 || len(to) == 0 {
+				continue
+			}
+			if len(outs) > 1 && ramp(b.Role) {
+				from = from[len(from)-1:]
+				to = to[len(to)-1:]
+			} else if len(ins) > 1 && ramp(a.Role) {
+				to = to[len(to)-1:]
+			} else if len(outs) > 1 && a.Role == "branch" && b.Role == "branch" {
+				from = from[:1]
+				to = to[:1]
+			}
+			pairs := signals.ConnectLaneSets(from, to)
+			movements = append(movements, TrafficMovementConfig{FromWayID: a.ID, ToWayID: b.ID, FromLanes: signals.ConnectionLaneUnion(pairs, true), ToLanes: signals.ConnectionLaneUnion(pairs, false), LaneConnections: pairs})
+		}
+	}
+	return movements
 }

@@ -21,6 +21,7 @@ func run() error {
 	connections := flag.Bool("connections", false, "Assemble lane continuity for a city")
 	flag.Parse()
 	decoder := json.NewDecoder(io.LimitReader(os.Stdin, 32<<20))
+	decoder.DisallowUnknownFields()
 	var result any
 	if *spatialCity {
 		var document roadapi.CityDocument
@@ -53,7 +54,7 @@ func run() error {
 		in.Assess = func(result contract.Result) error {
 			return road.AssessFacility(result.Nodes, result.Ways, in.Constraints, spatial.NewRegion(), 22)
 		}
-		out, err := contract.Generate(context.Background(), native.New(), in)
+		out, err := contract.Generate(context.Background(), interchangeapi.Guard(native.New()), in)
 		if err != nil {
 			return err
 		}

@@ -29,7 +29,7 @@ async function startBackend({ runtime, configs, onExit = () => {} }) {
   try {
     const url = await new Promise((resolve, reject) => {
       const lines = readline.createInterface({ input: child.stdout });
-      const timer = setTimeout(() => finish(new Error(`Traffic engine startup timed out.\n${diagnostics}`)), 60000);
+      const timer = setTimeout(() => finish(new Error(`Traffic engine startup timed out.\n${diagnostics}`)), 180000);
       const fail = error => finish(error);
       const earlyExit = () => finish(new Error(`Traffic engine failed to start.\n${diagnostics}`));
       function finish(error, url) {

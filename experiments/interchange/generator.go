@@ -4,16 +4,13 @@ import (
 	"context"
 	"fmt"
 	"math"
-	"sync"
+
 	road "traffic/core/infrastructure/road"
 	contract "traffic/core/infrastructure/road/interchange"
 )
 
-// New returns a stateless native capability. Type selection belongs to this
-// algorithm, never to the infrastructure contract or external-process host.
+// New generates a layout for the supplied boundary roads.
 func New() contract.Generator {
-	var mutex sync.Mutex
-	solved := map[string]map[string]float64{}
 	return func(ctx context.Context, in contract.Input) (contract.Result, error) {
 		if err := ctx.Err(); err != nil {
 			return contract.Result{}, err
@@ -24,42 +21,17 @@ func New() contract.Generator {
 		if in.Assess == nil {
 			return contract.Result{}, fmt.Errorf("interchange pavement assessor is required")
 		}
-		conditions := *in.Conditions
-		conditions.Rotation = 0
-		key := fmt.Sprintf("%s/%+v/%+v", in.Type, conditions, in.Constraints)
-		mutex.Lock()
-		cached := solved[key]
-		mutex.Unlock()
-		if cached != nil {
-			p := map[string]float64{}
-			for k, v := range cached {
-				p[k] = v
-			}
-			p["rotation_radians"] = in.Conditions.Rotation
-			candidate := in
-			candidate.Parameters = p
-			if out, e := buildLayout()(ctx, candidate); e == nil {
-				if e = in.Assess(out); e == nil {
-					m := MeasureLayout(out)
-					m.Candidates = 1
-					out.Layout = &m
-					out.Interchange.Layout = &m
-					out.SolvedLayout = p
-					return out, nil
-				}
-			}
-		}
-		out, err := solveLayout(ctx, in)
-		if err == nil {
-			mutex.Lock()
-			solved[key] = out.SolvedLayout
-			mutex.Unlock()
-		}
-		return out, err
+		return solveLayout(ctx, in)
 	}
 }
-func buildLayout() contract.Generator {
-	return func(ctx context.Context, in contract.Input) (contract.Result, error) {
+
+type layoutInput struct {
+	contract.Input
+	Parameters map[string]float64
+}
+
+func buildLayout() func(context.Context, layoutInput) (contract.Result, error) {
+	return func(ctx context.Context, in layoutInput) (contract.Result, error) {
 		if err := ctx.Err(); err != nil {
 			return contract.Result{}, err
 		}
@@ -102,6 +74,7 @@ func buildLayout() contract.Generator {
 		if !in.Center.Finite() || !in.Direction.Finite() || in.Direction.Z != 0 {
 			return contract.Result{}, fmt.Errorf("invalid spatial placement or nonhorizontal plan direction")
 		}
+		in.Ports = append([]contract.SpatialPort(nil), in.Ports...)
 		for i := range in.Ports {
 			in.Ports[i].Position.Z -= zOrigin
 		}
@@ -142,7 +115,7 @@ func buildLayout() contract.Generator {
 
 type builder struct {
 	spatialDirections map[string][2]road.Vec3
-	in                contract.Input
+	in                layoutInput
 	out               contract.Result
 	nodes             map[string]road.IntersectionConfig
 }
@@ -206,9 +179,9 @@ func (b *builder) stack() {
 	}
 	dirs := []dir{}
 	for k := 0; k < 4; k++ {
-		angle := float64(k) * math.Pi / 2
+		axis := b.axis(k)
 		n := func(tag string, x, y, z float64) string {
-			return b.node(fmt.Sprintf("S%d_%s", k, tag), rotate(v(x, y), angle, b.in.Center.XY()), z, true)
+			return b.node(fmt.Sprintf("S%d_%s", k, tag), axis.point(x, y), z, true)
 		}
 		a, c := n("in", -portal, o, deck), n("out", portal, o, deck)
 		h := deck * float64(1+k%2)
@@ -239,15 +212,15 @@ func (b *builder) stack() {
 			if turn == "left" {
 				sign, offset, station, z, target = -1, 80, s, deck*float64(3+k%2), (k+3)%4
 			}
-			angle := float64(k) * math.Pi / 2
+			axis := b.axis(k)
 			start, end := v(-station, offset), v(-offset, sign*station)
 			if sign < 0 {
 				end.X = offset
 			}
-			u := b.node(fmt.Sprintf("S%d_%s_in", k, turn), rotate(start, angle, b.in.Center.XY()), z, true)
-			w := b.node(fmt.Sprintf("S%d_%s_out", k, turn), rotate(end, angle, b.in.Center.XY()), z, true)
-			forward := road.Vec3{X: math.Cos(angle), Y: math.Sin(angle)}
-			onward := road.Vec3{X: -sign * math.Sin(angle), Y: sign * math.Cos(angle)}
+			u := b.node(fmt.Sprintf("S%d_%s_in", k, turn), axis.point(start.X, start.Y), z, true)
+			w := b.node(fmt.Sprintf("S%d_%s_out", k, turn), b.axis(target).point(sign*end.Y, -sign*end.X), z, true)
+			forward := axis.t
+			onward := b.axis(target).t
 			entry := b.way(d.a, u, 1, "semi_direct_ramp", nil)
 			turnWay := b.way(u, w, 1, "semi_direct_ramp", nil)
 			exit := b.way(w, dirs[target].c, 1, "semi_direct_ramp", nil)
@@ -281,6 +254,10 @@ func (b *builder) diamond() {
 		if sign < 0 {
 			label = "inbound"
 		}
+		prefix := b.in.ID + "_" + label + "_"
+		base := xy
+		project := b.boundaryMap([3]string{prefix + "in", prefix + "out", prefix + "terminal"}, [3]road.Vec3{v(-sign*end, sign*offset), v(sign*end, sign*offset), v(0, sign*terminal)}, func(p road.Vec3) road.Vec3 { return base(p.X, p.Y) })
+		xy := func(x, y float64) road.Vec3 { return project(v(x, y)) }
 		n := func(tag string, u, w, z float64, flow bool) string {
 			return b.node(b.in.ID+"_"+label+"_"+tag, xy(u, w), z, flow)
 		}

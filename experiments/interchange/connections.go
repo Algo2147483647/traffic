@@ -2,8 +2,8 @@ package interchange
 
 import (
 	"context"
-	"encoding/json"
 	road "traffic/core/infrastructure/road"
+	"traffic/core/utils/clone"
 )
 
 // NewConnections supplies the same lane-continuity algorithm to offline city
@@ -13,14 +13,7 @@ func NewConnections() func(context.Context, road.CityConfig) ([]road.Intersectio
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
-		raw, err := json.Marshal(city)
-		if err != nil {
-			return nil, err
-		}
-		var copy road.CityConfig
-		if err = json.Unmarshal(raw, &copy); err != nil {
-			return nil, err
-		}
+		copy := clone.Value(city)
 		compileFlow(&copy)
 		return copy.Intersections, ctx.Err()
 	}
@@ -49,6 +42,7 @@ func compileFlow(c *road.CityConfig) {
 				outs = append(outs, w)
 			}
 		}
+		n.Traffic.GeneratedConnections = true
 		n.Traffic.Connections = nil
 		for _, a := range ins {
 			for _, b := range outs {

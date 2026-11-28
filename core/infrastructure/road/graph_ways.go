@@ -3,7 +3,6 @@ package model
 import (
 	"fmt"
 	"math"
-	"traffic/core/utils/maths"
 )
 
 type DirectedPair struct{ From, To string }
@@ -24,20 +23,6 @@ func compileGraphWays(graph *Graph, cfg CityConfig) error {
 		graph.Edges = append(graph.Edges, Edge{WayID: way.ID, From: way.From, To: way.To, Weight: way.Lanes})
 	}
 
-	if len(graph.Ways) == 0 {
-		return fmt.Errorf("at least one directed way is required")
-	}
-	hasGround := false
-	for _, way := range graph.Ways {
-		if way.Structure == "ground" && way.TripAccess {
-			hasGround = true
-			break
-		}
-	}
-	if !hasGround {
-		return fmt.Errorf("at least one ground road is required for trip access")
-	}
-
 	return nil
 }
 
@@ -46,13 +31,6 @@ func compileGraphWay(graph *Graph, cfg CityConfig, input WayConfig, directedPair
 	points := append([]Vec3(nil), input.Points...)
 	if len(points) == 0 {
 		points = []Vec3{from.Position, to.Position}
-	} else {
-		if maths.Distance3(points[0], from.Position) > 0.001 || maths.Distance3(points[len(points)-1], to.Position) > 0.001 {
-			return nil, fmt.Errorf("way %q points must begin at %s and end at %s", input.ID, input.From, input.To)
-		}
-	}
-	if len(points) < 2 {
-		return nil, fmt.Errorf("way %q needs at least two points", input.ID)
 	}
 
 	carriagewayOffset := 0.0

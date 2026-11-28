@@ -2,7 +2,6 @@ package experiments
 
 import (
 	"context"
-	"fmt"
 	"math"
 	"time"
 )
@@ -38,9 +37,6 @@ type Result[T any] struct {
 // Run receives an assembled session. It cannot import or construct a road/metro world.
 func Run[T any](ctx context.Context, c Specification, factory func() (Session[T], error)) (Result[T], error) {
 	r := Result[T]{Algorithm: c.Algorithm, Seed: c.Seed, Horizon: c.Horizon, Status: "running"}
-	if math.IsNaN(c.Horizon) || math.IsInf(c.Horizon, 0) || c.Horizon <= 0 || c.Horizon > 86400 {
-		return r, fmt.Errorf("horizon must be in (0,86400]")
-	}
 	s, err := factory()
 	if err != nil {
 		return r, err

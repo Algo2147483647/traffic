@@ -56,9 +56,25 @@ func DecodePlan(data []byte) (domain.Plan, error) {
 		}
 		switch p := v.(type) {
 		case *domain.Facility:
-			if err := interchangeapi.NormalizeDesign(&p.Design); err != nil {
+			normalized := p.Design
+			if p.Selection != nil && normalized.Type == "" {
+				matches := 0
+				for _, choice := range p.Selection.Choices {
+					if choice.ApproachCount == len(p.Selection.Approaches) {
+						normalized.Type = choice.Type
+						normalized.Conditions = choice.Conditions
+						matches++
+					}
+				}
+				if matches != 1 {
+					return out, fmt.Errorf("step %s: ambiguous facility selection", s.ID)
+				}
+			}
+			if err := interchangeapi.NormalizeDesign(&normalized); err != nil {
 				return out, fmt.Errorf("step %s: %w", s.ID, err)
 			}
+			p.Design.Conditions = normalized.Conditions
+			p.Design.Constraints = normalized.Constraints
 			v = *p
 		case *domain.Grid:
 			v = *p

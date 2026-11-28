@@ -17,7 +17,7 @@ func NewProcess(command []string, directory string, timeout time.Duration) (cont
 		return nil, fmt.Errorf("invalid process capability")
 	}
 	copied := append([]string(nil), command...)
-	return func(ctx context.Context, in contract.Input) (contract.Result, error) {
+	return Guard(func(ctx context.Context, in contract.Input) (contract.Result, error) {
 		body, err := json.Marshal(in)
 		if err != nil {
 			return contract.Result{}, err
@@ -29,5 +29,5 @@ func NewProcess(command []string, directory string, timeout time.Duration) (cont
 		var result contract.Result
 		err = protocol.DecodeBytes(raw, &result)
 		return result, err
-	}, nil
+	}), nil
 }

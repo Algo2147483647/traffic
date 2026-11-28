@@ -6,7 +6,7 @@ import (
 
 // signalViews exposes only the topology, demand and geometry queries needed by
 // the phase compiler. The signal package cannot mutate a road or build geometry.
-func signalViews(incoming, outgoing []*Way) ([]*signals.Way, []*signals.Way) {
+func SignalViews(incoming, outgoing []*Way) ([]*signals.Way, []*signals.Way) {
 	ways := map[string]*Way{}
 	for _, w := range append(append([]*Way{}, incoming...), outgoing...) {
 		ways[w.ID] = w
@@ -31,6 +31,8 @@ func signalViews(incoming, outgoing []*Way) ([]*signals.Way, []*signals.Way) {
 	return convert(incoming), convert(outgoing)
 }
 func planTrafficControl(n *Intersection, input TrafficControlConfig, incoming, outgoing []*Way, rules MovementRulesConfig, side string, radius float64) (TrafficControl, error) {
-	in, out := signalViews(incoming, outgoing)
+	in, out := SignalViews(incoming, outgoing)
 	return signals.Plan(&signals.Intersection{ID: n.ID, Kind: n.Kind}, input, in, out, rules, side, radius)
 }
+
+func signalViews(in, out []*Way) ([]*signals.Way, []*signals.Way) { return SignalViews(in, out) }

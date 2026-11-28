@@ -477,7 +477,7 @@ func (s *Simulation) commitTaxiDecision(r decisionResult) {
 	t := s.taxi
 	t.solverMS = r.ms
 	if r.err == nil {
-		r.err = dispatch.Validate(t.input, r.proposal)
+		// API policy adapters accept proposal identities before delivery.
 	}
 	if r.err != nil {
 		t.failures++

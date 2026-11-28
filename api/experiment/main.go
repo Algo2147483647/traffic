@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"math"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -32,6 +33,9 @@ func main() {
 	dir := flag.String("dispatch-dir", "experiments/taxi/dispatch", "Worker directory")
 	flag.Parse()
 	fail := func(e error) { fmt.Fprintln(os.Stderr, e); os.Exit(1) }
+	if math.IsNaN(*horizon) || math.IsInf(*horizon, 0) || *horizon <= 0 || *horizon > 86400 {
+		fail(fmt.Errorf("horizon must be in (0,86400]"))
+	}
 	if *config == "" {
 		fail(fmt.Errorf("config is required"))
 	}

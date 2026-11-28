@@ -42,10 +42,11 @@ type TrafficMovementConfig struct {
 }
 
 type TrafficControlConfig struct {
-	Connections   []TrafficMovementConfig `json:"connections,omitempty"`
-	Mode          string                  `json:"mode,omitempty"`
-	OffsetSeconds float64                 `json:"offset_seconds"`
-	Phases        []TrafficPhaseConfig    `json:"phases"`
+	GeneratedConnections bool                    `json:"generated_connections,omitempty"`
+	Connections          []TrafficMovementConfig `json:"connections,omitempty"`
+	Mode                 string                  `json:"mode,omitempty"`
+	OffsetSeconds        float64                 `json:"offset_seconds"`
+	Phases               []TrafficPhaseConfig    `json:"phases"`
 }
 
 type TrafficControl struct {
