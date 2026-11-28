@@ -1,8 +1,6 @@
 package model
 
 import (
-	"traffic/core/config"
-	"traffic/core/infrastructure/road/junction"
 	"traffic/core/infrastructure/road/signals"
 	"traffic/core/utils/maths"
 )
@@ -33,9 +31,3 @@ func SignalViews(incoming, outgoing []*Way) ([]*signals.Way, []*signals.Way) {
 	}
 	return convert(incoming), convert(outgoing)
 }
-func planTrafficControl(n *junction.Intersection, input signals.TrafficControlConfig, incoming, outgoing []*Way, rules config.MovementRulesConfig, side string, radius float64) (signals.TrafficControl, error) {
-	in, out := SignalViews(incoming, outgoing)
-	return signals.Plan(&signals.Intersection{ID: n.ID, Kind: n.Kind}, input, in, out, rules, side, radius)
-}
-
-func signalViews(in, out []*Way) ([]*signals.Way, []*signals.Way) { return SignalViews(in, out) }

@@ -11,20 +11,14 @@ func validateTrumpet(p map[string]float64) error {
 	if err := positive(p, "loop_radius", "carriageway_offset", "sample_spacing", "mainline_station", "mainline_portal", "branch_station", "branch_portal", "bridge_start", "right_control_x", "right_control_y", "lane_width", "deck_height"); err != nil {
 		return err
 	}
-	for _, k := range []string{"bridge_end"} {
-		x, ok := p[k]
-		if !ok || math.IsNaN(x) || math.IsInf(x, 0) || math.Abs(x) > 100000 {
-			return fmt.Errorf("invalid %s", k)
-		}
-	}
 	a := p["rotation_radians"]
 	if math.IsNaN(a) || math.IsInf(a, 0) {
 		return fmt.Errorf("invalid rotation")
 	}
-	if !(p["mainline_portal"] > p["mainline_station"] && p["mainline_station"] > p["loop_radius"]+p["carriageway_offset"] && p["branch_portal"] > p["branch_station"] && p["branch_station"] > p["bridge_start"] && p["bridge_end"] < -p["carriageway_offset"]) {
+	if !(p["mainline_portal"] > p["mainline_station"] && p["mainline_station"] > p["loop_radius"]+p["carriageway_offset"] && p["branch_portal"] > p["branch_station"] && p["branch_station"] > p["bridge_start"]) {
 		return fmt.Errorf("invalid trumpet profile")
 	}
-	if math.Max(p["mainline_portal"], math.Abs(p["bridge_end"])+2*p["loop_radius"])/p["sample_spacing"] > 10000 {
+	if math.Max(p["mainline_portal"], p["branch_portal"])/p["sample_spacing"] > 10000 {
 		return fmt.Errorf("sampling budget exceeded")
 	}
 	return nil
@@ -59,7 +53,7 @@ func (b *builder) trumpet() {
 	si, so := n("S_in", o, branch, 0), n("S_out", -o, branch, 0)
 	ws, em, es, wm := n("W_split", -split, o, 0), n("E_merge", split, o, 0), n("Loop_split", -r-o, -o, 0), n("W_merge", -split, -o, 0)
 	ss, sm := n("S_split", o, station, 0), n("S_merge", -o, station, 0)
-	nb, ne := n("North_bridge_start", o, p["bridge_start"], 1), n("North_bridge_end", o, p["bridge_end"], 1)
+	nb, ne := n("North_bridge_start", o, p["bridge_start"], 1), n("North_bridge_end", o, -r-o, 1)
 	sb, se := n("South_bridge_start", -o, -r-o, 1), n("South_bridge_end", -o, p["bridge_start"], 1)
 	add := func(a, c string, lanes int, role string, curves []geometry.Curve) string {
 		speed := 80.
@@ -108,9 +102,12 @@ func (b *builder) trumpet() {
 	add(ss, nb, 1, "branch", nil)
 	add(nb, ne, 1, "branch", nil)
 	// Turn beyond the loop envelope, then descend toward the receiving mainline.
-	apex := v(-2*r-o, p["bridge_end"]-r)
-	first := spatialBend(v(o, p["bridge_end"]), v(o, p["bridge_end"]-.8*r), v(apex.X+r, apex.Y), apex, p["deck_height"], p["deck_height"], southWest)
-	second := spatialBend(apex, v(apex.X-r, apex.Y), v(-split+r, -o), v(-split, -o), p["deck_height"], 0, southWest)
+	outer := r + 2*o
+	center := v(-r-o, -r-o)
+	apex := v(center.X, center.Y-outer)
+	first := spatialArc(center, outer, 0, -math.Pi/2, p["deck_height"], p["deck_height"], southWest)
+	handle := (split + apex.X) / 3
+	second := spatialBend(apex, v(apex.X-handle, apex.Y), v(-split+handle, -o), v(-split, -o), p["deck_height"], 0, southWest)
 	add(ne, wm, 1, "semi_direct_ramp", append(first, second...))
 	add(es, sb, 1, "loop_ramp", spatialArc(v(-r-o, -r-o), r, math.Pi/2, 1.5*math.Pi, 0, p["deck_height"], eastSouth))
 	add(sb, se, 1, "branch", nil)

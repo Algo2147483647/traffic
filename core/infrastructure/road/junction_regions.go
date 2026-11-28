@@ -1,31 +1,26 @@
-package compile
+package model
 
 import (
 	"context"
 	"traffic/core/infrastructure/road/junction"
 )
 
-func (parser *Parser) compileRegions() *Parser {
-	if parser.err != nil {
-		return parser
-	}
-	generate := parser.cfg.RegionGenerator
+func (g *Graph) BuildRegions(generate junction.RegionGenerator) error {
 	requests := map[string]junction.RegionRequest{}
 	regions := map[string]junction.JunctionRegion{}
 
-	for _, n := range parser.g.SortedIntersections() {
-		r := junction.RegionRequest{ClassifyOnly: true, ID: n.ID, Position: n.Position, Radius: parser.g.Simulation.Intersection}
-		for _, w := range parser.g.Incoming[n.ID] {
+	for _, n := range g.SortedIntersections() {
+		r := junction.RegionRequest{ClassifyOnly: true, ID: n.ID, Position: n.Position, Radius: g.Simulation.Intersection}
+		for _, w := range g.Incoming[n.ID] {
 			r.Ports = append(r.Ports, junction.RegionPort{WayID: w.ID, Incoming: true, Length: w.Length, Path: w.Spatial, Surface: w.Surface})
 		}
-		for _, w := range parser.g.Outgoing[n.ID] {
+		for _, w := range g.Outgoing[n.ID] {
 			r.Ports = append(r.Ports, junction.RegionPort{WayID: w.ID, Length: w.Length, Path: w.Spatial, Surface: w.Surface})
 		}
 
 		region, err := generate(context.Background(), r)
 		if err != nil {
-			parser.err = err
-			return parser
+			return err
 		}
 
 		requests[n.ID], regions[n.ID] = r, region
@@ -34,12 +29,12 @@ func (parser *Parser) compileRegions() *Parser {
 	// Resolve shared road ownership before cutting. A continuous neighbouring
 	// node needs no pavement region, so a short ramp can be consumed beyond its
 	// midpoint without leaving overlapping independently owned regions.
-	for _, n := range parser.g.SortedIntersections() {
+	for _, n := range g.SortedIntersections() {
 		r, region := requests[n.ID], regions[n.ID]
 		r.ClassifyOnly = false
 		for i := range r.Ports {
 			p := &r.Ports[i]
-			w := parser.g.Ways[p.WayID]
+			w := g.Ways[p.WayID]
 			other := w.To
 			if p.Incoming {
 				other = w.From
@@ -53,15 +48,14 @@ func (parser *Parser) compileRegions() *Parser {
 			var err error
 			region, err = generate(context.Background(), r)
 			if err != nil {
-				parser.err = err
-				return parser
+				return err
 			}
 		}
 		junction.CompileRegionSurface(r, &region)
 		n.Kind = region.Kind
 		n.Region = &region
 		for _, p := range r.Ports {
-			w := parser.g.Ways[p.WayID]
+			w := g.Ways[p.WayID]
 			if p.Incoming {
 				w.SetExitRegion(region.Trims[p.WayID], n.Region)
 			} else {
@@ -69,5 +63,5 @@ func (parser *Parser) compileRegions() *Parser {
 			}
 		}
 	}
-	return parser
+	return nil
 }

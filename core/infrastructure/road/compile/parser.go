@@ -44,6 +44,20 @@ func newGraph(cfg road.CityConfig, nodes map[string]*junction.Intersection) *roa
 	}
 }
 
+func (p *Parser) compileGraphWays() *Parser {
+	if p.err == nil {
+		p.err = p.g.BuildWays(p.cfg)
+	}
+	return p
+}
+
+func (p *Parser) compileRegions() *Parser {
+	if p.err == nil {
+		p.err = p.g.BuildRegions(p.cfg.RegionGenerator)
+	}
+	return p
+}
+
 func (parser *Parser) parseTraffic() *Parser {
 	if parser.err != nil {
 		return parser
@@ -54,7 +68,7 @@ func (parser *Parser) parseTraffic() *Parser {
 			return parser
 		}
 	}
-	parser.err = compileGraphTraffic(parser.g, parser.cfg.Intersections)
+	parser.err = road.BuildJunctionTraffic(parser.g, parser.cfg.Intersections)
 	if parser.err == nil && parser.ValidateTraffic != nil {
 		parser.err = parser.ValidateTraffic(parser.g)
 	}

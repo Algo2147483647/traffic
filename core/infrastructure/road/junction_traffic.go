@@ -1,13 +1,12 @@
-package compile
+package model
 
 import (
 	"sort"
-	road "traffic/core/infrastructure/road"
 	"traffic/core/infrastructure/road/junction"
 	"traffic/core/infrastructure/road/signals"
 )
 
-func compileGraphTraffic(graph *road.Graph, nodes junction.IntersectionConfigs) error {
+func BuildJunctionTraffic(graph *Graph, nodes junction.IntersectionConfigs) error {
 	for _, intersection := range graph.Intersections {
 		compileNodeApproaches(graph, intersection)
 		input := nodes[intersection.ID].Traffic
@@ -17,8 +16,12 @@ func compileGraphTraffic(graph *road.Graph, nodes junction.IntersectionConfigs) 
 		if intersection.Kind == "continuation" && len(input.Phases) == 0 {
 			input = continuousTrafficInput(graph, intersection)
 		}
-		incoming, outgoing := road.SignalViews(graph.Incoming[intersection.ID], graph.Outgoing[intersection.ID])
-		control, err := signals.Plan(&signals.Intersection{ID: intersection.ID, Kind: intersection.Kind}, input, incoming, outgoing, graph.MovementRules, graph.DrivingSide, graph.Simulation.Intersection)
+		incoming, outgoing := SignalViews(graph.Incoming[intersection.ID], graph.Outgoing[intersection.ID])
+		moves := signals.JunctionMovements(input, incoming, outgoing, graph.MovementRules, graph.DrivingSide)
+		if err := buildJunctionPaths(graph, intersection, moves); err != nil {
+			return err
+		}
+		control, err := signals.PlanMovements(input, incoming, outgoing, graph.MovementRules, graph.Simulation.Intersection, moves)
 		if err != nil {
 			return err
 		}
@@ -27,7 +30,7 @@ func compileGraphTraffic(graph *road.Graph, nodes junction.IntersectionConfigs) 
 
 	return nil
 }
-func compileNodeApproaches(graph *road.Graph, intersection *junction.Intersection) {
+func compileNodeApproaches(graph *Graph, intersection *junction.Intersection) {
 	for _, way := range graph.Incoming[intersection.ID] {
 		segment := way.Segments[len(way.Segments)-1]
 		intersection.Approaches = append(intersection.Approaches, junction.Approach{
@@ -47,7 +50,7 @@ func compileNodeApproaches(graph *road.Graph, intersection *junction.Intersectio
 	})
 
 }
-func continuousTrafficInput(graph *road.Graph, intersection *junction.Intersection) signals.TrafficControlConfig {
+func continuousTrafficInput(graph *Graph, intersection *junction.Intersection) signals.TrafficControlConfig {
 	input := signals.TrafficControlConfig{Mode: "flow"}
 	for _, a := range graph.Incoming[intersection.ID] {
 		for _, b := range graph.Outgoing[intersection.ID] {
@@ -77,7 +80,7 @@ func continuousTrafficInput(graph *road.Graph, intersection *junction.Intersecti
 	return input
 }
 
-func generateFlowConnections(g *road.Graph, n *junction.Intersection) []signals.TrafficMovementConfig {
+func generateFlowConnections(g *Graph, n *junction.Intersection) []signals.TrafficMovementConfig {
 	ins, outs := g.Incoming[n.ID], g.Outgoing[n.ID]
 	ramp := func(role string) bool {
 		switch role {

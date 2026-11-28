@@ -36,7 +36,7 @@ func solveLayout(ctx context.Context, in contract.Input) (contract.Result, error
 		split := 1.25 * math.Max(4*r, run)
 		p["rotation_radians"], p["carriageway_offset"] = c.Rotation, o
 		p["mainline_portal"], p["branch_portal"] = c.ApproachReach, c.BranchReach
-		p["loop_radius"], p["bridge_start"], p["bridge_end"] = r, bridge, -math.Max(2*r+o+2*width, bridge)
+		p["loop_radius"], p["bridge_start"] = r, bridge
 		p["branch_station"], p["mainline_station"] = station, split
 		p["right_control_x"], p["right_control_y"] = split*.35, station*.35
 	case "cloverleaf":

@@ -16,18 +16,40 @@ type phaseDraft struct {
 
 // Plan consumes accepted explicit movements or generates movements from open lanes.
 func Plan(intersection *Intersection, input TrafficControlConfig, incoming, outgoing []*Way, rules config.MovementRulesConfig, drivingSide string, intersectionRadius float64) (TrafficControl, error) {
+	return PlanMovements(input, incoming, outgoing, rules, intersectionRadius, JunctionMovements(input, incoming, outgoing, rules, drivingSide))
+}
+
+// JunctionMovements resolves the lane topology used by geometry and signal planning.
+func JunctionMovements(input TrafficControlConfig, incoming, outgoing []*Way, rules config.MovementRulesConfig, side string) []TrafficMovementConfig {
+	if input.Mode == "flow" && len(input.Connections) > 0 {
+		return input.Connections
+	}
+	var moves []TrafficMovementConfig
+	if input.Mode != "flow" && len(input.Phases) > 0 {
+		for _, phase := range input.Phases {
+			moves = append(moves, phase.AllowedMovements...)
+		}
+		return moves
+	}
+	if input.Mode != "flow" {
+		incoming = append([]*Way(nil), incoming...)
+		outgoing = append([]*Way(nil), outgoing...)
+		sort.Slice(incoming, func(i, j int) bool { return incoming[i].ID < incoming[j].ID })
+		sort.Slice(outgoing, func(i, j int) bool { return outgoing[i].ID < outgoing[j].ID })
+	}
+	for _, w := range incoming {
+		moves = append(moves, MakeApproachMovements(w, outgoing, rules, side)...)
+	}
+	return moves
+}
+
+func PlanMovements(input TrafficControlConfig, incoming, outgoing []*Way, rules config.MovementRulesConfig, intersectionRadius float64, movements []TrafficMovementConfig) (TrafficControl, error) {
 	if input.Mode == "flow" {
 		phase := TrafficPhaseConfig{ID: "flow", Name: "Merge / diverge", DurationSeconds: 3600, MinGreenSeconds: 3600, MaxGreenSeconds: 3600}
 		for _, w := range incoming {
 			phase.AllowedIncoming = append(phase.AllowedIncoming, w.ID)
 		}
-		if len(input.Connections) > 0 {
-			phase.AllowedMovements = append([]TrafficMovementConfig(nil), input.Connections...)
-		} else {
-			for _, w := range incoming {
-				phase.AllowedMovements = append(phase.AllowedMovements, MakeApproachMovements(w, outgoing, rules, drivingSide)...)
-			}
-		}
+		phase.AllowedMovements = append([]TrafficMovementConfig(nil), movements...)
 		byIn, byOut := map[string]*Way{}, map[string]*Way{}
 		for _, w := range incoming {
 			byIn[w.ID] = w
@@ -44,7 +66,7 @@ func Plan(intersection *Intersection, input TrafficControlConfig, incoming, outg
 	generated := len(input.Phases) == 0
 	phases := append([]TrafficPhaseConfig(nil), input.Phases...)
 	if generated {
-		phases = generateTrafficPhases(intersection, incoming, outgoing, rules, drivingSide, intersectionRadius)
+		phases = phasesForMovements(incoming, outgoing, movements, intersectionRadius)
 	}
 	if len(phases) == 0 {
 		phases = []TrafficPhaseConfig{{ID: "open", Name: "Open junction", DurationSeconds: 15, MinGreenSeconds: 15, MaxGreenSeconds: 15}}
@@ -143,13 +165,9 @@ func CompleteMovement(m TrafficMovementConfig, from, to *Way, side string) Traff
 }
 
 func generateTrafficPhases(intersection *Intersection, incoming, outgoing []*Way, rules config.MovementRulesConfig, drivingSide string, intersectionRadius float64) []TrafficPhaseConfig {
-	if len(incoming) == 0 {
-		return nil
-	}
-	incoming = append([]*Way(nil), incoming...)
-	outgoing = append([]*Way(nil), outgoing...)
-	sort.Slice(incoming, func(i, j int) bool { return incoming[i].ID < incoming[j].ID })
-	sort.Slice(outgoing, func(i, j int) bool { return outgoing[i].ID < outgoing[j].ID })
+	return phasesForMovements(incoming, outgoing, JunctionMovements(TrafficControlConfig{}, incoming, outgoing, rules, drivingSide), intersectionRadius)
+}
+func phasesForMovements(incoming, outgoing []*Way, topology []TrafficMovementConfig, intersectionRadius float64) []TrafficPhaseConfig {
 	incomingByID, outgoingByID := make(map[string]*Way, len(incoming)), make(map[string]*Way, len(outgoing))
 	for _, way := range incoming {
 		incomingByID[way.ID] = way
@@ -162,10 +180,8 @@ func generateTrafficPhases(intersection *Intersection, incoming, outgoing []*Way
 	// This lets one through lane continue while another approach safely enters
 	// an otherwise unused receiving lane.
 	var movements []TrafficMovementConfig
-	for _, from := range incoming {
-		for _, movement := range MakeApproachMovements(from, outgoing, rules, drivingSide) {
-			movements = append(movements, splitMovementConnectors(movement)...)
-		}
+	for _, movement := range topology {
+		movements = append(movements, splitMovementConnectors(movement)...)
 	}
 	if len(movements) == 0 {
 		return nil

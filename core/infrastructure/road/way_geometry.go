@@ -1,35 +1,30 @@
-package compile
+package model
 
 import (
 	"fmt"
 	"math"
-	road "traffic/core/infrastructure/road"
 	"traffic/core/infrastructure/road/junction"
 	"traffic/core/utils/maths"
 )
 
-func (parser *Parser) compileGraphWays() *Parser {
-	if parser.err != nil {
-		return parser
-	}
-	for _, input := range parser.cfg.Ways {
-		way, err := compileGraphWay(parser.g, parser.cfg, input)
+func (g *Graph) BuildWays(cfg CityConfig) error {
+	for _, input := range cfg.Ways {
+		way, err := compileGraphWay(g, cfg, input)
 		if err != nil {
-			parser.err = err
-			return parser
+			return err
 		}
 
-		parser.g.Ways[way.ID] = way
-		parser.g.Outgoing[way.From] = append(parser.g.Outgoing[way.From], way)
-		parser.g.Incoming[way.To] = append(parser.g.Incoming[way.To], way)
-		parser.g.Edges = append(parser.g.Edges, road.Edge{WayID: way.ID, From: way.From, To: way.To, Weight: way.Lanes})
+		g.Ways[way.ID] = way
+		g.Outgoing[way.From] = append(g.Outgoing[way.From], way)
+		g.Incoming[way.To] = append(g.Incoming[way.To], way)
+		g.Edges = append(g.Edges, Edge{WayID: way.ID, From: way.From, To: way.To, Weight: way.Lanes})
 	}
 
-	for id, node := range parser.g.Intersections {
-		ways := parser.g.Outgoing[id]
+	for id, node := range g.Intersections {
+		ways := g.Outgoing[id]
 		atStart := len(ways) > 0
 		if !atStart {
-			ways = parser.g.Incoming[id]
+			ways = g.Incoming[id]
 		}
 		tangent := maths.Vec3{X: 1}
 		if len(ways) > 0 {
@@ -48,13 +43,13 @@ func (parser *Parser) compileGraphWays() *Parser {
 		}
 		node.Transform = maths.Transform(node.Position, tangent)
 	}
-	return parser
+	return nil
 }
 
-func compileGraphWay(graph *road.Graph, cfg road.CityConfig, input road.WayConfig) (*road.Way, error) {
+func compileGraphWay(graph *Graph, cfg CityConfig, input WayConfig) (*Way, error) {
 	from, to := graph.Intersections[input.From], graph.Intersections[input.To]
 	tripAccess := input.TripAccess == nil || *input.TripAccess
-	way := &road.Way{CrossSections: input.CrossSections, TripAccess: tripAccess, Role: input.Role,
+	way := &Way{CrossSections: input.CrossSections, TripAccess: tripAccess, Role: input.Role,
 		Geometry:      input.Geometry,
 		StartPosition: from.Position, EndPosition: to.Position, ID: input.ID, WayAttributes: input.WayAttributes,
 
@@ -75,9 +70,9 @@ func compileGraphWay(graph *road.Graph, cfg road.CityConfig, input road.WayConfi
 
 	return way, nil
 }
-func makeSegment(way *road.Way, index int, start, end maths.Vec3) road.Segment {
+func makeSegment(way *Way, index int, start, end maths.Vec3) Segment {
 	tangent := end.Sub(start).Normalize()
-	segment := road.Segment{
+	segment := Segment{
 		ID: fmt.Sprintf("%s:%d", way.ID, index), WayID: way.ID, Index: index,
 		Start: start, End: end, Length: maths.Distance3(start, end), Transform: maths.Transform(start, tangent),
 	}

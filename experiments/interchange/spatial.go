@@ -7,7 +7,7 @@ import (
 	"traffic/core/utils/maths"
 )
 
-const GeometryVersion = "interchange-layout-7"
+const GeometryVersion = "interchange-layout-8"
 
 // stackSpatial creates spatial Hermite alignments with horizontal, zero-curvature
 // endpoint jets. Entry/exit ports lie on the receiving outer lane, not the road centre.

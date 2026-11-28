@@ -19,16 +19,24 @@ type connectorKey struct {
 }
 
 func ConnectorPath3D(a, b *Way, fromLane, toLane, entry float64) geometry.Path3D {
+	path, err := BuildConnectorPath3D(a, b, fromLane, toLane, entry)
+	if err != nil {
+		panic(err)
+	}
+	return path
+}
+
+func BuildConnectorPath3D(a, b *Way, fromLane, toLane, entry float64) (geometry.Path3D, error) {
 	key := connectorKey{b.ID, a.EndTrim, entry, fromLane, toLane}
 	if p, ok := a.connectorCache[key]; ok {
-		return p
+		return p, nil
 	}
 	p, q := a.Sample3D(a.Length-a.EndTrim, fromLane), b.Sample3D(entry, toLane)
 	if p.Position.Sub(q.Position).Length() < 1e-6 {
 		if p.Tangent.Dot(q.Tangent) < 1-1e-8 {
-			panic("coincident connector endpoints have incompatible tangents")
+			return geometry.Path3D{}, fmt.Errorf("coincident connector endpoints have incompatible tangents")
 		}
-		return geometry.Path3D{Samples: []geometry.Pose3D{p, q}}
+		return geometry.Path3D{Samples: []geometry.Pose3D{p, q}}, nil
 	}
 	jet := func(w *Way, s, lane float64) geometry.Jet {
 		pose := w.Sample3D(s, lane)
@@ -47,30 +55,30 @@ func ConnectorPath3D(a, b *Way, fromLane, toLane, entry float64) geometry.Path3D
 	}
 	curves, err := geometry.Connect(jet(a, a.Length-a.EndTrim, fromLane), jet(b, entry, toLane), constraints)
 	if err != nil {
-		panic(fmt.Errorf("connector %s/%g -> %s/%g: %w", a.ID, fromLane, b.ID, toLane, err))
+		return geometry.Path3D{}, err
 	}
 
 	path, err := CompilePath3D(curves, limits.Spacing)
+	if err != nil {
+		return geometry.Path3D{}, err
+	}
 	path.Curves = curves
 	for _, pose := range path.Samples {
 		if constraints.Contains != nil && !constraints.Contains(pose.Position) {
-			panic(fmt.Errorf("connector %s -> %s leaves surface domain", a.ID, b.ID))
+			return geometry.Path3D{}, fmt.Errorf("connector leaves surface domain")
 		}
 		if limits.MinRadius > 0 && pose.Curvature > 1/limits.MinRadius+1e-9 {
-			panic("connector radius constraint exceeded")
+			return geometry.Path3D{}, fmt.Errorf("connector radius constraint exceeded")
 		}
 		if limits.MaxGrade > 0 && math.Abs(pose.Tangent.Z)/math.Hypot(pose.Tangent.X, pose.Tangent.Y) > limits.MaxGrade+1e-9 {
-			panic("connector grade constraint exceeded")
+			return geometry.Path3D{}, fmt.Errorf("connector grade constraint exceeded")
 		}
 	}
 
-	if err != nil {
-		panic(err)
-	}
 	if !a.geometrySealed && a.connectorCache != nil {
 		a.connectorCache[key] = path
 	}
-	return path
+	return path, nil
 }
 
 func (w *Way) SealGeometry() { w.geometrySealed = true }
