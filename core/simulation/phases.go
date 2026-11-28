@@ -24,6 +24,6 @@ func (w *Simulation) advanceSubstep(dt float64, p road.TickPhases) {
 		w.radio.Skip(w.clock.Time)
 	} else if w.radio != nil && w.radio.Due(w.clock.Time) {
 		s := p.Observe()
-		w.radio.Advance(s.Kernel, s.Time, mobility(s))
+		w.radio.Advance(s.Kernel, s.Time, mobility(s, w.active.Communications))
 	}
 }

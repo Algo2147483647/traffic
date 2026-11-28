@@ -26,7 +26,5 @@
     "vehicle_size": 6,
     "intersection_radius": 58,
     "arrival_dwell_seconds": 5
-  },
-  "metro_file": "metro.json",
-  "communications_file": "communications.json"
+  }
 }

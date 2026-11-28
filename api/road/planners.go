@@ -48,7 +48,6 @@ func applyPlanner(id string, c CityConfig) (CityConfig, error) {
 		if e = algorithms.Read(result.Payload, &candidate); e != nil {
 			return c, e
 		}
-		candidate.Metro = c.Metro
 		if m.Capability == "phases" {
 			// A phase worker cannot modify topology, dimensions or metro data.
 			baseline := CityDocument(c)
@@ -74,7 +73,6 @@ func applyPlanner(id string, c CityConfig) (CityConfig, error) {
 		return CityConfig(candidate), nil
 	}
 	detached := clone.Value(c)
-	detached.Metro = c.Metro
 	return p(detached)
 }
 

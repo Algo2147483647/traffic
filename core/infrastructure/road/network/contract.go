@@ -73,8 +73,6 @@ func Generate(ctx context.Context, g Generator, r Request) (road.CityConfig, err
 		return road.CityConfig{}, fmt.Errorf("missing network capability")
 	}
 	detached := clone.Value(r)
-	detached.City.Metro = r.City.Metro
-	detached.City.Communications = r.City.Communications
 	c, err := g(ctx, detached)
 	if err != nil {
 		return road.CityConfig{}, err

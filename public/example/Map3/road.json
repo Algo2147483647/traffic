@@ -5,7 +5,6 @@
     "max_x": 11000,
     "max_y": 9500
   },
-  "communications_file": "communications.json",
   "description": "Elevated directional stack, hierarchical road grid and triangular metro interchange lattice.",
   "driving_side": "right",
   "interchanges": [
@@ -12380,7 +12379,6 @@
       }
     }
   ],
-  "metro_file": "metro.json",
   "movement_rules": {
     "through_tolerance_degrees": 40,
     "u_turn_tolerance_degrees": 35

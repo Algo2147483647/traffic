@@ -152,7 +152,7 @@ func newServer(simulation *sim.Simulation, logger *slog.Logger, current string, 
 		}
 		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 		defer cancel()
-		result, err := journey.Plan(ctx, server.simulation.PlanningGraph(), request)
+		result, err := journey.Plan(ctx, server.simulation.PlanningGraph(), request, server.simulation.PlanningMetro())
 		if err != nil {
 			server.writeError(w, 422, err.Error())
 			return

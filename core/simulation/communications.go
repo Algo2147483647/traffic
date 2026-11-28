@@ -5,14 +5,16 @@ import (
 	"math"
 	radio "traffic/core/communications_scheduling"
 	infra "traffic/core/infrastructure/communications"
+	radioinfra "traffic/core/infrastructure/communications"
 	road "traffic/core/road_scheduling"
 )
 
 // Snapshot extends one locked world observation. Radio evaluation only consumes
 // immutable mobility data: it cannot move entities or change passenger tasks.
 type Snapshot struct {
-	InfrastructurePreview bool `json:"infrastructure_preview"`
-	CommunicationsEnabled bool `json:"communications_enabled"`
+	RadioLayout           *radioinfra.Layout `json:"-"`
+	InfrastructurePreview bool               `json:"infrastructure_preview"`
+	CommunicationsEnabled bool               `json:"communications_enabled"`
 	road.Snapshot
 	Communications *radio.View `json:"communications,omitempty"`
 }
@@ -21,19 +23,20 @@ func (w *Simulation) Snapshot() Snapshot {
 	var result Snapshot
 	w.Simulation.Inspect(func(s road.Snapshot) {
 		result.Snapshot = s
+		result.RadioLayout = w.active.Communications
 		result.InfrastructurePreview = w.preview.Load()
 		result.CommunicationsEnabled = w.radio != nil && !w.radioDisabled.Load() && !w.preview.Load()
 		if result.CommunicationsEnabled {
-			result.Communications = w.radio.Snapshot(s.Kernel, s.Time, mobility(s))
+			result.Communications = w.radio.Snapshot(s.Kernel, s.Time, mobility(s, w.active.Communications))
 		}
 	})
 	return result
 }
-func mobility(s road.Snapshot) []radio.Pose {
-	if s.RadioLayout == nil {
+func mobility(s road.Snapshot, layout *radioinfra.Layout) []radio.Pose {
+	if layout == nil {
 		return nil
 	}
-	height := s.RadioLayout.Profile.ReceiverHeight
+	height := layout.Profile.ReceiverHeight
 	poses := []radio.Pose{}
 	prefix := fmt.Sprintf("%d:%d:", s.Kernel.Run, s.Kernel.Topology)
 	people := map[int]road.Person{}

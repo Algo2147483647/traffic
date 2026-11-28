@@ -55,9 +55,6 @@ func LoadPresetDirectoryUsing(directory string, load func(string) (CityConfig, e
 			if e != nil {
 				return nil, e
 			}
-			if cfg.MetroFile != manifest.Metro || cfg.CommunicationsFile != manifest.Communications {
-				return nil, fmt.Errorf("metro manifest mismatch")
-			}
 			presets = append(presets, PresetConfig{ID: manifest.ID, Path: path, Config: cfg})
 			continue
 		}

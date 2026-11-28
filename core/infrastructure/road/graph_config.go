@@ -8,8 +8,7 @@ import (
 
 func newGraph(cfg CityConfig) *Graph {
 	return &Graph{
-		TaxiDefaults: cfg.TaxiDefaults, MetroDefaults: cfg.MetroDefaults,
-		Communications:  cfg.Communications,
+		TaxiDefaults:    cfg.TaxiDefaults,
 		WorldUnitsPerKM: cfg.WorldUnitsPerKM,
 		Interchanges:    cfg.Interchanges,
 		Name:            cfg.Name,
@@ -18,7 +17,6 @@ func newGraph(cfg CityConfig) *Graph {
 		MovementRules:   cfg.MovementRules,
 		Bounds:          cfg.Bounds,
 		Simulation:      cfg.Simulation,
-		Metro:           cfg.Metro,
 		Intersections:   make(map[string]*Intersection, len(cfg.Intersections)),
 		Ways:            make(map[string]*Way, len(cfg.Ways)),
 		Outgoing:        make(map[string][]*Way),

@@ -58,14 +58,22 @@ func TestFourCellInterchanges(t *testing.T) {
 		t.Fatal("pedestrian access uses elevated road")
 	}
 }
-func TestElevationRequiresRamp(t *testing.T) {
-	c, err := LoadConfig("../../testdata/legacy_maps/Map2/road.json")
+func TestVec3LayerDoesNotControlGeometry(t *testing.T) {
+	a, b := Vec3{Z: 7}, Vec3{X: 100, Z: 12}
+	cfg := CityConfig{DrivingSide: DrivingSideRight}
+	graph := &Graph{Ways: map[string]*Way{}, Intersections: map[string]*Intersection{
+		"a": {ID: "a", Position: a, Layer: -99}, "b": {ID: "b", Position: b, Layer: 77},
+	}}
+	way, err := compileGraphWay(graph, cfg, WayConfig{ID: "ab", From: "a", To: "b", Lanes: 1, LaneWidth: 3.5, Structure: "ground"}, map[string]bool{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	c.Ways[0].Structure = "ground"
-	if _, err = BuildGraph(c); err == nil {
-		t.Fatal("height transition accepted without ramp")
+	if way.Spatial.Samples[0].Position != a || way.Spatial.Samples[len(way.Spatial.Samples)-1].Position != b {
+		t.Fatal("XYZ changed by metadata")
+	}
+	q := way.Project(Vec3{X: 50, Z: 9.5})
+	if q.Distance > 1e-8 {
+		t.Fatal("projection lost Z")
 	}
 }
 

@@ -101,7 +101,7 @@ func Run() error {
 	if *desktop {
 		go func() { _, _ = io.Copy(io.Discard, os.Stdin); cancel() }()
 	}
-	simulation, err := sim.NewWithPolicy(graph, *roadPolicy, policyParameters)
+	simulation, err := sim.NewWithPolicy(graph, *roadPolicy, policyParameters, loader.Facilities())
 	if err != nil {
 		return err
 	}

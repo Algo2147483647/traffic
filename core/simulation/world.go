@@ -6,7 +6,10 @@ import (
 	"sync/atomic"
 	"time"
 	radio "traffic/core/communications_scheduling"
+	"traffic/core/config"
 	"traffic/core/foundation"
+	radioinfra "traffic/core/infrastructure/communications"
+	metroinfra "traffic/core/infrastructure/metro"
 	model "traffic/core/infrastructure/road"
 	rail "traffic/core/metro_scheduling"
 	"traffic/core/operations/demand"
@@ -15,7 +18,15 @@ import (
 
 // Simulation owns the shared physical clock and the lifetime of both executors.
 // The embedded road API retains the existing wire/command contract.
+type Facilities struct {
+	Metro          *metroinfra.Layout
+	Communications *radioinfra.Layout
+	MetroDefaults  config.MetroConfig
+}
+
 type Simulation struct {
+	facilities       map[*model.Graph]Facilities
+	active           Facilities
 	executionMu      sync.Mutex
 	executionChanged chan struct{}
 	radioDisabled    atomic.Bool
@@ -27,30 +38,35 @@ type Simulation struct {
 	radio  *radio.Runtime
 }
 
-func newWorld(g *model.Graph, adaptive bool) *Simulation {
-	w := &Simulation{executionChanged: make(chan struct{}), clock: &foundation.Clock{Rate: 1}, ledger: &demand.Context{}}
+func newWorld(g *model.Graph, adaptive bool, facilities map[*model.Graph]Facilities) *Simulation {
+	w := &Simulation{facilities: facilities, executionChanged: make(chan struct{}), clock: &foundation.Clock{Rate: 1}, ledger: &demand.Context{}}
 	w.Simulation = road.NewRuntime(g, adaptive, w.clock, w.resetMetro, w.advanceSubstep, w.ledger)
 	return w
 }
 func (w *Simulation) resetMetro(g *model.Graph) road.MetroPort {
-	w.radio = radio.New(g.Communications)
-	c := g.MetroDefaults
+	w.active = w.facilities[g]
+	w.radio = radio.New(w.active.Communications)
+	c := w.active.MetroDefaults
 	if w.metro != nil {
 		c = w.metro.Snapshot().Config
-	} else if g.Metro != nil {
-		c = g.Metro.Defaults
+	} else if w.active.Metro != nil {
+		c = w.active.Metro.Defaults
 	}
-	if g.Metro != nil {
-		w.metro = rail.NewNetwork(g.Metro, c)
+	if w.active.Metro != nil {
+		w.metro = rail.NewNetwork(w.active.Metro, c)
 	} else {
 		w.metro = rail.New(nil, c)
 	}
 	return w.metro
 }
-func New(g *model.Graph) *Simulation          { return newWorld(g, true) }
-func NewFixedTime(g *model.Graph) *Simulation { return newWorld(g, false) }
-func NewWithPolicy(g *model.Graph, id string, p map[string]float64) (*Simulation, error) {
-	w := New(g)
+func New(g *model.Graph) *Simulation          { return newWorld(g, true, nil) }
+func NewFixedTime(g *model.Graph) *Simulation { return newWorld(g, false, nil) }
+func NewWithPolicy(g *model.Graph, id string, p map[string]float64, facilities ...map[*model.Graph]Facilities) (*Simulation, error) {
+	var owned map[*model.Graph]Facilities
+	if len(facilities) > 0 {
+		owned = facilities[0]
+	}
+	w := newWorld(g, true, owned)
 	if err := w.ConfigurePolicy(id, p); err != nil {
 		w.Close()
 		return nil, err
@@ -66,7 +82,19 @@ type TaxiView = road.TaxiView
 
 var PolicyCatalog = road.PolicyCatalog
 
-type CityView = road.CityView
+type CityView struct {
+	road.CityView
+	Communications *radioinfra.Layout `json:"communications,omitempty"`
+}
+
+func (w *Simulation) City() CityView {
+	c := w.Simulation.City()
+	return CityView{CityView: c, Communications: w.active.Communications}
+}
+func (w *Simulation) TrafficInfrastructure() map[string]any {
+	return map[string]any{"road": w.Simulation.City(), "metro": w.active.Metro}
+}
+func (w *Simulation) PlanningMetro() *metroinfra.Layout { return w.active.Metro }
 
 func (w *Simulation) IsPreview() bool { return w.preview.Load() }
 func (w *Simulation) executionSignal() <-chan struct{} {

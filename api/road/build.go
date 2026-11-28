@@ -64,6 +64,5 @@ func BuildGraph(c domain.CityConfig) (*domain.Graph, error) {
 		}
 	}
 	c.TaxiDefaults = config.DefaultTaxiConfig()
-	c.MetroDefaults = config.DefaultMetroConfig()
 	return domain.BuildGraph(c)
 }

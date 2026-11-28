@@ -11,13 +11,19 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	radioapi "traffic/api/communications"
+	metroapi "traffic/api/metro"
+	defaults "traffic/api/protocol/config"
 	roadapi "traffic/api/road"
 	road "traffic/core/infrastructure/road"
+	sim "traffic/core/simulation"
 	native "traffic/experiments/road"
 )
 
 type facilityEntry struct {
-	fingerprint [32]byte
+	facilities  sim.Facilities
+	roadFingerprint [32]byte
+ fingerprint [32]byte
 	config      road.CityConfig
 	graph       *road.Graph
 }
@@ -78,15 +84,22 @@ func (l *FacilityLoader) load(path string, refresh bool) (*road.Graph, error) {
 		}
 		return b, e
 	}
-	raw, e := read(path)
+	_, e = read(path)
 	if e != nil {
 		return nil, e
 	}
 	var refs struct {
-		Metro          string `json:"metro_file"`
-		Communications string `json:"communications_file"`
+		Metro          string `json:"metro"`
+		Communications string `json:"communications"`
 	}
-	if e = json.Unmarshal(raw, &refs); e != nil {
+	manifest, manifestErr := read(filepath.Join(filepath.Dir(path), "preset.json"))
+	if manifestErr != nil && !os.IsNotExist(manifestErr) {
+		return nil, manifestErr
+	}
+	if len(manifest) == 0 {
+		manifest = []byte("{}")
+	}
+	if e = json.Unmarshal(manifest, &refs); e != nil {
 		return nil, e
 	}
 	for _, name := range []string{refs.Metro, refs.Communications} {
@@ -110,6 +123,8 @@ func (l *FacilityLoader) load(path string, refresh bool) (*road.Graph, error) {
 	}
 	sort.Strings(keys)
 	hash := sha256.New()
+ roadHash := sha256.New()
+ roadHash.Write([]byte(native.DesignVersion))
 	hash.Write([]byte(native.DesignVersion))
 	for _, k := range keys {
 		if !json.Valid(sources[k]) {
@@ -127,25 +142,57 @@ func (l *FacilityLoader) load(path string, refresh bool) (*road.Graph, error) {
 		}
 		fmt.Fprintf(hash, "%s:%d:", k, len(canonical))
 		hash.Write(canonical)
+ if k==path || filepath.Base(k)=="generation.json" {fmt.Fprintf(roadHash,"%s:",k);roadHash.Write(canonical)}
 	}
-	var fingerprint [32]byte
+	var roadFingerprint [32]byte
+ fingerprint [32]byte
 	copy(fingerprint[:], hash.Sum(nil))
 	if exists && fingerprint == old.fingerprint {
 		return old.graph, nil
 	}
-	city, e := roadapi.LoadConfigWithReader(path, read)
+	var roadFingerprint [32]byte
+ copy(roadFingerprint[:],roadHash.Sum(nil))
+ generated,graph := old.config,old.graph
+ if !exists || roadFingerprint!=old.roadFingerprint {
+ city, e := roadapi.LoadConfigWithReader(path, read)
 	if e != nil {
 		return nil, e
 	}
-	generated, e := generateRoadDesign(context.Background(), generation, city, native.NewDesign())
+	generated, e = generateRoadDesign(context.Background(), generation, city, native.NewDesign())
 	if e != nil {
 		return nil, e
 	}
-	graph, e := roadapi.BuildGraph(generated)
+	graph, e = roadapi.BuildGraph(generated)
 	if e != nil {
 		return nil, e
+	}
+	}
+ facilities := sim.Facilities{MetroDefaults: defaults.DefaultMetroConfig()}
+	if refs.Metro != "" {
+		data, _ := read(filepath.Join(filepath.Dir(path), refs.Metro))
+		facilities.Metro, e = metroapi.DecodeLayout(data)
+		if e != nil {
+			return nil, e
+		}
+	}
+	if refs.Communications != "" {
+		data, _ := read(filepath.Join(filepath.Dir(path), refs.Communications))
+		facilities.Communications, e = radioapi.DecodeLayout(data)
+		if e != nil {
+			return nil, e
+		}
 	}
 	// Publish only after every dependency, generator and whole graph validates.
-	l.entries[path] = facilityEntry{fingerprint: fingerprint, config: generated, graph: graph}
+	l.entries[path] = facilityEntry{roadFingerprint:roadFingerprint,facilities: facilities, fingerprint: fingerprint, config: generated, graph: graph}
 	return graph, nil
+}
+
+func (l *FacilityLoader) Facilities() map[*road.Graph]sim.Facilities {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	out := map[*road.Graph]sim.Facilities{}
+	for _, e := range l.entries {
+		out[e.graph] = e.facilities
+	}
+	return out
 }

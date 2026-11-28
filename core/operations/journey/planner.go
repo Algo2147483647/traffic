@@ -67,16 +67,12 @@ type access struct {
 
 // Plan performs a read-only static earliest-arrival query. It never advances a runtime.
 // Road service is a taxi abstraction, not a private car carried onto a train.
-func Plan(ctx context.Context, g *road.Graph, r Request) (Result, error) {
-	for _, p := range []Point{r.Origin, r.Destination} {
-		if math.IsNaN(p.X) || math.IsNaN(p.Y) || math.IsInf(p.X, 0) || math.IsInf(p.Y, 0) || p.Z != 0 {
-			return Result{}, fmt.Errorf("endpoints must be finite ground coordinates")
-		}
-		if p.X < g.Bounds.MinX || p.X > g.Bounds.MaxX || p.Y < g.Bounds.MinY || p.Y > g.Bounds.MaxY {
-			return Result{}, fmt.Errorf("endpoint outside map bounds")
-		}
+func Plan(ctx context.Context, g *road.Graph, r Request, layouts ...*track.Layout) (Result, error) {
+	var metro *track.Layout
+	if len(layouts) > 0 {
+		metro = layouts[0]
 	}
-	base, err := road.Derived(ctx, g, "static-journey-v1", func(ctx context.Context) (*prepared, error) { return prepare(ctx, g) })
+	base, err := road.Derived(ctx, g, fmt.Sprintf("static-journey-v2:%p", metro), func(ctx context.Context) (*prepared, error) { return prepare(ctx, g, metro) })
 	if err != nil {
 		return Result{}, err
 	}
@@ -115,7 +111,7 @@ type prepared struct {
 	accesses []access
 }
 
-func prepare(ctx context.Context, g *road.Graph) (*prepared, error) {
+func prepare(ctx context.Context, g *road.Graph, metro *track.Layout) (*prepared, error) {
 	n := network{}
 	n.node(Point{})
 	n.node(Point{}) // reserved request endpoint IDs
@@ -169,7 +165,7 @@ func prepare(ctx context.Context, g *road.Graph) (*prepared, error) {
 	}
 	// A bounded ground-access model; the bound and waiting assumptions are published.
 	ground := []int{}
-	if l := g.Metro; l != nil {
+	if l := metro; l != nil {
 		platforms := map[[2]int]int{}
 		grounds := map[[2]int]int{}
 		for _, line := range l.Lines {

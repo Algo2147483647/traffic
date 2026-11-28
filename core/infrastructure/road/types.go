@@ -3,8 +3,6 @@ package model
 import (
 	"sync"
 	"traffic/core/config"
-	"traffic/core/infrastructure/communications"
-	"traffic/core/infrastructure/metro"
 	"traffic/core/utils/maths"
 )
 
@@ -112,27 +110,22 @@ type Interchange struct {
 }
 
 type CityConfig struct {
-	TaxiDefaults       config.TaxiConfig      `json:"-"`
-	MetroDefaults      config.MetroConfig     `json:"-"`
-	RegionGenerator    RegionGenerator        `json:"-"`
-	SchemaVersion      string                 `json:"schema_version,omitempty"`
-	SpatialConstraints SpatialConstraints     `json:"spatial_constraints"`
-	CommunicationsFile string                 `json:"communications_file,omitempty"`
-	Communications     *communications.Layout `json:"-"`
-	MetroFile          string                 `json:"metro_file,omitempty"`
-	Metro              *metro.Layout          `json:"-"`
-	GeometryAlgorithm  string                 `json:"geometry_algorithm,omitempty"`
-	PhaseAlgorithm     string                 `json:"phase_algorithm,omitempty"`
-	WorldUnitsPerKM    float64                `json:"world_units_per_km"`
-	Interchanges       []Interchange          `json:"interchanges,omitempty"`
-	Name               string                 `json:"name"`
-	Description        string                 `json:"description"`
-	DrivingSide        string                 `json:"driving_side"`
-	MovementRules      MovementRulesConfig    `json:"movement_rules"`
-	Bounds             Bounds                 `json:"bounds"`
-	Simulation         SimulationConfig       `json:"simulation"`
-	Intersections      []IntersectionConfig   `json:"intersections"`
-	Ways               []WayConfig            `json:"ways"`
+	TaxiDefaults       config.TaxiConfig    `json:"-"`
+	RegionGenerator    RegionGenerator      `json:"-"`
+	SchemaVersion      string               `json:"schema_version,omitempty"`
+	SpatialConstraints SpatialConstraints   `json:"spatial_constraints"`
+	GeometryAlgorithm  string               `json:"geometry_algorithm,omitempty"`
+	PhaseAlgorithm     string               `json:"phase_algorithm,omitempty"`
+	WorldUnitsPerKM    float64              `json:"world_units_per_km"`
+	Interchanges       []Interchange        `json:"interchanges,omitempty"`
+	Name               string               `json:"name"`
+	Description        string               `json:"description"`
+	DrivingSide        string               `json:"driving_side"`
+	MovementRules      MovementRulesConfig  `json:"movement_rules"`
+	Bounds             Bounds               `json:"bounds"`
+	Simulation         SimulationConfig     `json:"simulation"`
+	Intersections      []IntersectionConfig `json:"intersections"`
+	Ways               []WayConfig          `json:"ways"`
 }
 
 type SubSegment struct {
@@ -241,13 +234,10 @@ type Edge struct {
 
 // Graph is an immutable compiled topology. Changes require a new BuildGraph.
 type Graph struct {
-	TaxiDefaults    config.TaxiConfig  `json:"-"`
-	MetroDefaults   config.MetroConfig `json:"-"`
-	SpatialAudit    SpatialAudit       `json:"spatial_audit"`
+	TaxiDefaults    config.TaxiConfig `json:"-"`
+	SpatialAudit    SpatialAudit      `json:"spatial_audit"`
 	version         uint64
 	derived         sync.Map
-	Communications  *communications.Layout
-	Metro           *metro.Layout            `json:"-"`
 	WorldUnitsPerKM float64                  `json:"world_units_per_km"`
 	Interchanges    []Interchange            `json:"interchanges,omitempty"`
 	Name            string                   `json:"name"`
