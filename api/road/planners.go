@@ -68,6 +68,7 @@ func applyPlanner(id string, c CityConfig) (CityConfig, error) {
 			}
 			candidate = baseline
 		}
+		candidate.Simulation = c.Simulation
 		candidate.GeometryAlgorithm = ""
 		candidate.PhaseAlgorithm = ""
 		// The owning BuildGraph call validates/compiles this candidate once.

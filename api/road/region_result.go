@@ -64,7 +64,7 @@ func validateRegion(r junction.RegionRequest, region junction.JunctionRegion) er
 				v := edges[i].Mul(1 - u).Add(edges[i+1].Mul(u))
 				z, inside := region.HeightAt(v)
 				if !inside || math.Abs(z-v.Z) > 1e-7 {
-					return fail("surface does not share the complete approach mouth")
+					return fail(fmt.Sprintf("way %s: mouth at %v outside surface or height mismatch (inside=%t, z=%g)", p.WayID, v, inside, z))
 				}
 			}
 		}

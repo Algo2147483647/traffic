@@ -27,7 +27,7 @@ func run() error {
 		return err
 	}
 	if *check {
-		fmt.Printf("validated %d roads; spatial audit %+v\n", len(g.Ways), g.SpatialAudit)
+		fmt.Printf("compiled %d roads\n", len(g.Ways))
 		return nil
 	}
 	data, err := json.MarshalIndent(c, "", "  ")

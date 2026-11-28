@@ -23,7 +23,7 @@ type LaneProjection struct {
 func (graph *Graph) NearestLane(point maths.Vec3) LaneProjection {
 	best := LaneProjection{Distance: math.Inf(1)}
 	for _, way := range graph.SortedWays() {
-		if !way.TripAccess || way.Structure == "bridge" || way.Structure == "ramp" {
+		if !way.TripAccess {
 			continue
 		}
 		projection := way.Project(point)

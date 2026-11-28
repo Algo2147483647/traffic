@@ -136,7 +136,7 @@ func (s *Simulation) Close() { s.mu.Lock(); defer s.mu.Unlock(); s.cancelAlgorit
 func (s *Simulation) taxiStops() []TaxiStop {
 	out := []TaxiStop{}
 	for _, w := range s.graph.SortedWays() {
-		if !w.TripAccess || w.Structure != "ground" || w.Role != "" || w.Length < 120 {
+		if !w.TripAccess || w.Role != "" || w.Length < 120 {
 			continue
 		}
 		along := w.Length * .55

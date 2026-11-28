@@ -69,7 +69,7 @@ func (s *Simulation) planLaneChangesLocked() {
 			continue
 		}
 		difference := absInt(routeLane - person.lane)
-		desiredSpeed := way.SpeedLimit
+		desiredSpeed := way.SpeedAt(person.along)
 		preparationDistance := math.Max(routePreparationBase, float64(difference)*(desiredSpeed*laneChangeBaseDuration+s.safeGap+s.graph.Simulation.VehicleSize))
 		if constrained && difference > 0 && routeDistance <= preparationDistance {
 			target := person.lane
@@ -295,7 +295,7 @@ func (s *Simulation) advanceRoadVehiclesLocked(dt float64) {
 		}
 		way := s.graph.Ways[person.wayID]
 		active = append(active, person)
-		desired := s.policySpeed(way.SpeedLimit)
+		desired := s.policySpeed(way.SpeedAt(person.along))
 		if proposal, ok := s.algorithm.motion[person.id]; ok && s.clock.Tick < s.algorithm.motionUntil {
 			desired = math.Min(desired, proposal.Speed)
 		}

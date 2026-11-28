@@ -16,11 +16,11 @@ func BuildGraph(c domain.CityConfig) (*domain.Graph, error) {
 	if err != nil {
 		return nil, err
 	}
-	s, e := config.NormalizeCity(config.CitySettings{Name: c.Name, Bounds: c.Bounds, WorldUnitsPerKM: c.WorldUnitsPerKM, DrivingSide: c.DrivingSide, Simulation: c.Simulation, MovementRules: c.MovementRules})
+	s, e := config.NormalizeCity(config.CitySettings{Name: c.Name, Bounds: c.Bounds, DrivingSide: c.DrivingSide, Simulation: c.Simulation, MovementRules: c.MovementRules})
 	if e != nil {
 		return nil, e
 	}
-	c.WorldUnitsPerKM, c.DrivingSide = s.WorldUnitsPerKM, s.DrivingSide
+	c.DrivingSide = s.DrivingSide
 	c.Simulation, c.MovementRules = s.Simulation, s.MovementRules
 	if c.ConnectorLimits.Spacing == 0 {
 		c.ConnectorLimits.Spacing = .5
@@ -39,11 +39,10 @@ func BuildGraph(c domain.CityConfig) (*domain.Graph, error) {
 		if w.ID == "" || w.From == "" || w.To == "" {
 			return nil, fmt.Errorf("each way requires id, from, and to")
 		}
-		v := config.WaySettings{ID: w.ID, RoadClass: w.RoadClass, Structure: w.Structure, LaneWidth: w.LaneWidth, Demand: w.Demand, SpeedLimit: w.SpeedLimit}
+		v := config.WaySettings{ID: w.ID, LaneWidth: w.LaneWidth, Demand: w.Demand, SpeedLimit: w.SpeedLimit}
 		if e := config.NormalizeWay(&v); e != nil {
 			return nil, e
 		}
-		w.RoadClass, w.Structure = v.RoadClass, v.Structure
 		w.LaneWidth, w.Demand, w.SpeedLimit = v.LaneWidth, v.Demand, v.SpeedLimit
 	}
 	if c.SpatialConstraints.MinClearance <= 0 {
@@ -81,7 +80,7 @@ func BuildGraph(c domain.CityConfig) (*domain.Graph, error) {
 	c.RegionGenerator = GuardRegions(c.RegionGenerator)
 	parser := roadcompile.Parser{
 		PrepareTraffic: func(g *domain.Graph, c *domain.CityConfig) error {
-			if err := acceptCrossSectionCoverage(g); err != nil {
+			if err := acceptTripAccess(g); err != nil {
 				return err
 			}
 			return prepareTraffic(g, c)

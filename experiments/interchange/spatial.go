@@ -7,7 +7,7 @@ import (
 	"traffic/core/utils/maths"
 )
 
-const GeometryVersion = "interchange-layout-6"
+const GeometryVersion = "interchange-layout-7"
 
 // stackSpatial creates spatial Hermite alignments with horizontal, zero-curvature
 // endpoint jets. Entry/exit ports lie on the receiving outer lane, not the road centre.
@@ -45,10 +45,10 @@ func (b *builder) stackSpatial() error {
 		ramp := w.Lanes == 1
 		entry, exit := false, false
 		for _, n := range []string{"S0_in", "S1_in", "S2_in", "S3_in", "S0_split", "S1_split", "S2_split", "S3_split"} {
-			entry = entry || w.From == n
+			entry = entry || w.From == b.in.ID+"_"+n
 		}
 		for _, n := range []string{"S0_out", "S1_out", "S2_out", "S3_out", "S0_merge", "S1_merge", "S2_merge", "S3_merge"} {
-			exit = exit || w.To == n
+			exit = exit || w.To == b.in.ID+"_"+n
 		}
 		if ramp && entry {
 			start = start.Add(maths.Vec3{X: -ta.Y, Y: ta.X}.Mul((b.in.Parameters["mainline_lanes"] - 1) / 2 * w.LaneWidth))

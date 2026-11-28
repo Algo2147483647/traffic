@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path/filepath"
 	domain "traffic/core/infrastructure/road"
 )
 
@@ -17,9 +18,18 @@ func LoadConfigWithReader(path string, readFile func(string) ([]byte, error)) (C
 	if err != nil {
 		return CityConfig{}, fmt.Errorf("read city config: %w", err)
 	}
-	var doc CityDocument
-	if err := json.Unmarshal(data, &doc); err != nil {
+	doc, err := decodeScene(data)
+	if err != nil {
 		return CityConfig{}, fmt.Errorf("decode city config: %w", err)
+	}
+	simulationPath := filepath.Join(filepath.Dir(path), "simulation.json")
+	data, err = readFile(simulationPath)
+	if err == nil {
+		if err := json.Unmarshal(data, &doc.Simulation); err != nil {
+			return CityConfig{}, fmt.Errorf("decode %s: %w", simulationPath, err)
+		}
+	} else if !os.IsNotExist(err) {
+		return CityConfig{}, err
 	}
 	return CityConfig(doc), nil
 }

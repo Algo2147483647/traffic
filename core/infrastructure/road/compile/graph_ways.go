@@ -5,7 +5,6 @@ import (
 	"math"
 	road "traffic/core/infrastructure/road"
 	"traffic/core/infrastructure/road/junction"
-	"traffic/core/utils"
 	"traffic/core/utils/maths"
 )
 
@@ -13,12 +12,8 @@ func (parser *Parser) compileGraphWays() *Parser {
 	if parser.err != nil {
 		return parser
 	}
-	directedPairs := make(map[utils.DirectedPair]bool, len(parser.cfg.Ways))
-	for _, way := range parser.cfg.Ways {
-		directedPairs[utils.DirectedPair{From: way.From, To: way.To}] = true
-	}
 	for _, input := range parser.cfg.Ways {
-		way, err := compileGraphWay(parser.g, parser.cfg, input, directedPairs)
+		way, err := compileGraphWay(parser.g, parser.cfg, input)
 		if err != nil {
 			parser.err = err
 			return parser
@@ -56,22 +51,14 @@ func (parser *Parser) compileGraphWays() *Parser {
 	return parser
 }
 
-func compileGraphWay(graph *road.Graph, cfg road.CityConfig, input road.WayConfig, directedPairs map[utils.DirectedPair]bool) (*road.Way, error) {
+func compileGraphWay(graph *road.Graph, cfg road.CityConfig, input road.WayConfig) (*road.Way, error) {
 	from, to := graph.Intersections[input.From], graph.Intersections[input.To]
-	carriagewayOffset := 0.0
-	if directedPairs[utils.DirectedPair{From: input.To, To: input.From}] {
-		carriagewayOffset = float64(input.Lanes)*input.LaneWidth/2 + 1.5
-		if cfg.DrivingSide == road.DrivingSideLeft {
-			carriagewayOffset = -carriagewayOffset
-		}
-	}
-
 	tripAccess := input.TripAccess == nil || *input.TripAccess
 	way := &road.Way{CrossSections: input.CrossSections, TripAccess: tripAccess, Role: input.Role,
-		Geometry: input.Geometry, Structure: input.Structure,
-		StartPosition: from.Position, EndPosition: to.Position, ID: input.ID, Name: input.Name, From: input.From, To: input.To, Lanes: input.Lanes,
-		LaneWidth: input.LaneWidth, CarriagewayOffset: carriagewayOffset,
-		SpeedLimit: input.SpeedLimit, RoadClass: input.RoadClass, Demand: input.Demand,
+		Geometry:      input.Geometry,
+		StartPosition: from.Position, EndPosition: to.Position, ID: input.ID, WayAttributes: input.WayAttributes,
+
+		SpeedTransition: input.SpeedTransition, Demand: input.Demand,
 		Weight: input.Lanes,
 	}
 

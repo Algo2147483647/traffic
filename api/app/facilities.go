@@ -117,6 +117,9 @@ func (l *FacilityLoader) load(path string, refresh bool) (*road.Graph, error) {
 	if e != nil && !os.IsNotExist(e) {
 		return nil, e
 	}
+	if _, err := read(filepath.Join(filepath.Dir(path), "simulation.json")); err != nil && !os.IsNotExist(err) {
+		return nil, err
+	}
 	keys := []string{}
 	for k := range sources {
 		keys = append(keys, k)
@@ -142,7 +145,7 @@ func (l *FacilityLoader) load(path string, refresh bool) (*road.Graph, error) {
 		}
 		fmt.Fprintf(hash, "%s:%d:", k, len(canonical))
 		hash.Write(canonical)
-		if k == path || filepath.Base(k) == "generation.json" {
+		if k == path || filepath.Base(k) == "generation.json" || filepath.Base(k) == "simulation.json" {
 			fmt.Fprintf(roadHash, "%s:", k)
 			roadHash.Write(canonical)
 		}

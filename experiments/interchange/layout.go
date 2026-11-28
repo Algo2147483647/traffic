@@ -62,7 +62,10 @@ func solveLayout(ctx context.Context, in contract.Input) (contract.Result, error
 	if err != nil {
 		return out, err
 	}
-	m := MeasureLayout(out)
+	m, err := measureLayout(out)
+	if err != nil {
+		return contract.Result{}, err
+	}
 	m.Candidates = 1
 	out.Layout = &m
 	out.Interchange.Layout = &m
@@ -72,13 +75,13 @@ func solveLayout(ctx context.Context, in contract.Input) (contract.Result, error
 	}
 	return out, nil
 }
-func MeasureLayout(out contract.Result) road.LayoutMetrics {
+func measureLayout(out contract.Result) (road.LayoutMetrics, error) {
 	m := road.LayoutMetrics{MinRadius: math.Inf(1)}
 	lo, hi := v(math.Inf(1), math.Inf(1)), v(math.Inf(-1), math.Inf(-1))
 	for _, w := range out.Ways {
 		p, err := road.CompilePath3D(w.Alignment, 2)
 		if err != nil {
-			panic(err)
+			return m, fmt.Errorf("road %s: %w", w.ID, err)
 		}
 		ramp := w.Role != "mainline" && w.Role != "branch"
 		if ramp {
@@ -102,5 +105,5 @@ func MeasureLayout(out contract.Result) road.LayoutMetrics {
 	if math.IsInf(m.MinRadius, 1) {
 		m.MinRadius = 0
 	}
-	return m
+	return m, nil
 }

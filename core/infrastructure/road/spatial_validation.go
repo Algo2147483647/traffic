@@ -53,9 +53,9 @@ func AuditSpatial(g *Graph, minClearance, deckThickness float64) (SpatialAudit, 
 			if b.S > w.Length-w.EndTrim {
 				b = w.Spatial.Sample(w.Length - w.EndTrim)
 			}
-			a.Position = a.Position.Add(a.Lateral.Mul(w.SectionAt(a.S).Offset))
-			b.Position = b.Position.Add(b.Lateral.Mul(w.SectionAt(b.S).Offset))
-			width := math.Max(w.SectionAt(a.S).Width(), w.SectionAt(b.S).Width())
+			a.Position = a.Position.Add(a.Lateral.Mul(w.OffsetAt(a.S)))
+			b.Position = b.Position.Add(b.Lateral.Mul(w.OffsetAt(b.S)))
+			width := w.Width()
 			s := segment{w, a, b, count, width}
 			count++
 			pad := width/2 + .5
@@ -106,7 +106,7 @@ func AuditSpatial(g *Graph, minClearance, deckThickness float64) (SpatialAudit, 
 							continue
 						}
 						za, zb := a.Position.Z+u*(b.Position.Z-a.Position.Z), other.a.Position.Z+v*(other.b.Position.Z-other.a.Position.Z)
-						clear := math.Abs(za-zb) - deckThickness - w.SectionAt(sa).Width()/2*math.Abs(w.Spatial.Sample(sa).Lateral.Z) - other.w.SectionAt(sb).Width()/2*math.Abs(other.w.Spatial.Sample(sb).Lateral.Z)
+						clear := math.Abs(za-zb) - deckThickness - w.Width()/2*math.Abs(w.Spatial.Sample(sa).Lateral.Z) - other.w.Width()/2*math.Abs(other.w.Spatial.Sample(sb).Lateral.Z)
 						report.Crossings++
 						report.MinClearance = math.Min(report.MinClearance, clear)
 						if clear < minClearance {

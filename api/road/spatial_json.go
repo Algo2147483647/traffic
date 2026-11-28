@@ -15,9 +15,6 @@ func (c *CityDocument) UnmarshalJSON(data []byte) error {
 	}
 	*c = CityDocument(raw)
 
-	if c.SchemaVersion != "" && c.SchemaVersion != domain.SpatialSchema {
-		return fmt.Errorf("unsupported road schema %q", c.SchemaVersion)
-	}
 	var doc struct {
 		Interchanges  spatialFields
 		Intersections spatialFields

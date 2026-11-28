@@ -44,7 +44,7 @@ func mobility(s road.Snapshot, layout *radioinfra.Layout) []radio.Pose {
 	for _, p := range s.People {
 		people[p.ID] = p
 		inCar := p.State != "walking_to_lane" && p.State != "walking_to_destination" && p.State != "arrived"
-		poses = append(poses, radio.Pose{ID: id("person", p.ID), Kind: "person", EntityID: p.ID, Position: infra.Position{X: p.Position.X, Y: p.Position.Y, Z: p.Position.Z + height}, Speed: p.Speed, Heading: p.Heading * math.Pi / 180, IndoorVehicle: inCar, Underground: p.Position.Z < 0 || p.Structure == "tunnel"})
+		poses = append(poses, radio.Pose{ID: id("person", p.ID), Kind: "person", EntityID: p.ID, Position: infra.Position{X: p.Position.X, Y: p.Position.Y, Z: p.Position.Z + height}, Speed: p.Speed, Heading: p.Heading * math.Pi / 180, IndoorVehicle: inCar, Underground: p.Position.Z < 0})
 	}
 	if s.Taxi != nil {
 		stops := map[string]infra.Position{}
@@ -67,7 +67,7 @@ func mobility(s road.Snapshot, layout *radioinfra.Layout) []radio.Pose {
 					u.Speed = p.Speed
 					u.Heading = p.Heading * math.Pi / 180
 					u.IndoorVehicle = true
-					u.Underground = p.Position.Z < 0 || p.Structure == "tunnel"
+					u.Underground = p.Position.Z < 0
 				}
 			}
 			poses = append(poses, u)

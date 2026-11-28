@@ -50,16 +50,16 @@ func NewGrid() network.Capability {
 						continue
 					}
 					q := point(xx, yy)
-					structure := "ground"
-					if v.Z != q.Z {
-						structure = "ramp"
-					}
 					for _, reverse := range []bool{false, true} {
 						a, b, u, vv := name, id(xx, yy), v, q
 						if reverse {
 							a, b, u, vv = b, a, vv, u
 						}
-						c.Ways = append(c.Ways, road.WayConfig{ID: a + "__" + b, From: a, To: b, Lanes: p.Lanes, LaneWidth: p.LaneWidth, SpeedLimit: p.SpeedLimit, Structure: structure, Alignment: []geometry.Curve{{Controls: []maths.Vec3{u, vv}}}})
+						offset := float64(p.Lanes)*p.LaneWidth/2 + 1.5
+						if c.DrivingSide == road.DrivingSideLeft {
+							offset = -offset
+						}
+						c.Ways = append(c.Ways, road.WayConfig{WayAttributes: road.WayAttributes{From: a, To: b, Lanes: p.Lanes, LaneWidth: p.LaneWidth, SpeedLimit: p.SpeedLimit}, ID: a + "__" + b, CrossSections: []road.CrossSection{{S: 0, Offset: offset}, {S: vv.Sub(u).Length(), Offset: offset}}, Alignment: []geometry.Curve{{Controls: []maths.Vec3{u, vv}}}})
 					}
 				}
 			}

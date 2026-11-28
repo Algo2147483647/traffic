@@ -35,6 +35,7 @@ func NewProcess(command []string, directory string, timeout time.Duration) (netw
 			return road.CityConfig(document), err
 		}
 		out := road.CityConfig(document)
+		out.Simulation = in.City.Simulation
 		return out, nil
 	}, nil
 }

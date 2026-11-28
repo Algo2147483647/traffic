@@ -71,7 +71,7 @@ const DrivingSideLeft = "left"
 
 // Approach is a read-only signal-planning view; geometry stays owned by road.
 type Way struct {
-	ID, From, To, RoadClass                       string
+	ID, From, To                                  string
 	Lanes                                         int
 	Length, StartTrim, EndTrim, Demand, LaneWidth float64
 	Sample                                        func(float64, int) (maths.Vec3, maths.Vec3)

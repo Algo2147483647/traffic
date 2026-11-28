@@ -7,10 +7,10 @@ import (
 	"traffic/core/infrastructure/road/signals"
 )
 
-func compileGraphTraffic(graph *road.Graph, trafficInputs map[string]signals.TrafficControlConfig) error {
+func compileGraphTraffic(graph *road.Graph, nodes junction.IntersectionConfigs) error {
 	for _, intersection := range graph.Intersections {
 		compileNodeApproaches(graph, intersection)
-		input := trafficInputs[intersection.ID]
+		input := nodes[intersection.ID].Traffic
 		if input.GeneratedConnections {
 			input.Connections = generateFlowConnections(graph, intersection)
 		}

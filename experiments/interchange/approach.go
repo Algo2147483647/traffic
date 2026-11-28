@@ -13,7 +13,7 @@ func (a approachAxis) point(x, y float64) maths.Vec3 {
 }
 func (b *builder) axis(k int) approachAxis {
 	t := []maths.Vec3{{X: 1}, {Y: 1}, {X: -1}, {Y: -1}}[k]
-	prefix := fmt.Sprintf("S%d_", k)
+	prefix := fmt.Sprintf("%s_S%d_", b.in.ID, k)
 	if b.in.Type == "cloverleaf" {
 		prefix = fmt.Sprintf("%s_D%d_", b.in.ID, k)
 	}

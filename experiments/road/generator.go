@@ -35,33 +35,6 @@ func New() model.NetworkGenerator {
 				w.Alignment = []geometry.Curve{model.QuinticHermite(p, q, tangent, tangent, p.Sub(q).Length()/5)}
 			}
 		}
-		pairs := map[string]bool{}
-		for _, w := range c.Ways {
-			pairs[w.From+"/"+w.To] = true
-		}
-		for i := range c.Ways {
-			w := &c.Ways[i]
-			if len(w.CrossSections) > 0 {
-				continue
-			}
-			path, e := model.CompilePath3D(w.Alignment, 2)
-			if e != nil {
-				return c, e
-			}
-			offset := 0.
-			if pairs[w.To+"/"+w.From] {
-				offset = float64(w.Lanes)*w.LaneWidth/2 + 1.5
-				if c.DrivingSide == model.DrivingSideLeft {
-					offset = -offset
-				}
-			}
-			widths := make([]float64, w.Lanes)
-			for j := range widths {
-				widths[j] = w.LaneWidth
-			}
-			w.CrossSections = []model.CrossSection{{S: 0, Offset: offset, Widths: widths}, {S: path.Length, Offset: offset, Widths: append([]float64(nil), widths...)}}
-		}
-		c.SchemaVersion = model.SpatialSchema
 		return c, nil
 	}
 }

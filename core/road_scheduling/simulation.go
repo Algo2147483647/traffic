@@ -10,7 +10,7 @@ import (
 	"traffic/core/config"
 	"traffic/core/foundation"
 	"traffic/core/infrastructure/road/geometry"
-	"traffic/core/infrastructure/road/interchange"
+
 	"traffic/core/infrastructure/road/junction"
 	"traffic/core/infrastructure/road/signals"
 	"traffic/core/operations/demand"
@@ -26,7 +26,6 @@ type Person struct {
 	Pose3D          geometry.Pose3D      `json:"pose_3d"`
 	JourneyID       int                  `json:"journey_id,omitempty"`
 	Entity          foundation.EntityRef `json:"entity"`
-	Structure       string               `json:"structure"`
 	ID              int                  `json:"id"`
 	State           string               `json:"state"`
 	Position        maths.Vec3           `json:"position"`
@@ -161,19 +160,19 @@ type SignalState struct {
 }
 
 type CityView struct {
-	SpatialAudit      model.SpatialAudit         `json:"spatial_audit"`
-	MacroInterchanges []interchange.Node         `json:"macro_interchanges,omitempty"`
-	WorldUnitsPerKM   float64                    `json:"world_units_per_km"`
-	Interchanges      []model.Interchange        `json:"interchanges,omitempty"`
-	Name              string                     `json:"name"`
-	Description       string                     `json:"description"`
-	DrivingSide       string                     `json:"driving_side"`
-	MovementRules     config.MovementRulesConfig `json:"movement_rules"`
-	Bounds            config.Bounds              `json:"bounds"`
-	Simulation        config.SimulationConfig    `json:"simulation"`
-	Intersections     []*junction.Intersection   `json:"intersections"`
-	Ways              []*model.Way               `json:"ways"`
-	Edges             []model.Edge               `json:"edges"`
+	SpatialAudit model.SpatialAudit `json:"spatial_audit"`
+
+	WorldUnitsPerKM float64                    `json:"world_units_per_km"`
+	Interchanges    []InterchangeView          `json:"interchanges,omitempty"`
+	Name            string                     `json:"name"`
+	Description     string                     `json:"description"`
+	DrivingSide     string                     `json:"driving_side"`
+	MovementRules   config.MovementRulesConfig `json:"movement_rules"`
+	Bounds          config.Bounds              `json:"bounds"`
+	Simulation      config.SimulationConfig    `json:"simulation"`
+	Intersections   []*junction.Intersection   `json:"intersections"`
+	Ways            []*model.Way               `json:"ways"`
+	Edges           []model.Edge               `json:"edges"`
 }
 
 type personState struct {
@@ -280,7 +279,7 @@ func (s *Simulation) City() CityView {
 }
 
 func (s *Simulation) cityLocked() CityView {
-	return CityView{SpatialAudit: s.graph.SpatialAudit, MacroInterchanges: interchange.Build(s.graph), Interchanges: s.graph.Interchanges,
+	return CityView{SpatialAudit: s.graph.SpatialAudit, Interchanges: interchangeViews(s.graph),
 		WorldUnitsPerKM: s.graph.WorldUnitsPerKM, Name: s.graph.Name, Description: s.graph.Description, DrivingSide: s.graph.DrivingSide, MovementRules: s.graph.MovementRules, Bounds: s.graph.Bounds,
 		Simulation: s.graph.Simulation, Intersections: s.graph.SortedIntersections(),
 		Ways: s.graph.SortedWays(), Edges: append([]model.Edge(nil), s.graph.Edges...),
@@ -543,7 +542,7 @@ func (s *Simulation) transition(person *personState) {
 	}
 	person.turnLength = person.turnPath.Length
 	person.nextWayID, person.nextLane, person.nextAlong = next.ID, nextLane, nextAlong
-	person.state, person.speed = "turning", math.Min(person.speed, math.Min(current.SpeedLimit, next.SpeedLimit))
+	person.state = "turning"
 	pose := person.turnPath.Sample(0)
 	person.position = pose.Position
 	person.heading = pose.Tangent
@@ -563,7 +562,7 @@ func (s *Simulation) transition(person *personState) {
 }
 
 func (s *Simulation) advanceTurning(person *personState, dt float64) {
-	limit := math.Min(s.graph.Ways[person.wayID].SpeedLimit, s.graph.Ways[person.nextWayID].SpeedLimit)
+	limit := math.Min(s.graph.Ways[person.wayID].SpeedAt(person.along), s.graph.Ways[person.nextWayID].SpeedAt(person.nextAlong))
 	safety := math.Inf(1)
 	if r := s.flowReservation(person); r != nil {
 		safety = s.downstreamSafety(person, r, person.turnLength*(1-person.turnProgress), dt)
@@ -936,9 +935,9 @@ func (s *Simulation) snapshotLocked() Snapshot {
 				Route: append([]string(nil), state.route...), RouteIndex: state.routeIndex, Trip: state.trip,
 				RouteEntryLanes: append([]int(nil), state.routeEntryLanes...), RouteExitLanes: append([]int(nil), state.routeLanes...),
 			}
-			person.Structure = "ground"
+
 			if way := s.graph.Ways[state.wayID]; way != nil {
-				person.Structure = way.Structure
+
 				pose3 := way.Sample3D(state.along, state.lanePosition)
 				person.Pose3D = pose3
 				person.Pose3D.Position = state.position
@@ -948,9 +947,6 @@ func (s *Simulation) snapshotLocked() Snapshot {
 							person.Pose3D = state.turnPath.Sample(state.turnProgress * state.turnPath.Length)
 							person.Position = person.Pose3D.Position
 						}
-					}
-					if next := s.graph.Ways[state.nextWayID]; next != nil && state.turnProgress >= .5 {
-						person.Structure = next.Structure
 					}
 				}
 			}

@@ -135,21 +135,11 @@ func (b *builder) node(id string, p maths.Vec3, z float64, flow bool) string {
 func (b *builder) way(a, c string, lanes int, role string) string {
 	id := a + "__" + c
 	no := false
-	structure := "ground"
-	if b.nodes[a].Position.Z != b.nodes[c].Position.Z {
-		structure = "ramp"
-	} else if b.nodes[a].Position.Z != 0 {
-		structure = "bridge"
-	}
 	speed := b.in.Parameters["speed_limit_kmh"] / 3.6
 	if role != "mainline" {
 		speed = 40 / 3.6
 	}
-	class := "local"
-	if lanes >= 3 {
-		class = "arterial"
-	}
-	w := road.WayConfig{ID: id, Name: a + " to " + c, From: a, To: c, Lanes: lanes, LaneWidth: b.in.Parameters["lane_width_m"], SpeedLimit: speed, Role: role, Geometry: "sampled", Structure: structure, RoadClass: class, TripAccess: &no}
+	w := road.WayConfig{WayAttributes: road.WayAttributes{Name: a + " to " + c, From: a, To: c, Lanes: lanes, LaneWidth: b.in.Parameters["lane_width_m"], SpeedLimit: speed}, ID: id, Role: role, Geometry: "sampled", TripAccess: &no}
 	b.out.Ways = append(b.out.Ways, w)
 	return id
 }
@@ -158,9 +148,6 @@ func rotate(p maths.Vec3, a float64, c maths.Vec3) maths.Vec3 {
 	return v(math.Round((c.X+p.X*math.Cos(a)-p.Y*math.Sin(a))*1e5)/1e5, math.Round((c.Y+p.X*math.Sin(a)+p.Y*math.Cos(a))*1e5)/1e5)
 }
 
-func (b *builder) route(from, to, turn string, ways []string) {
-	b.out.Interchange.Routes = append(b.out.Interchange.Routes, road.InterchangeRoute{Origin: from, Destination: to, Turn: turn, WayIDs: ways})
-}
 func (b *builder) stack() {
 	p := b.in.Parameters
 	lanes := int(p["mainline_lanes"])
@@ -169,18 +156,11 @@ func (b *builder) stack() {
 	}
 	portal, s, right, o, deck := p["portal_m"], p["turn_station_m"], p["right_station_m"], p["carriageway_offset_m"], p["deck_spacing_m"]
 	b.spatialDirections = map[string][2]maths.Vec3{}
-	arrivals := []string{"W", "N", "E", "S"}
-	departures := []string{"E", "S", "W", "N"}
-	type dir struct {
-		a, c                string
-		path                []string
-		approach, departure string
-	}
-	dirs := []dir{}
+	dirs := [][2]string{}
 	for k := 0; k < 4; k++ {
 		axis := b.axis(k)
 		n := func(tag string, x, y, z float64) string {
-			return b.node(fmt.Sprintf("S%d_%s", k, tag), axis.point(x, y), z, true)
+			return b.node(fmt.Sprintf("%s_S%d_%s", b.in.ID, k, tag), axis.point(x, y), z, true)
 		}
 		a, c := n("in", -portal, o, deck), n("out", portal, o, deck)
 		h := deck * float64(1+k%2)
@@ -190,22 +170,18 @@ func (b *builder) stack() {
 			split = portal
 		}
 		entrance, departure := a, c
-		prefix, suffix := "", ""
 		if split < portal {
 			entrance = n("split", -split, o, deck)
 			departure = n("merge", split, o, deck)
-			prefix = b.way(a, entrance, lanes, "mainline")
-			suffix = b.way(departure, c, lanes, "mainline")
+			b.way(a, entrance, lanes, "mainline")
+			b.way(departure, c, lanes, "mainline")
 		}
-		path := []string{b.way(entrance, u, lanes, "mainline"), b.way(u, w, lanes, "mainline"), b.way(w, departure, lanes, "mainline")}
-		if prefix != "" {
-			path = append([]string{prefix}, path...)
-			path = append(path, suffix)
-		}
-		dirs = append(dirs, dir{entrance, departure, path, prefix, suffix})
+		b.way(entrance, u, lanes, "mainline")
+		b.way(u, w, lanes, "mainline")
+		b.way(w, departure, lanes, "mainline")
+		dirs = append(dirs, [2]string{entrance, departure})
 	}
 	for k, d := range dirs {
-		b.route(arrivals[k], departures[k], "through", d.path)
 		for _, turn := range []string{"left", "right"} {
 			sign, offset, station, z, target := 1., 40., right, deck, (k+1)%4
 			if turn == "left" {
@@ -216,22 +192,17 @@ func (b *builder) stack() {
 			if sign < 0 {
 				end.X = offset
 			}
-			u := b.node(fmt.Sprintf("S%d_%s_in", k, turn), axis.point(start.X, start.Y), z, true)
-			w := b.node(fmt.Sprintf("S%d_%s_out", k, turn), b.axis(target).point(sign*end.Y, -sign*end.X), z, true)
+			u := b.node(fmt.Sprintf("%s_S%d_%s_in", b.in.ID, k, turn), axis.point(start.X, start.Y), z, true)
+			w := b.node(fmt.Sprintf("%s_S%d_%s_out", b.in.ID, k, turn), b.axis(target).point(sign*end.Y, -sign*end.X), z, true)
 			forward := axis.t
 			onward := b.axis(target).t
-			entry := b.way(d.a, u, 1, "semi_direct_ramp")
+			entry := b.way(d[0], u, 1, "semi_direct_ramp")
 			turnWay := b.way(u, w, 1, "semi_direct_ramp")
-			exit := b.way(w, dirs[target].c, 1, "semi_direct_ramp")
+			exit := b.way(w, dirs[target][1], 1, "semi_direct_ramp")
 			b.spatialDirections[entry] = [2]maths.Vec3{forward, forward}
 			b.spatialDirections[turnWay] = [2]maths.Vec3{forward, onward}
 			b.spatialDirections[exit] = [2]maths.Vec3{onward, onward}
-			path := []string{entry, turnWay, exit}
-			if d.approach != "" {
-				path = append([]string{d.approach}, path...)
-				path = append(path, dirs[target].departure)
-			}
-			b.route(arrivals[k], departures[target], turn, path)
+
 		}
 	}
 	b.out.Interchange.Name = "Central directional stack"
@@ -261,16 +232,20 @@ func (b *builder) diamond() {
 			return b.node(b.in.ID+"_"+label+"_"+tag, xy(u, w), z, flow)
 		}
 		a, u, w, c := n("in", -sign*end, sign*offset, height, true), n("split", -sign*split, sign*offset, height, true), n("merge", sign*split, sign*offset, height, true), n("out", sign*end, sign*offset, height, true)
-		main := []string{b.way(a, u, lanes, "mainline"), b.way(u, w, lanes, "mainline"), b.way(w, c, lanes, "mainline")}
-		b.route(label, label, "through", main)
+		b.way(a, u, lanes, "mainline")
+		b.way(u, w, lanes, "mainline")
+		b.way(w, c, lanes, "mainline")
 		t := n("terminal", 0, sign*terminal, 0, false)
-		off := b.way(u, t, 1, "exit_ramp")
-		on := b.way(t, w, 1, "entry_ramp")
+		b.way(u, t, 1, "exit_ramp")
+		b.way(t, w, 1, "entry_ramp")
 		transform := func(p maths.Vec3) maths.Vec3 { return xy(p.X, p.Y) }
 		b.out.Ways[len(b.out.Ways)-2].Alignment = spatialBend(v(-sign*split, sign*offset), v(-sign*(split-100), sign*offset), v(-sign*80, sign*terminal), v(0, sign*terminal), height, 0, transform)
 		b.out.Ways[len(b.out.Ways)-1].Alignment = spatialBend(v(0, sign*terminal), v(sign*80, sign*terminal), v(sign*(split-100), sign*offset), v(sign*split, sign*offset), 0, height, transform)
-		b.route(label, "terminal "+label, "exit", []string{main[0], off})
-		b.route("terminal "+label, label, "entry", []string{on, main[2]})
+	}
+	a, other := b.in.ID+"_inbound_terminal", b.in.ID+"_outbound_terminal"
+	for _, ends := range [][2]string{{a, other}, {other, a}} {
+		b.way(ends[0], ends[1], 2, "cross_street")
+		b.out.Ways[len(b.out.Ways)-1].CrossSections = []road.CrossSection{{Offset: p["lane_width_m"] + 1.5}}
 	}
 	b.out.Interchange.Name = b.in.ID + " diamond"
 }

@@ -185,10 +185,10 @@ func generateTrafficPhases(intersection *Intersection, incoming, outgoing []*Way
 		for index, movementIndex := range selected {
 			phaseMovements[index] = movements[movementIndex]
 		}
-		ways, onlyProtectedTurns := phaseApproaches(phaseMovements, incomingByID)
+
 		phase := TrafficPhaseConfig{
-			ID: fmt.Sprintf("compatible-%d", len(drafts)+1), Name: compatiblePhaseName(phaseMovements, ways),
-			MinGreenSeconds: minimumGreen(ways, onlyProtectedTurns), AmberSeconds: 3, AllRedSeconds: 1.5,
+			ID: fmt.Sprintf("compatible-%d", len(drafts)+1), Name: compatiblePhaseName(phaseMovements),
+			MinGreenSeconds: 7, AmberSeconds: 3, AllRedSeconds: 1.5,
 			AllowedMovements: phaseMovements,
 		}
 		drafts = append(drafts, phaseDraft{phase: phase})
@@ -732,24 +732,7 @@ func phaseIndexKey(indices []int) string {
 	return fmt.Sprint(indices)
 }
 
-func phaseApproaches(movements []TrafficMovementConfig, incoming map[string]*Way) ([]*Way, bool) {
-	seen := make(map[string]bool)
-	ways := make([]*Way, 0)
-	onlyProtectedTurns := len(movements) > 0
-	for _, movement := range movements {
-		if !seen[movement.FromWayID] {
-			seen[movement.FromWayID] = true
-			ways = append(ways, incoming[movement.FromWayID])
-		}
-		if movement.Turn != "left" && movement.Turn != "u_turn" {
-			onlyProtectedTurns = false
-		}
-	}
-	sort.Slice(ways, func(i, j int) bool { return ways[i].ID < ways[j].ID })
-	return ways, onlyProtectedTurns
-}
-
-func compatiblePhaseName(movements []TrafficMovementConfig, ways []*Way) string {
+func compatiblePhaseName(movements []TrafficMovementConfig) string {
 	kind := "compatible movements"
 	onlyLeft, onlyMain := len(movements) > 0, len(movements) > 0
 	for _, movement := range movements {
@@ -761,14 +744,7 @@ func compatiblePhaseName(movements []TrafficMovementConfig, ways []*Way) string 
 	} else if onlyMain {
 		kind = "through + right"
 	}
-	return classLabel(dominantClass(ways)) + " " + kind
-}
-
-func classLabel(class string) string {
-	if class == "" {
-		return "Local"
-	}
-	return string(class[0]-32) + class[1:]
+	return kind
 }
 
 func ClassifyMovement(from, to *Way, rules config.MovementRulesConfig) string {
@@ -1072,37 +1048,6 @@ func movementDemand(from *Way, turn string, usableLanes int) float64 {
 		factor = .03
 	}
 	return from.Demand * factor
-}
-
-func dominantClass(ways []*Way) string {
-	order := map[string]int{"local": 0, "ramp": 1, "collector": 2, "arterial": 3}
-	result := "local"
-	for _, way := range ways {
-		if order[way.RoadClass] > order[result] {
-			result = way.RoadClass
-		}
-	}
-	return result
-}
-
-func minimumGreen(ways []*Way, protectedLeft bool) float64 {
-	class := dominantClass(ways)
-	if protectedLeft {
-		if class == "arterial" {
-			return 9
-		}
-		return 7
-	}
-	switch class {
-	case "arterial":
-		return 16
-	case "collector":
-		return 11
-	case "ramp":
-		return 9
-	default:
-		return 7
-	}
 }
 
 func allocateGreenTime(drafts []phaseDraft) {

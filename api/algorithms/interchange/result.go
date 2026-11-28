@@ -59,19 +59,6 @@ func Guard(generate Generator) Generator {
 		if len(nodes) == 0 || len(ways) == 0 {
 			return Result{}, fmt.Errorf("empty interchange")
 		}
-		for _, r := range out.Interchange.Routes {
-			if len(r.WayIDs) == 0 {
-				return Result{}, fmt.Errorf("empty route")
-			}
-			last := ""
-			for _, id := range r.WayIDs {
-				w, ok := ways[id]
-				if !ok || last != "" && last != w.From {
-					return Result{}, fmt.Errorf("disconnected route %s", id)
-				}
-				last = w.To
-			}
-		}
 		return out, nil
 	}
 }

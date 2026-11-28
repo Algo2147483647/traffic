@@ -71,9 +71,9 @@ func (w *Way) Sample3D(s, lane float64) geometry.Pose3D {
 		panic("road spatial path was not compiled")
 	}
 	p := w.Spatial.Sample(s)
-	offset := w.SectionAt(s).LaneOffset(lane)
+	offset := w.OffsetAt(s) + w.laneOffset(lane)
 	p.Position = w.LanePoint(s, lane)
-	if math.Abs(offset) > 1e-9 || len(w.CrossSections) > 0 {
+	if math.Abs(offset) > 1e-9 {
 		d := w.LanePoint(s+.25, lane).Sub(w.LanePoint(s-.25, lane))
 		if d.Length() > 1e-9 {
 			p.Tangent = d.Unit()
@@ -118,10 +118,8 @@ func compileWaySpatial(w *Way, curves []geometry.Curve) error {
 
 	w.Spatial = path
 	w.Length = path.Length
-	if err = w.compileCrossSections(); err != nil {
-		return err
-	}
 
+	w.sampleOffsets()
 	w.compileSurface()
 	path = w.Spatial
 	w.cumulative = nil

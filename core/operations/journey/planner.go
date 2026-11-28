@@ -123,7 +123,7 @@ func prepare(ctx context.Context, g *road.Graph, metro *track.Layout) (*prepared
 			k := laneKey{w.ID, lane}
 			starts[k] = n.node(sample(w, 0, lane))
 			ends[k] = n.node(sample(w, w.Length, lane))
-			if w.TripAccess && w.Structure == "ground" && w.StartPosition.Z == 0 && w.EndPosition.Z == 0 {
+			if w.TripAccess && w.StartPosition.Z == 0 && w.EndPosition.Z == 0 {
 				accesses = append(accesses, access{starts[k], true}, access{ends[k], false})
 			}
 		}

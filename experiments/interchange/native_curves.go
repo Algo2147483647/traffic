@@ -66,8 +66,8 @@ func (b *builder) finishSpatial() error {
 	}
 	if b.in.Type != "stack" {
 		for _, port := range b.in.Ports {
-			if !port.Position.Finite() || !port.Forward.Finite() || !port.Up.Finite() || math.Abs(port.Forward.Length()-1) > 1e-5 || port.Up.Sub(maths.Vec3{Z: 1}).Length() > 1e-5 {
-				return fmt.Errorf("invalid or banked spatial boundary port %s", port.ID)
+			if !port.Position.Finite() || !port.Forward.Finite() || !port.Up.Finite() || math.Abs(port.Forward.Length()-1) > 1e-5 || math.Abs(port.Up.Length()-1) > 1e-5 || math.Abs(port.Forward.Dot(port.Up)) > 1e-5 {
+				return fmt.Errorf("invalid spatial boundary port %s", port.ID)
 			}
 			node := b.out.Nodes[port.ID]
 			if node == nil {
@@ -170,17 +170,28 @@ func (b *builder) finishSpatial() error {
 		if e != nil {
 			return fmt.Errorf("%s: %w", w.ID, e)
 		}
-		widths := make([]float64, w.Lanes)
-		for lane := range widths {
-			widths[lane] = w.LaneWidth
-		}
-		w.CrossSections = []road.CrossSection{{S: 0, Widths: widths}, {S: p.Length, Widths: append([]float64(nil), widths...)}}
 		for _, s := range p.Samples {
 			if math.Abs(s.Grade) > grade {
 				return fmt.Errorf("%s grade %.4f exceeds %.4f", w.ID, math.Abs(s.Grade), grade)
 			}
 			if s.Curvature > 1/radius {
 				return fmt.Errorf("%s radius %.2fm below %.2fm", w.ID, 1/s.Curvature, radius)
+			}
+		}
+	}
+	for _, port := range b.in.Ports {
+		if port.PositionOnly {
+			continue
+		}
+		lateral := maths.Vec3{X: -port.Forward.Y, Y: port.Forward.X}.Unit()
+		bank := math.Atan2(-port.Up.Dot(lateral), port.Up.Dot(port.Forward.Cross(lateral)))
+		for i := range b.out.Ways {
+			w := &b.out.Ways[i]
+			if w.From == port.ID {
+				w.Alignment[0].BankStart = bank
+			}
+			if w.To == port.ID {
+				w.Alignment[len(w.Alignment)-1].BankEnd = bank
 			}
 		}
 	}

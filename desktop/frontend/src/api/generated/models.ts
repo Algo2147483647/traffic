@@ -264,18 +264,6 @@ export interface GeometrySurfaceSection {
   "edges": Array<MathsVec3>;
 }
 
-export interface InterchangeNode {
-  "id": string;
-  "ports": Array<InterchangePort>;
-  "internal_ways": Array<string>;
-}
-
-export interface InterchangePort {
-  "node_id": string;
-  "incoming": Array<string>;
-  "outgoing": Array<string>;
-}
-
 export interface IntersectionsMovementPressure {
   "from_way_id": string;
   "to_way_id": string;
@@ -304,17 +292,21 @@ export interface JunctionApproach {
   "sub_segments": Array<JunctionSubSegment>;
 }
 
-export interface JunctionIntersection {
+export interface JunctionIntersection extends JunctionIntersectionConfig {
   "region"?: JunctionJunctionRegion;
   "spatial_connections": Array<JunctionSpatialConnection>;
   "kind": string;
-  "interchange"?: string;
   "id": string;
-  "name": string;
-  "position": MathsVec3;
   "transform": Array<Array<number>>;
   "approaches": Array<JunctionApproach>;
   "traffic_control": SignalsTrafficControl;
+}
+
+export interface JunctionIntersectionConfig {
+  "interchange"?: string;
+  "name": string;
+  "position": MathsVec3;
+  "traffic_control"?: SignalsTrafficControlConfig;
 }
 
 export interface JunctionJunctionRegion {
@@ -534,7 +526,6 @@ export interface MetroView {
 export interface RoadCrossSection {
   "s": number;
   "offset": number;
-  "lane_widths": Array<number>;
 }
 
 export interface RoadEdge {
@@ -544,20 +535,18 @@ export interface RoadEdge {
   "weight": number;
 }
 
-export interface RoadInterchange {
-  "layout"?: RoadLayoutMetrics;
+export interface RoadInterchange extends RoadInterchangeConfig {
   "id": string;
+}
+
+export interface RoadInterchangeConfig {
+  "speed_limit"?: number;
+  "ports"?: Array<RoadPortConfig>;
+  "geometry_params"?: Record<string, Array<number>>;
+  "layout"?: RoadLayoutMetrics;
   "name": string;
   "type": string;
   "center": MathsVec3;
-  "routes": Array<RoadInterchangeRoute>;
-}
-
-export interface RoadInterchangeRoute {
-  "origin": string;
-  "destination": string;
-  "turn": string;
-  "way_ids": Array<string>;
 }
 
 export interface RoadLayoutMetrics {
@@ -566,6 +555,16 @@ export interface RoadLayoutMetrics {
   "max_grade": number;
   "min_radius_m": number;
   "candidates": number;
+}
+
+export interface RoadPortConfig {
+  "way": string;
+  "position": MathsVec3;
+  "direction": MathsVec3;
+  "up": MathsVec3;
+  "approach_reach": number;
+  "lanes": number;
+  "lane_width": number;
 }
 
 export interface RoadSchedulingAlgorithmChoice {
@@ -592,9 +591,8 @@ export interface RoadSchedulingAlgorithmView {
 
 export interface RoadSchedulingCityView {
   "spatial_audit": RoadSpatialAudit;
-  "macro_interchanges"?: Array<InterchangeNode>;
   "world_units_per_km": number;
-  "interchanges"?: Array<RoadInterchange>;
+  "interchanges"?: Array<RoadSchedulingInterchangeView>;
   "name": string;
   "description": string;
   "driving_side": string;
@@ -617,6 +615,10 @@ export interface RoadSchedulingControlPerformance {
   "throughput_per_minute": number;
   "current_signal_queue": number;
   "maximum_signal_queue": number;
+}
+
+export interface RoadSchedulingInterchangeView extends RoadInterchange {
+  "routes": Array<RoadSchedulingMovementView>;
 }
 
 export interface RoadSchedulingLaneChange {
@@ -642,11 +644,17 @@ export interface RoadSchedulingMovement {
   "demand_score": number;
 }
 
+export interface RoadSchedulingMovementView {
+  "origin": string;
+  "destination": string;
+  "turn": string;
+  "way_ids": Array<string>;
+}
+
 export interface RoadSchedulingPerson {
   "pose_3d": GeometryPose3D;
   "journey_id"?: number;
   "entity": FoundationEntityRef;
-  "structure": string;
   "id": number;
   "state": string;
   "position": MathsVec3;
@@ -778,8 +786,14 @@ export interface RoadSpatialAudit {
   "min_radius_m": number;
 }
 
-export interface RoadWay {
-  "cross_sections": Array<RoadCrossSection>;
+export interface RoadSpeedTransition {
+  "start": number;
+  "end": number;
+}
+
+export interface RoadWay extends RoadWayAttributes {
+  "speed_transition"?: RoadSpeedTransition;
+  "cross_sections"?: Array<RoadCrossSection>;
   "surface": Array<GeometrySurfaceSection>;
   "spatial": GeometryPath3D;
   "start_trim": number;
@@ -787,22 +801,22 @@ export interface RoadWay {
   "trip_access": boolean;
   "role"?: string;
   "geometry"?: string;
-  "structure": string;
   "start_position": MathsVec3;
   "end_position": MathsVec3;
   "id": string;
+  "demand_weight": number;
+  "weight": number;
+  "length": number;
+  "segments": Array<RoadSegment>;
+}
+
+export interface RoadWayAttributes {
   "name": string;
   "from": string;
   "to": string;
   "lanes": number;
   "lane_width": number;
-  "carriageway_offset": number;
   "speed_limit": number;
-  "road_class": string;
-  "demand_weight": number;
-  "weight": number;
-  "length": number;
-  "segments": Array<RoadSegment>;
 }
 
 export interface SignalsLaneConnectionConfig {
@@ -822,6 +836,14 @@ export interface SignalsTrafficControl {
   "lost_time_seconds": number;
   "design_volume_ratio": number;
   "max_red_seconds": number;
+}
+
+export interface SignalsTrafficControlConfig {
+  "generated_connections"?: boolean;
+  "connections"?: Array<SignalsTrafficMovementConfig>;
+  "mode"?: string;
+  "offset_seconds": number;
+  "phases": Array<SignalsTrafficPhaseConfig>;
 }
 
 export interface SignalsTrafficMovementConfig {

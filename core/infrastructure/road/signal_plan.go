@@ -18,7 +18,7 @@ func SignalViews(incoming, outgoing []*Way) ([]*signals.Way, []*signals.Way) {
 		out := make([]*signals.Way, 0, len(list))
 		for _, w := range list {
 			w := w
-			out = append(out, &signals.Way{ID: w.ID, From: w.From, To: w.To, RoadClass: w.RoadClass, Lanes: w.Lanes, Length: w.Length, StartTrim: w.StartTrim, EndTrim: w.EndTrim, Demand: w.Demand, LaneWidth: w.LaneWidth, Sample: w.Sample, LaneOpen: w.LaneOpen,
+			out = append(out, &signals.Way{ID: w.ID, From: w.From, To: w.To, Lanes: w.Lanes, Length: w.Length, StartTrim: w.StartTrim, EndTrim: w.EndTrim, Demand: w.Demand, LaneWidth: w.LaneWidth, Sample: w.Sample, LaneOpen: w.LaneOpen,
 				PathTo: func(id string, fromLane, toLane int, radius float64) []maths.Vec3 {
 					a, b := *w, *ways[id]
 					p := ConnectorPath3D(&a, &b, float64(fromLane), float64(toLane), b.StartTrim)

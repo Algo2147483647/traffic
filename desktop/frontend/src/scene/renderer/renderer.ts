@@ -21,8 +21,8 @@ export function createRenderer(
   function wayIndex() {if(indexedCity!==state.city){indexedCity=state.city;indexedWays=Object.fromEntries(state.city.ways.map(w=>[w.id,w]));}return indexedWays;}
   let ctx = canvas.getContext("2d")!;
  const spatialRenderer=createSpatialRenderer();
-  let renderStructure: string = null;
-  let renderLevel: number = null;
+
+
   function fitCanvas() {
     const rect = canvas.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
@@ -150,23 +150,11 @@ export function createRenderer(
     if (state.mapView !== "communications") {
       drawMetro();
       drawRoadSurfaces();
-      const levels = [null];
-      for (const level of levels) {
-        renderLevel = level;
-        for (const layer of ["tunnel", "ground", "ramp", "bridge"]) {
-          renderStructure = layer;
-
-          if (state.mapView !== "preview") drawSelectedTrip();
-          if (state.mapView !== "preview") drawSignals();
-
-
-          drawIntersections();
-          drawTaxiStops();
-          if (state.mapView !== "preview") drawPeople();
-        }
-      }
-      renderStructure = null;
-      renderLevel = null;
+      if (state.mapView !== "preview") drawSelectedTrip();
+      if (state.mapView !== "preview") drawSignals();
+      drawIntersections();
+      drawTaxiStops();
+      if (state.mapView !== "preview") drawPeople();
       const groups = new Map();
       state.city.intersections.forEach((n) => {
         if (n.interchange && nodeVisible(n) && !groups.has(n.interchange))
@@ -338,18 +326,11 @@ export function createRenderer(
     return ranges.length ? [ranges[0][0],ranges[ranges.length-1][1]] : null;
   }
   function wayVisible(way) {
-    return (
-      (!renderStructure || (way.structure || "ground") === renderStructure) &&
-      !!wayInterval(way)
-    );
+    return !!wayInterval(way);
   }
   function nodeVisible(node) {
     const z = node.position.z || 0;
-    return (
-      levelVisible(z) &&
-      (!renderStructure ||
-        renderStructure === (z < 0 ? "tunnel" : z > 0 ? "bridge" : "ground"))
-    );
+    return levelVisible(z);
   }
   function personLevel(person) {
     return person.position.z || 0;
@@ -995,7 +976,7 @@ export function createRenderer(
   }
   function drawTaxiStops() {
     const taxi = state.snapshot?.taxi;
-    if (!taxi || renderStructure !== "ground" || !levelVisible(0)) return;
+    if (!taxi || !levelVisible(0)) return;
     for (const stop of taxi.stops) {
       const p = screen(stop.position),
         order = taxi.orders.find(
@@ -1023,12 +1004,7 @@ export function createRenderer(
       ways = Object.fromEntries(state.city.ways.map((way) => [way.id, way]));
     state.snapshot.people.forEach((person) => {
  if(!person.state.startsWith("walking")&&person.state!=="arrived")return;
-      const structure = person.structure || "ground";
-      if (
-        (renderStructure && structure !== renderStructure) ||
-        !levelVisible(personLevel(person))
-      )
-        return;
+      if (!levelVisible(personLevel(person))) return;
       const p = screen(person.position),
         selected =
           state.selected?.type === "person" && state.selected.id === person.id;
@@ -1081,7 +1057,7 @@ export function createRenderer(
     state = { ...state };
     const saved = {
       ctx,
-      renderStructure,
+
       layerFilter: state.layerFilter,
       city: state.city,
       snapshot: state.snapshot,
@@ -1090,7 +1066,7 @@ export function createRenderer(
     };
     try {
       ctx = copy.getContext("2d");
-      renderStructure = null;
+
       state.layerFilter = "all";
       const ways = saved.city.ways.filter(
         (w) => w.from === intersection.id || w.to === intersection.id,
@@ -1154,7 +1130,7 @@ export function createRenderer(
       ctx.fillText(intersection.id, 12, 22);
     } finally {
       ctx = saved.ctx;
-      renderStructure = saved.renderStructure;
+
       state.layerFilter = saved.layerFilter;
       state.city = saved.city;
       state.snapshot = saved.snapshot;
@@ -1176,7 +1152,7 @@ export function createRenderer(
       return;
     }
     const route = group.routes[routeIndex || 0],
-      ids = new Set(route.way_ids);
+      ids = new Set(route?.way_ids ?? []);
     const nodes = state.city.intersections.filter((n) => n.interchange === id),
       nodeIDs = new Set(nodes.map((n) => n.id));
     const ways = state.city.ways.filter(
@@ -1188,7 +1164,7 @@ export function createRenderer(
       snapshot: state.snapshot,
       transform: state.transform,
       camera: state.camera,
-      renderStructure,
+
       layerFilter: state.layerFilter,
     };
     try {
@@ -1214,10 +1190,10 @@ export function createRenderer(
       };
       state.camera = { zoom: 1, panX: 0, panY: 0 };
       ctx.clearRect(0, 0, copy.width, copy.height);
-      renderStructure = null;
+
       drawRoadSurfaces();
-      for (const layer of ["tunnel", "ground", "ramp", "bridge"]) {
-        renderStructure = layer;
+      {
+
         for (const w of ways) {
           if (ids.has(w.id) && wayVisible(w)) {
             drawWayRange(w, 0, wayLength(w), (w.lanes - 1) / 2, "#c8f26b", 3);
@@ -1245,7 +1221,7 @@ export function createRenderer(
       state.snapshot = saved.snapshot;
       state.transform = saved.transform;
       state.camera = saved.camera;
-      renderStructure = saved.renderStructure;
+
       state.layerFilter = saved.layerFilter;
       state = original;
     }

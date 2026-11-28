@@ -3,7 +3,6 @@ package compile
 import (
 	"context"
 	"traffic/core/infrastructure/road/junction"
-	"traffic/core/utils/maths"
 )
 
 func (parser *Parser) compileRegions() *Parser {
@@ -15,7 +14,7 @@ func (parser *Parser) compileRegions() *Parser {
 	regions := map[string]junction.JunctionRegion{}
 
 	for _, n := range parser.g.SortedIntersections() {
-		r := junction.RegionRequest{ClassifyOnly: true, ID: n.ID, Position: maths.Vec3{X: n.Position.X, Y: n.Position.Y, Z: n.Position.Z}, Radius: parser.g.Simulation.Intersection}
+		r := junction.RegionRequest{ClassifyOnly: true, ID: n.ID, Position: n.Position, Radius: parser.g.Simulation.Intersection}
 		for _, w := range parser.g.Incoming[n.ID] {
 			r.Ports = append(r.Ports, junction.RegionPort{WayID: w.ID, Incoming: true, Length: w.Length, Path: w.Spatial, Surface: w.Surface})
 		}

@@ -6,7 +6,6 @@ import (
 	"context"
 	"fmt"
 	road "traffic/core/infrastructure/road"
-	interchange "traffic/core/infrastructure/road/interchange"
 	"traffic/core/utils/clone"
 	"traffic/core/utils/maths"
 )
@@ -14,10 +13,9 @@ import (
 const Schema = "road-design/v1"
 
 type Plan struct {
-	Schema        string                         `json:"schema"`
-	Constraints   road.SpatialConstraints        `json:"constraints"`
-	Steps         []Step                         `json:"steps"`
-	CrossSections map[string][]road.CrossSection `json:"cross_sections,omitempty"`
+	Schema string `json:"schema"`
+
+	Steps []Step `json:"steps"`
 }
 type Step struct {
 	ID         string `json:"id"`
@@ -31,26 +29,6 @@ type Request struct {
 type Generator func(context.Context, Request) (road.CityConfig, error)
 type Capability func(context.Context, road.CityConfig, any) (road.CityConfig, error)
 
-// Facility declares ownership and external interfaces, independent of its type.
-type Facility struct {
-	Design       interchange.Input       `json:"design"`
-	ReplaceNodes []string                `json:"replace_nodes,omitempty"`
-	ReplaceWays  []string                `json:"replace_ways,omitempty"`
-	BoundaryWays []string                `json:"boundary_ways,omitempty"`
-	Routes       []road.InterchangeRoute `json:"routes,omitempty"`
-	Name         string                  `json:"name,omitempty"`
-	Selection    *Selection              `json:"selection,omitempty"`
-}
-type Selection struct {
-	Approaches []maths.Vec3 `json:"approaches"`
-	Choices    []Choice     `json:"choices"`
-}
-type Choice struct {
-	Type          string                        `json:"type"`
-	ApproachCount int                           `json:"approach_count"`
-	Conditions    *interchange.DesignConditions `json:"conditions,omitempty"`
-	Parameters    map[string]float64            `json:"-"`
-}
 type Grid struct {
 	Prefix     string     `json:"prefix"`
 	Origin     maths.Vec3 `json:"origin"`

@@ -100,7 +100,7 @@ export function InterchangeInspector() {
   const members=new Set(scene.city.intersections.filter(n=>n.interchange===g.id).map(n=>n.id));
  const nativeWays=scene.city.ways.filter(w=>members.has(w.from)&&members.has(w.to));
  const route = g.routes[index] || g.routes[0],
-    ways = scene.city.ways.filter((w) => route.way_ids.includes(w.id));
+    ways = scene.city.ways.filter((w) => route?.way_ids.includes(w.id));
   return (
     <div id="interchange-inspector">
       <div className="panel-heading">
@@ -140,10 +140,10 @@ export function InterchangeInspector() {
           ? "Loop ramp"
           : ways.some((w) => w.role === "semi_direct_ramp")
             ? "Semi-direct ramp"
-            : route.turn === "right"
+            : route?.turn === "right"
               ? "Direct right-turn ramp"
               : "Continuous mainline"}{" "}
-        · {route.way_ids.length} road segments
+        · {route?.way_ids.length ?? 0} road segments
       </p>
     </div>
   );

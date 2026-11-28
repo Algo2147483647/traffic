@@ -32,7 +32,7 @@ export function surfaceEdges(surface:any[], s:number):V[] {
 }
 export function lanePoint(w:any,s:number,lane:number):V {
     if(w.surface?.length){const edges=surfaceEdges(w.surface,s), l=Math.max(0,Math.min(w.lanes-1,lane)),i=Math.floor(l),j=Math.min(i+1,w.lanes-1);return mix(mix(edges[i],edges[i+1],.5),mix(edges[j],edges[j+1],.5),l-i);}
-    const p=spatialSample(w.spatial,s);return add(p.position,p.lateral,(w.carriageway_offset||0)+(lane-(w.lanes-1)/2)*w.lane_width);
+    const p=spatialSample(w.spatial,s);return add(p.position,p.lateral,(lane-(w.lanes-1)/2)*w.lane_width);
 }
 type Patch = {
     id: number;
@@ -95,7 +95,7 @@ export function compileSpatialScene(city: any): Geometry {
         }
     };
     for (const w of city.ways)
-        strip(w.spatial, w.start_trim, w.length - w.end_trim, w.lanes * w.lane_width, w.lanes * w.lane_width, w.lanes, w.carriageway_offset || 0,true,w.surface || []);
+        strip(w.spatial, w.start_trim, w.length - w.end_trim, w.lanes * w.lane_width, w.lanes * w.lane_width, w.lanes, 0,true,w.surface || []);
     for (const n of city.intersections) {
         const region=n.region;
         if(region){
