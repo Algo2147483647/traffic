@@ -76,7 +76,9 @@ func compileFlow(c *road.CityConfig) {
 						add(j, b.Lanes-1)
 					}
 				} else if len(outs) > 1 && a.Role == "branch" && b.Role == "branch" {
-					add(0, 0)
+					for lane := 0; lane < max(1, a.Lanes-1); lane++ {
+						add(lane, 0)
+					}
 				} else {
 					for j := 0; j < a.Lanes; j++ {
 						k := j

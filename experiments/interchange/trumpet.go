@@ -29,11 +29,20 @@ func (b *builder) trumpet() {
 	if lanes == 0 {
 		lanes = 3
 	}
-	r, o, split, port, branch, station := p["loop_radius"], p["carriageway_offset"], p["mainline_station"], p["mainline_portal"], p["branch_portal"], p["branch_station"]
+	r, o, split, port, branch := p["loop_radius"], p["carriageway_offset"], p["mainline_station"], p["mainline_portal"], p["branch_portal"]
 	angle := p["rotation_radians"]
 	base := func(p maths.Vec3) maths.Vec3 { return rotate(p, angle, b.in.Center.XY()) }
+	// Each directed port fixes its own longitudinal station.
+	stationAt := func(tag string, fallback float64) float64 {
+		for _, mouth := range b.in.Ports {
+			if mouth.ID == b.in.ID+"_"+tag {
+				return mouth.Position.Sub(b.in.Center).Dot(v(math.Cos(angle), math.Sin(angle)))
+			}
+		}
+		return fallback
+	}
 	frame := func(w, e, s string, y, x float64) func(maths.Vec3) maths.Vec3 {
-		return b.boundaryMap([3]string{b.in.ID + "_" + w, b.in.ID + "_" + e, b.in.ID + "_" + s}, [3]maths.Vec3{v(-port, y), v(port, y), v(x, branch)}, base)
+		return b.boundaryMap([3]string{b.in.ID + "_" + w, b.in.ID + "_" + e, b.in.ID + "_" + s}, [3]maths.Vec3{v(stationAt(w, -port), y), v(stationAt(e, port), y), v(x, branch)}, base)
 	}
 	westSouth := frame("W_in", "E_out", "S_out", o, -o)
 	southEast := frame("W_in", "E_out", "S_in", o, o)
@@ -49,10 +58,11 @@ func (b *builder) trumpet() {
 		}
 		return b.profileNode(b.in.ID+"_"+tag, xy(v(x, y)), layer)
 	}
-	wi, wo, ei, eo := n("W_in", -port, o, 0), n("W_out", -port, -o, 0), n("E_in", port, -o, 0), n("E_out", port, o, 0)
+	wi, wo, ei, eo := n("W_in", stationAt("W_in", -port), o, 0), n("W_out", stationAt("W_out", -port), -o, 0), n("E_in", stationAt("E_in", port), -o, 0), n("E_out", stationAt("E_out", port), o, 0)
 	si, so := n("S_in", o, branch, 0), n("S_out", -o, branch, 0)
-	ws, em, es, wm := n("W_split", -split, o, 0), n("E_merge", split, o, 0), n("Loop_split", -r-o, -o, 0), n("W_merge", -split, -o, 0)
-	ss, sm := n("S_split", o, station, 0), n("S_merge", -o, station, 0)
+	rightMain, rightBranch := p["right_main_station"], p["right_branch_station"]
+	ws, em, es, wm := n("W_split", -rightMain, o, 0), n("E_merge", rightMain, o, 0), n("Loop_split", -r-o, -o, 0), n("W_merge", -split, -o, 0)
+	ss, sm := n("S_split", o, rightBranch, 0), n("S_merge", -o, rightBranch, 0)
 	nb, ne := n("North_bridge_start", o, p["bridge_start"], 1), n("North_bridge_end", o, -r-o, 1)
 	sb, se := n("South_bridge_start", -o, -r-o, 1), n("South_bridge_end", -o, p["bridge_start"], 1)
 	add := func(a, c string, lanes int, role string, curves []geometry.Curve) string {
@@ -95,10 +105,19 @@ func (b *builder) trumpet() {
 	add(ei, es, lanes, "mainline", nil)
 	add(es, wm, lanes, "mainline", nil)
 	add(wm, wo, lanes, "mainline", nil)
-	add(si, ss, 2, "branch", nil)
-	add(sm, so, 2, "branch", nil)
-	add(ws, sm, 1, "right_ramp", spatialBend(v(-split, o), v(-p["right_control_x"], o), v(-o, p["right_control_y"]), v(-o, station), 0, 0, westSouth))
-	add(ss, em, 1, "right_ramp", spatialBend(v(o, station), v(o, p["right_control_y"]), v(p["right_control_x"], o), v(split, o), 0, 0, southEast))
+	entryLanes, exitLanes := lanes, lanes
+	for _, port := range b.in.Ports {
+		switch port.ID {
+		case si:
+			entryLanes = port.Lanes
+		case so:
+			exitLanes = port.Lanes
+		}
+	}
+	add(si, ss, entryLanes, "branch", nil)
+	add(sm, so, exitLanes, "branch", nil)
+	add(ws, sm, 1, "right_ramp", spatialBend(v(-rightMain, o), v(-p["right_control_x"], o), v(-o, p["right_control_y"]), v(-o, rightBranch), 0, 0, westSouth))
+	add(ss, em, 1, "right_ramp", spatialBend(v(o, rightBranch), v(o, p["right_control_y"]), v(p["right_control_x"], o), v(rightMain, o), 0, 0, southEast))
 	add(ss, nb, 1, "branch", nil)
 	add(nb, ne, 1, "branch", nil)
 	// Turn beyond the loop envelope, then descend toward the receiving mainline.
@@ -106,8 +125,19 @@ func (b *builder) trumpet() {
 	center := v(-r-o, -r-o)
 	apex := v(center.X, center.Y-outer)
 	first := spatialArc(center, outer, 0, -math.Pi/2, p["deck_height"], p["deck_height"], southWest)
-	handle := (split + apex.X) / 3
-	second := spatialBend(apex, v(apex.X-handle, apex.Y), v(-split+handle, -o), v(-split, -o), p["deck_height"], 0, southWest)
+	// Linear longitudinal progress and a quintic lateral shift give both
+	// joins a common tangent and zero endpoint curvature.
+	end := v(-split, -o)
+	controls := make([]maths.Vec3, 6)
+	for i := range controls {
+		y, z := apex.Y, p["deck_height"]
+		if i >= 3 {
+			y, z = end.Y, 0
+		}
+		controls[i] = southWest(v(apex.X+(end.X-apex.X)*float64(i)/5, y))
+		controls[i].Z = z
+	}
+	second := []geometry.Curve{{Controls: controls}}
 	add(ne, wm, 1, "semi_direct_ramp", append(first, second...))
 	add(es, sb, 1, "loop_ramp", spatialArc(v(-r-o, -r-o), r, math.Pi/2, 1.5*math.Pi, 0, p["deck_height"], eastSouth))
 	add(sb, se, 1, "branch", nil)

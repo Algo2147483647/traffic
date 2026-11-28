@@ -22,28 +22,36 @@ type SpatialPort struct {
 	LaneWidth    float64    `json:"lane_width"`
 }
 
+// TerminalMouths are the directed inner endpoints of the two cross-street carriageways.
+type TerminalMouths struct {
+	Entrance SpatialPort `json:"entrance"`
+	Exit     SpatialPort `json:"exit"`
+}
 type Input struct {
-	Assess       func(Result) error      `json:"-"`
-	Ports        []SpatialPort           `json:"ports,omitempty"`
-	Constraints  road.SpatialConstraints `json:"constraints"`
-	ID           string                  `json:"id"`
-	Type         string                  `json:"type"`
-	Center       maths.Vec3              `json:"center"`
-	Direction    maths.Vec3              `json:"direction"`
-	BoundaryWays []road.WayConfig        `json:"boundary_ways,omitempty"`
-	Conditions   *DesignConditions       `json:"conditions,omitempty"`
+	Terminals    map[string]TerminalMouths `json:"terminals,omitempty"`
+	Assess       func(Result) error        `json:"-"`
+	Ports        []SpatialPort             `json:"ports,omitempty"`
+	Constraints  road.SpatialConstraints   `json:"constraints"`
+	ID           string                    `json:"id"`
+	Type         string                    `json:"type"`
+	Center       maths.Vec3                `json:"center"`
+	Direction    maths.Vec3                `json:"direction"`
+	BoundaryWays []road.WayConfig          `json:"boundary_ways,omitempty"`
+	Conditions   *DesignConditions         `json:"conditions,omitempty"`
 }
 
 // DesignConditions describe external boundaries and service requirements, not control points.
 type DesignConditions struct {
-	ApproachReach     float64 `json:"approach_reach_m"`
-	BranchReach       float64 `json:"branch_reach_m,omitempty"`
-	CarriagewayOffset float64 `json:"carriageway_offset_m"`
-	LaneWidth         float64 `json:"lane_width_m"`
-	SpeedKPH          float64 `json:"speed_limit_kmh"`
-	Rotation          float64 `json:"rotation_radians,omitempty"`
-	MainlineLanes     int     `json:"mainline_lanes"`
-	CollectorLanes    int     `json:"collector_lanes,omitempty"`
+	RightTurnMainlineStation float64 `json:"right_turn_mainline_station_m,omitempty"`
+	RightTurnBranchStation   float64 `json:"right_turn_branch_station_m,omitempty"`
+	ApproachReach            float64 `json:"approach_reach_m"`
+	BranchReach              float64 `json:"branch_reach_m,omitempty"`
+	CarriagewayOffset        float64 `json:"carriageway_offset_m"`
+	LaneWidth                float64 `json:"lane_width_m"`
+	SpeedKPH                 float64 `json:"speed_limit_kmh"`
+	Rotation                 float64 `json:"rotation_radians,omitempty"`
+	MainlineLanes            int     `json:"mainline_lanes"`
+	CollectorLanes           int     `json:"collector_lanes,omitempty"`
 }
 
 type Result struct {

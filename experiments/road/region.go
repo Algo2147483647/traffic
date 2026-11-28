@@ -148,6 +148,10 @@ func NewRegion() junction.RegionGenerator {
 				return out, err
 			}
 			trim := math.Min(distance, limit(p))
+			// Only the branching side needs the distance required to separate its road envelopes.
+			if out.Kind == "diverge" && p.Incoming || out.Kind == "merge" && !p.Incoming {
+				trim = math.Min(trim, math.Max(8, r.Radius))
+			}
 			out.Trims[p.WayID] = trim
 			s := p.Station(trim)
 			edges := p.Edges(s)

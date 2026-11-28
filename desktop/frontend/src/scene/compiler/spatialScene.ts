@@ -96,6 +96,22 @@ export function compileSpatialScene(city: any): Geometry {
     };
     for (const w of city.ways)
         strip(w.spatial, w.start_trim, w.length - w.end_trim, w.lanes * w.lane_width, w.lanes * w.lane_width, w.lanes, 0,true,w.surface || []);
+    const waysByID = new Map(city.ways.map(w => [w.id, w] as const));
+    for (const group of city.interchanges || []) {
+        for (const port of group.ports || []) {
+            const way: any = waysByID.get(port.way);
+            if (!way) continue;
+            const t = port.direction, u = port.up;
+            const lateral = { x: u.y*t.z-u.z*t.y, y: u.z*t.x-u.x*t.z, z: u.x*t.y-u.y*t.x };
+            const width = way.lanes * way.lane_width;
+            const count = Math.max(2, way.lanes);
+            const unit = width / (2*count-1);
+            for (let i = 0; i < count; i++) {
+                const start = -width/2 + 2*i*unit;
+                line(marks, add(port.position,lateral,start), add(port.position,lateral,start+unit), .5, [1,1,1], .10);
+            }
+        }
+    }
     for (const n of city.intersections) {
         const region=n.region;
         if(region){

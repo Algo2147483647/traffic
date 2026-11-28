@@ -3,6 +3,7 @@ package interchange
 import (
 	"context"
 	"fmt"
+	"maps"
 	"math"
 	road "traffic/core/infrastructure/road"
 	contract "traffic/core/infrastructure/road/interchange"
@@ -32,13 +33,25 @@ func solveLayout(ctx context.Context, in contract.Input) (contract.Result, error
 	case "trumpet":
 		r = math.Max(r, 2.6*g.MinRadius)
 		bridge := math.Max(o+4*width, deck/g.MaxGrade)
-		station := math.Max(r+o+2*width, bridge+2*deck/g.MaxGrade)
+		// The shared branch split must leave enough run for the elevated approach.
+		station := math.Max(g.MinRadius+o+2*width, bridge+2*deck/g.MaxGrade)
 		split := 1.25 * math.Max(4*r, run)
 		p["rotation_radians"], p["carriageway_offset"] = c.Rotation, o
 		p["mainline_portal"], p["branch_portal"] = c.ApproachReach, c.BranchReach
 		p["loop_radius"], p["bridge_start"] = r, bridge
 		p["branch_station"], p["mainline_station"] = station, split
-		p["right_control_x"], p["right_control_y"] = split*.35, station*.35
+		rightMain, rightBranch := c.RightTurnMainlineStation, c.RightTurnBranchStation
+		if rightBranch == 0 {
+			rightBranch = station
+		}
+		if rightMain == 0 {
+			rightMain = rightBranch
+		}
+		if rightMain >= c.ApproachReach || rightBranch >= c.BranchReach || rightBranch <= bridge {
+			return contract.Result{}, fmt.Errorf("right-turn stations exceed port bounds or intersect the bridge transition")
+		}
+		p["right_main_station"], p["right_branch_station"] = rightMain, rightBranch
+		p["right_control_x"], p["right_control_y"] = rightMain*.35, rightBranch*.35
 	case "cloverleaf":
 		frames := builder{in: layoutInput{Input: in}}
 		skew := 0.
@@ -58,6 +71,47 @@ func solveLayout(ctx context.Context, in contract.Input) (contract.Result, error
 		p["cd_lanes"] = float64(c.CollectorLanes)
 		p["mainline_speed"], p["cd_speed"], p["loop_speed"], p["right_speed"] = c.SpeedKPH, 40, 30, 40
 	}
+	if in.Type == "trumpet" {
+		return compactTrumpet(ctx, in, p)
+	}
+	return assessedLayout(ctx, in, p)
+}
+
+// Minimize the ramp envelope along its two free dimensions. Each accepted
+// layout has passed the same pavement and curvature checks as the final graph.
+func compactTrumpet(ctx context.Context, in contract.Input, p map[string]float64) (contract.Result, error) {
+	best, err := assessedLayout(ctx, in, p)
+	if err != nil {
+		return best, err
+	}
+	candidates := 1
+	for _, key := range []string{"loop_radius", "mainline_station"} {
+		low := in.Constraints.MinRadius
+		if key == "mainline_station" {
+			low = best.SolvedLayout["loop_radius"] + in.Conditions.CarriagewayOffset
+		}
+		high := best.SolvedLayout[key]
+		for high-low > .25 {
+			if err := ctx.Err(); err != nil {
+				return contract.Result{}, err
+			}
+			mid := (low + high) / 2
+			trial := maps.Clone(best.SolvedLayout)
+			trial[key] = mid
+			candidate, e := assessedLayout(ctx, in, trial)
+			candidates++
+			if e != nil || candidate.Layout.EnvelopeArea > best.Layout.EnvelopeArea {
+				low = mid
+				continue
+			}
+			high = mid
+			best = candidate
+		}
+	}
+	best.Layout.Candidates = candidates
+	return best, nil
+}
+func assessedLayout(ctx context.Context, in contract.Input, p map[string]float64) (contract.Result, error) {
 	out, err := buildLayout()(ctx, layoutInput{Input: in, Parameters: p})
 	if err != nil {
 		return out, err

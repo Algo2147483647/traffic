@@ -274,6 +274,15 @@ func expandFacility(ctx context.Context, c *model.CityConfig, id, anchor string,
 			return err
 		}
 	}
+	if spec.Type == "trumpet" {
+		for key, target := range map[string]*float64{"right_turn_mainline_station_m": &cond.RightTurnMainlineStation, "right_turn_branch_station_m": &cond.RightTurnBranchStation} {
+			if raw, ok := spec.GeometryParams[key]; ok {
+				if err := json.Unmarshal(raw, target); err != nil || *target <= 0 {
+					return fmt.Errorf("%s must be a positive distance", key)
+				}
+			}
+		}
+	}
 	unique := map[string]*boundPort{}
 	used := map[string]bool{}
 	for _, p := range ports {
@@ -313,6 +322,19 @@ func expandFacility(ctx context.Context, c *model.CityConfig, id, anchor string,
 			p.slot = id + "_" + label + "_" + suffix
 		default:
 			return fmt.Errorf("unknown type %q", spec.Type)
+		}
+		if suffix == "terminal" {
+			if in.Terminals == nil {
+				in.Terminals = make(map[string]facility.TerminalMouths)
+			}
+			pair := in.Terminals[p.slot]
+			mouth := facility.SpatialPort{Position: p.inner, Forward: p.Direction, Up: p.Up, Lanes: p.Lanes, LaneWidth: p.LaneWidth}
+			if p.input {
+				pair.Entrance = mouth
+			} else {
+				pair.Exit = mouth
+			}
+			in.Terminals[p.slot] = pair
 		}
 		key := fmt.Sprintf("%s/%t", p.slot, p.input)
 		if used[key] {
@@ -412,6 +434,7 @@ func expandFacility(ctx context.Context, c *model.CityConfig, id, anchor string,
 	delete(c.Intersections, anchor)
 	built := out.Interchange.InterchangeConfig
 	built.Name = spec.Name
+	built.Ports = spec.Ports
 	c.Interchanges[id] = built
 	return nil
 }

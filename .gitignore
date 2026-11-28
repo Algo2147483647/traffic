@@ -48,13 +48,11 @@ yarn-error.log*
 /desktop/node_modules/
 /desktop/runtime/
 /desktop/dist/
-/desktop/dist-updated/
-/desktop/dist-junction/
-/desktop/dist-junction-focus/
-/desktop/dist-phases/
+/desktop/dist-*/
+/Traffic.lnk
 
 # Geometry compiler cache
-/scripts/**/__pycache__/
+__pycache__/
 
 # Compiled React frontend (rebuilt before embedding)
-/frontend/dist/
+/desktop/frontend/dist/

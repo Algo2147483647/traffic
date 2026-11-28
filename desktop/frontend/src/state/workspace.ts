@@ -5,7 +5,7 @@ export const workspaceState:Omit<SceneState,'city'|'snapshot'|'laneDirections'>=
 export const ui = {
   settings: false,
   rail: false,
-  collapsed: false,
+  collapsed: true,
   statsCollapsed: false,
   connection: "connecting",
   connectionLabel: "Connecting",

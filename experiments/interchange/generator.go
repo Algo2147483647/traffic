@@ -6,6 +6,7 @@ import (
 	"math"
 
 	road "traffic/core/infrastructure/road"
+	"traffic/core/infrastructure/road/geometry"
 	contract "traffic/core/infrastructure/road/interchange"
 	"traffic/core/infrastructure/road/junction"
 	"traffic/core/utils/maths"
@@ -90,7 +91,9 @@ func buildLayout() func(context.Context, layoutInput) (contract.Result, error) {
 				return contract.Result{}, err
 			}
 		case "diamond":
-			b.diamond()
+			if err := b.diamond(); err != nil {
+				return contract.Result{}, err
+			}
 		case "cloverleaf":
 			b.cloverleaf()
 		case "trumpet":
@@ -207,11 +210,11 @@ func (b *builder) stack() {
 	}
 	b.out.Interchange.Name = "Central directional stack"
 }
-func (b *builder) diamond() {
+func (b *builder) diamond() error {
 	p := b.in.Parameters
 	lanes := int(p["mainline_lanes"])
-	if lanes == 0 {
-		lanes = 4
+	if lanes < 1 {
+		return fmt.Errorf("diamond requires a positive mainline lane count")
 	}
 	end, split, offset, terminal, height := p["portal_m"], p["split_m"], p["carriageway_offset_m"], p["terminal_offset_m"], p["deck_height_m"]
 	xy := func(u, w float64) maths.Vec3 {
@@ -236,16 +239,32 @@ func (b *builder) diamond() {
 		b.way(u, w, lanes, "mainline")
 		b.way(w, c, lanes, "mainline")
 		t := n("terminal", 0, sign*terminal, 0, false)
-		b.way(u, t, 1, "exit_ramp")
-		b.way(t, w, 1, "entry_ramp")
-		transform := func(p maths.Vec3) maths.Vec3 { return xy(p.X, p.Y) }
-		b.out.Ways[len(b.out.Ways)-2].Alignment = spatialBend(v(-sign*split, sign*offset), v(-sign*(split-100), sign*offset), v(-sign*80, sign*terminal), v(0, sign*terminal), height, 0, transform)
-		b.out.Ways[len(b.out.Ways)-1].Alignment = spatialBend(v(0, sign*terminal), v(sign*80, sign*terminal), v(sign*(split-100), sign*offset), v(sign*split, sign*offset), 0, height, transform)
+		// Both ramps leave and arrive parallel to this direction of the mainline.
+		// Use the measured chord for the Hermite endpoint derivatives.
+		tangent := xy(sign, 0).Sub(xy(0, 0)).Unit()
+		for _, ramp := range []struct{ from, to, role string }{{u, t, "exit_ramp"}, {t, w, "entry_ramp"}} {
+			b.way(ramp.from, ramp.to, 1, ramp.role)
+			start, end := b.nodes[ramp.from].Position, b.nodes[ramp.to].Position
+			curve := road.QuinticHermite(start, end, tangent, tangent, end.Sub(start).Length()/5)
+			b.out.Ways[len(b.out.Ways)-1].Alignment = []geometry.Curve{curve}
+		}
 	}
 	a, other := b.in.ID+"_inbound_terminal", b.in.ID+"_outbound_terminal"
 	for _, ends := range [][2]string{{a, other}, {other, a}} {
-		b.way(ends[0], ends[1], 2, "cross_street")
-		b.out.Ways[len(b.out.Ways)-1].CrossSections = []road.CrossSection{{Offset: p["lane_width_m"] + 1.5}}
+		start, end := b.in.Terminals[ends[0]].Entrance, b.in.Terminals[ends[1]].Exit
+		if start.Lanes < 1 || end.Lanes < 1 {
+			return fmt.Errorf("missing directed diamond terminal mouths for %s to %s", ends[0], ends[1])
+		}
+		// The exit junction owns any change to the receiving road's lane count.
+		a, z := start.Position, end.Position
+		a.Z -= b.in.Center.Z
+		z.Z -= b.in.Center.Z
+		b.way(ends[0], ends[1], start.Lanes, "cross_street")
+		w := &b.out.Ways[len(b.out.Ways)-1]
+		w.LaneWidth = start.LaneWidth
+		curve := road.QuinticHermite(a, z, start.Forward, end.Forward, z.Sub(a).Length()/5)
+		w.Alignment = []geometry.Curve{curve}
 	}
 	b.out.Interchange.Name = b.in.ID + " diamond"
+	return nil
 }

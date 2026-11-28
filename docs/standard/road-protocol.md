@@ -97,3 +97,11 @@ The adaptation section lies inside the interchange. Its external cross section m
 The four shared geometry constraints can be overridden per facility. For a diamond, optional geometry_params.mainline_way identifies an incoming mainline way when lane counts and reach alone would select the wrong axis. Without it the generator selects the widest incoming approach by lane count and breaks ties by distance from the anchor, then by way ID. The cloverleaf also uses collector_lanes for the collector-distributor lane count. Geometric infeasibility fails generation. A vehicle that needs more distance to reach a speed target continues adjusting in simulation.
 
 Optional way fields trip_access and demand_weight control eligibility and relative weight for trip generation. They do not change road geometry.
+
+### Interchange port markings and internal geometry
+
+A white dashed line marks each external port across the bound way's carriageway. Its centre is the configured port position. The road-surface normal and travel tangent determine the transverse direction. The marking precedes the internal adaptation section.
+
+A diamond cross street links the directed terminal mouths. Each carriageway starts with its entrance port's lane count and width and follows the two mouths' positions and tangents. Any lane-count change at the receiving terminal belongs to that junction.
+
+For a trumpet, optional numeric fields in geometry_params select right-turn attachment stations in metres. right_turn_mainline_station_m controls the mainline split and merge. right_turn_branch_station_m controls the corresponding branch junctions shared with the other ramps. Both distances are measured in the generator's local layout frame from the anchor. Ports continue to fix the external interfaces. Omitted values are derived from road dimensions and the required elevation transition. The loop and semi-direct ramp retain their own mainline stations. The generated geometry must satisfy the configured radius, grade and clearance limits.

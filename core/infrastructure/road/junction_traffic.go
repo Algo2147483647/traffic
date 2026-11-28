@@ -115,7 +115,7 @@ func generateFlowConnections(g *Graph, n *junction.Intersection) []signals.Traff
 			} else if len(ins) > 1 && ramp(a.Role) {
 				to = to[len(to)-1:]
 			} else if len(outs) > 1 && a.Role == "branch" && b.Role == "branch" {
-				from = from[:1]
+				from = from[:max(1, len(from)-1)]
 				to = to[:1]
 			}
 			pairs := signals.ConnectLaneSets(from, to)

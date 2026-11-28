@@ -76,6 +76,9 @@ func (b *builder) finishSpatial() error {
 			node.Position = port.Position
 			b.nodes[port.ID] = *node
 			for _, w := range index {
+				if w.Role == "cross_street" && port.PositionOnly {
+					continue
+				}
 				if w.From == port.ID {
 					c := &w.Alignment[0]
 					if port.PositionOnly {
