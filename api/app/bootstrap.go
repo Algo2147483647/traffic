@@ -31,6 +31,7 @@ func Run() error {
 	roadPolicy := flag.String("road-policy", "baseline", "Registered road policy profile")
 	roadParameters := flag.String("road-parameters", "{}", "Numeric policy parameters as JSON")
 	algorithmDir := flag.String("algorithm-dir", "experiments", "Route and signal worker manifests")
+	frontendDir := flag.String("frontend-dir", "", "External frontend directory (default: frontend beside executable)")
 	flag.Parse()
 	if err := algorithmapi.LoadDirectory(*algorithmDir); err != nil {
 		return err
@@ -106,7 +107,7 @@ func Run() error {
 		return err
 	}
 	defer simulation.Close()
-	api := server.NewWithPresets(simulation, slog.Default(), selectedID, presets)
+	api := server.NewWithPresets(simulation, slog.Default(), selectedID, presets, *frontendDir)
 	defer api.Close()
 	handler := api.Handler()
 	if *desktop {

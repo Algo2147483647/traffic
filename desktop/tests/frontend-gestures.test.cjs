@@ -34,3 +34,54 @@ test('map gestures pan, zoom, select visible stations and detach completely', ()
   detach();
   assert.equal(listeners.size, 0);
 });
+
+test('Mac pinch uses responsive anchored zoom and two-finger scrolling pans', () => {
+  const listeners = new Map();
+  const state = { camera: { panX: 0, panY: 0, zoom: 1 } };
+  let zoom;
+  const canvas = {
+    addEventListener: (n, f) => listeners.set(n, f), removeEventListener() {},
+    getBoundingClientRect: () => ({left: 10, top: 20, height: 800}),
+    classList: {add() {}, remove() {}},
+  };
+  const {bindMapGestures} = load(path.resolve(__dirname, '../frontend/src/scene/interaction/mapGestures.ts'), {
+    navigator: {platform: 'MacIntel'}, require: () => ({scene: state}),
+  });
+  bindMapGestures(canvas, {draw() {}, zoomAt: (...args) => zoom = args});
+  const event = {clientX: 50, clientY: 60, deltaMode: 0, deltaX: 3, deltaY: -10, preventDefault() {}};
+  listeners.get('wheel')(event);
+  assert.equal(state.camera.panX, -3);
+  assert.equal(state.camera.panY, 10);
+  assert.equal(zoom, undefined);
+  listeners.get('wheel')({...event, ctrlKey: true});
+  assert.ok(Math.abs(zoom[0] - Math.exp(0.1)) < 1e-12);
+  assert.equal(zoom[1], 40);
+  assert.equal(zoom[2], 40);
+  listeners.get('gesturestart')({...event, scale: 1});
+  listeners.get('gesturechange')({...event, scale: 2});
+  assert.equal(zoom[0], 2);
+  listeners.get('wheel')({...event, ctrlKey: true});
+  assert.equal(zoom[0], 2);
+  listeners.get('gesturechange')({...event, scale: 3});
+  assert.equal(zoom[0], 1.5);
+  listeners.get('gestureend')(event);
+});
+
+test('renderer zoom crosses former limits and preserves its anchor', () => {
+  const fs = require('node:fs');
+  const source = fs.readFileSync(path.resolve(__dirname, '../frontend/src/scene/renderer/renderer.ts'), 'utf8');
+  const body = source.slice(source.indexOf('    if (!state.transform) return;', source.indexOf('  function zoomAt(')), source.indexOf('  function resetView()'));
+  const state = {transform: {baseScale: 2, baseOx: 10, baseOy: 20}, camera: {zoom: 1, panX: 0, panY: 0}};
+  const currentTransform = () => ({scale: 2 * state.camera.zoom, ox: 10 + state.camera.panX, oy: 20 + state.camera.panY});
+  const zoomAt = new Function('state', 'currentTransform', 'changed', 'draw', 'factor', 'x', 'y', body.slice(0, body.lastIndexOf('}')));
+  const apply = factor => zoomAt(state, currentTransform, () => {}, () => {}, factor, 110, 220);
+  apply(100);
+  assert.equal(state.camera.zoom, 100);
+  assert.equal(50 * currentTransform().scale + currentTransform().ox, 110);
+  apply(0.00001);
+  assert.ok(state.camera.zoom < 0.03);
+  assert.equal(100 * currentTransform().scale + currentTransform().oy, 220);
+  const before = {...state.camera};
+  apply(Infinity);
+  assert.deepEqual(state.camera, before);
+});

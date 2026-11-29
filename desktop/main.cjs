@@ -57,6 +57,7 @@ else {
     const platform = process.platform === 'darwin' ? 'mac' : process.platform === 'win32' ? 'win' : 'linux';
     backend = await startBackend({
       runtime: app.isPackaged ? path.join(process.resourcesPath, 'traffic-runtime') : path.join(__dirname, 'runtime', `${platform}-${process.arch}`),
+      frontend: app.isPackaged ? path.join(process.resourcesPath, 'frontend') : path.join(__dirname, 'frontend/dist'),
       configs: app.isPackaged ? path.join(process.resourcesPath, 'example') : path.join(__dirname, '../public/example'),
       onExit: fail
     });

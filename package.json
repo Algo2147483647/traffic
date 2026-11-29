@@ -17,7 +17,10 @@
     "frontend:types": "go run ./api/typegen",
     "frontend:check": "tsc -p desktop/frontend/tsconfig.json",
     "frontend:build": "npm run frontend:types && npm run frontend:check && vite build --config desktop/frontend/vite.config.ts",
-    "desktop:update": "npm --prefix desktop run pack"
+    "desktop:update": "npm run desktop:pack",
+    "frontend:update": "npm run frontend:build && node desktop/scripts/update-frontend.cjs",
+    "backend:update": "node desktop/scripts/update-backend.cjs",
+    "desktop:pack": "npm --prefix desktop run pack"
   },
   "dependencies": {
     "react": "19.2.6",

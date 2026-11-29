@@ -69,13 +69,16 @@ export function createRenderer(
     if (!state.transform) return;
     const old = currentTransform();
     const world = { x: (x - old.ox) / old.scale, y: (y - old.oy) / old.scale };
-    state.camera.zoom = Math.max(
-      0.03,
-      Math.min(64, state.camera.zoom * factor),
-    );
-    const scale = state.transform.baseScale * state.camera.zoom;
-    state.camera.panX = x - state.transform.baseOx - world.x * scale;
-    state.camera.panY = y - state.transform.baseOy - world.y * scale;
+    const zoom = state.camera.zoom * factor;
+    const scale = state.transform.baseScale * zoom;
+    const panX = x - state.transform.baseOx - world.x * scale;
+    const panY = y - state.transform.baseOy - world.y * scale;
+    // No user-facing limits; reject only unrepresentable values.
+    if (!(zoom > 0) || !(scale > 0) ||
+        ![zoom, scale, panX, panY].every(Number.isFinite)) return;
+    state.camera.zoom = zoom;
+    state.camera.panX = panX;
+    state.camera.panY = panY;
     changed();
     draw();
   }

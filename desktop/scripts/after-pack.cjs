@@ -17,4 +17,5 @@ module.exports = async context => {
     TRAFFIC_SHORTCUT: path.join(project, 'Traffic.lnk'), TRAFFIC_EXECUTABLE: executable } });
   if (result.error || result.status !== 0) throw result.error || new Error(result.stderr);
   fs.copyFileSync(path.join(context.appOutDir, 'resources/traffic-runtime/traffic.exe'), path.join(project, 'traffic.exe'));
+  require('./update-frontend.cjs');
 };

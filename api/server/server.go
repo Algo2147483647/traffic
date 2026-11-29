@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io/fs"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -52,17 +51,17 @@ type presetInfo struct {
 	DirectedWays  int    `json:"directed_ways"`
 }
 
-func New(simulation *sim.Simulation, logger *slog.Logger) *Server {
+func New(simulation *sim.Simulation, logger *slog.Logger, frontendDir ...string) *Server {
 	city := simulation.City()
 	return newServer(simulation, logger, "current", nil, []presetInfo{{
 		ID: "current", Name: city.Name, Description: city.Description,
 		Intersections: len(city.Intersections), DirectedWays: len(city.Ways),
-	}})
+	}}, frontendDir...)
 }
 
 // NewWithPresets exposes validated graphs as switchable map presets while one
 // Simulation instance continues to serve the existing stream connections.
-func NewWithPresets(simulation *sim.Simulation, logger *slog.Logger, current string, presets []Preset) *Server {
+func NewWithPresets(simulation *sim.Simulation, logger *slog.Logger, current string, presets []Preset, frontendDir ...string) *Server {
 	graphs := make(map[string]*model.Graph, len(presets))
 	infos := make([]presetInfo, 0, len(presets))
 	for _, preset := range presets {
@@ -79,15 +78,15 @@ func NewWithPresets(simulation *sim.Simulation, logger *slog.Logger, current str
 		})
 	}
 	if len(infos) == 0 {
-		return New(simulation, logger)
+		return New(simulation, logger, frontendDir...)
 	}
 	if _, ok := graphs[current]; !ok {
 		current = infos[0].ID
 	}
-	return newServer(simulation, logger, current, graphs, infos)
+	return newServer(simulation, logger, current, graphs, infos, frontendDir...)
 }
 
-func newServer(simulation *sim.Simulation, logger *slog.Logger, current string, presets map[string]*model.Graph, presetList []presetInfo) *Server {
+func newServer(simulation *sim.Simulation, logger *slog.Logger, current string, presets map[string]*model.Graph, presetList []presetInfo, frontendDir ...string) *Server {
 	if logger == nil {
 		logger = slog.Default()
 	}
@@ -171,11 +170,7 @@ func newServer(simulation *sim.Simulation, logger *slog.Logger, current string, 
 	mux.HandleFunc("GET /api/snapshot", server.snapshot)
 	mux.HandleFunc("GET /api/stream", server.stream)
 	mux.HandleFunc("POST /api/control", server.control)
-	static, err := fs.Sub(webFiles, "dist")
-	if err != nil {
-		panic(err)
-	}
-	mux.Handle("/", http.FileServer(http.FS(static)))
+	mux.Handle("/", frontend.Handler(webFiles, frontendDir...))
 	server.handler = server.withMiddleware(mux)
 	return server
 }

@@ -17,6 +17,8 @@ export function bindMapGestures(
     }
   >();
   let moved = 0;
+  const isMac = typeof navigator !== "undefined" && /Mac/.test(navigator.platform);
+  let gestureScale: number | null = null;
   const cleanup: Array<() => void> = [];
   const on = (
     name: string,
@@ -34,13 +36,40 @@ export function bindMapGestures(
     "wheel",
     (event) => {
       event.preventDefault();
+      if (gestureScale !== null) return;
       const p = canvasPoint(event);
-      zoomAt(Math.exp(-event.deltaY * 0.0015), p.x, p.y);
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2
+        ? canvas.getBoundingClientRect().height : 1;
+      if (isMac && !event.ctrlKey && event.deltaMode === 0) {
+        state.camera.panX -= event.deltaX * unit;
+        state.camera.panY -= event.deltaY * unit;
+        draw();
+      } else {
+        zoomAt(Math.exp(-event.deltaY * unit * (event.ctrlKey ? 0.01 : 0.0015)), p.x, p.y);
+      }
     },
     { passive: false },
   );
+  // Safari reports cumulative scales; Chromium reports ctrl-wheel.
+  on("gesturestart", (event) => {
+    event.preventDefault();
+    gestureScale = event.scale > 0 ? event.scale : 1;
+    moved = 5;
+  }, { passive: false });
+  on("gesturechange", (event) => {
+    event.preventDefault();
+    if (gestureScale === null || !(event.scale > 0)) return;
+    const p = canvasPoint(event);
+    zoomAt(event.scale / gestureScale, p.x, p.y);
+    gestureScale = event.scale;
+  }, { passive: false });
+  on("gestureend", (event) => {
+    event.preventDefault();
+    gestureScale = null;
+  }, { passive: false });
   on("pointerdown", (event) => {
-    moved=0;
+    if (!pointers.size) moved = 0;
+    else moved = 5;
     if (event.isTrusted) canvas.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId, canvasPoint(event));
     canvas.classList.add("is-panning");
@@ -57,6 +86,7 @@ export function bindMapGestures(
       state.camera.panY += next.y - old.y;
       draw();
     } else if (pointers.size === 2) {
+      moved = 5;
       const oldPoints = [...before.values()],
         newPoints = [...pointers.values()];
       const oldDistance = Math.hypot(
@@ -86,6 +116,7 @@ export function bindMapGestures(
   }
   on("pointerup", endPointer);
   on("pointercancel", endPointer);
+  on("lostpointercapture", endPointer);
   on("click", (event) => {
     if (!state.snapshot || !state.transform) return;
     if(moved>4){moved=0;return;}

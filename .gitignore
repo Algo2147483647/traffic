@@ -56,3 +56,6 @@ __pycache__/
 
 # Compiled React frontend (rebuilt before embedding)
 /desktop/frontend/dist/
+
+# External frontend beside root executable
+/frontend/
