@@ -8,10 +8,10 @@ test('duplicate city observations retain camera and stale runs cannot replace th
 
 test('view changes preserve the world and radio history deduplicates paused samples',()=>{
  const s=load(path.resolve(__dirname,'../../desktop/frontend/src/state/store.ts'),{require:()=>({useSyncExternalStore(){}}),localStorage:{getItem:()=>null},performance:{now:()=>1}});
- const snapshot={kernel:{run:1,topology:1,world:1},tick:1,mode:'traffic',communications:{time_us:1000000,connected:2,outage:1,terminals:[]}};
+ const snapshot={kernel:{run:1,topology:1,world:1},tick:1,mode:'traffic',communications:{time_s:1.0,connected:2,outage:1,terminals:[]}};
  s.receiveSnapshot(snapshot);s.receiveSnapshot(snapshot);assert.equal(s.radioHistory.length,1);
  for(const v of ['all','traffic','communications']){s.setMapView(v);assert.equal(s.scene.snapshot,snapshot);assert.equal(s.radioHistory.length,1)}
- s.receiveSnapshot({...snapshot,kernel:{run:2,topology:1,world:1},communications:{...snapshot.communications,time_us:0}});assert.equal(s.radioHistory.length,1);assert.equal(s.radioHistory[0].time,0);
+ s.receiveSnapshot({...snapshot,kernel:{run:2,topology:1,world:1},communications:{...snapshot.communications,time_s:0.0}});assert.equal(s.radioHistory.length,1);assert.equal(s.radioHistory[0].time,0);
 });
 
 test('manual collapse survives selection, view changes and world updates',()=>{

@@ -38,7 +38,7 @@ Put a manifest and code in `experiments` before starting the backend:
   "contract_version": 1,
   "command": ["python", "route.py"],
   "working_directory": ".",
-  "wall_timeout_ms": 1500
+  "wall_timeout_s": 1.5
 }
 ```
 

@@ -21,7 +21,7 @@ func RegisterProcess(m Manifest) error {
 		if err != nil {
 			return out, err
 		}
-		raw, err := executor.Run(ctx, executor.Process{Command: command, Directory: m.Directory, Timeout: time.Duration(m.Timeout) * time.Millisecond, OutputLimit: 4 << 20}, b)
+		raw, err := executor.Run(ctx, executor.Process{Command: command, Directory: m.Directory, Timeout: time.Duration(m.Timeout * float64(time.Second)), OutputLimit: 4 << 20}, b)
 		if err != nil {
 			return out, err
 		}

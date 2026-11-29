@@ -78,7 +78,7 @@ func registerAlgorithmHelper(t *testing.T, cap, mode string) string {
 	if mode == "timeout" {
 		timeout = 50
 	}
-	err := algorithmapi.RegisterProcess(algorithmapi.Manifest{ID: id, Capability: cap, AlgorithmVersion: "test", ContractVersion: 1, Command: []string{os.Args[0], "-test.run=^TestAlgorithmWorkerHelper$", "--", "worker:" + mode}, Timeout: timeout})
+	err := algorithmapi.RegisterProcess(algorithmapi.Manifest{ID: id, Capability: cap, AlgorithmVersion: "test", ContractVersion: 1, Command: []string{os.Args[0], "-test.run=^TestAlgorithmWorkerHelper$", "--", "worker:" + mode}, Timeout: float64(timeout) / 1000})
 	if err != nil {
 		t.Fatal(err)
 	}

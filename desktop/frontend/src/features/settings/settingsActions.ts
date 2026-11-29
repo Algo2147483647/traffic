@@ -134,11 +134,11 @@ export async function settingsAction(id: string, d: Draft) {
           line_positions: Object.fromEntries(
             scene.snapshot.metro.lines.map((l) => [
               String(l.id),
-              {...l.track[0],z:number(d, `metro-height-${l.id}`)},
+              [l.track[0].x,l.track[0].y,number(d, `metro-height-${l.id}`)],
             ]),
           ),
           cars: number(d, "metro-cars"),
-          max_speed_kmh: number(d, "metro-speed"),
+          max_speed: number(d, "metro-speed"),
           enabled: !!d["metro-enabled"],
           headway_s: number(d, "metro-headway"),
           passengers_per_minute: number(d, "metro-demand"),

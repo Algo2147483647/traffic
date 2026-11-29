@@ -20,17 +20,17 @@ type Sector struct {
 type Site struct {
 	ID             string   `json:"id"`
 	Name           string   `json:"name"`
-	Position       Position `json:"position_m"` // Ground/roof reference, not antenna height.
-	MastHeight     float64  `json:"mast_height_m"`
-	CoverageRadius float64  `json:"coverage_radius_m"` // Nominal horizontal service limit, not a guarantee of received power.
+	Position       Position `json:"position" legacy:"position_m,1"` // Ground/roof reference, not antenna height.
+	MastHeight     float64  `json:"mast_height" legacy:"mast_height_m,1"`
+	CoverageRadius float64  `json:"coverage_radius" legacy:"coverage_radius_m,1"` // Nominal horizontal service limit, not a guarantee of received power.
 	Sectors        []Sector `json:"sectors"`
 }
 type Profile struct {
 	Model             string  `json:"model"`
 	Version           string  `json:"version"`
-	ReferenceDistance float64 `json:"reference_distance_m"`
+	ReferenceDistance float64 `json:"reference_distance" legacy:"reference_distance_m,1"`
 	PathLossExponent  float64 `json:"path_loss_exponent"`
-	ReceiverHeight    float64 `json:"receiver_height_m"`
+	ReceiverHeight    float64 `json:"receiver_height" legacy:"receiver_height_m,1"`
 	ReceiverGain      float64 `json:"receiver_gain_db"`
 	VehicleLoss       float64 `json:"vehicle_penetration_loss_db"`
 	Sensitivity       float64 `json:"receiver_sensitivity_w"`
@@ -39,12 +39,12 @@ type Profile struct {
 }
 type Deployment struct {
 	Pattern string   `json:"pattern"`
-	Radius  float64  `json:"radius_m"`
-	Origin  Position `json:"origin_m"`
-	MinX    float64  `json:"min_x_m"`
-	MinY    float64  `json:"min_y_m"`
-	MaxX    float64  `json:"max_x_m"`
-	MaxY    float64  `json:"max_y_m"`
+	Radius  float64  `json:"radius" legacy:"radius_m,1"`
+	Origin  Position `json:"origin" legacy:"origin_m,1"`
+	MinX    float64  `json:"min_x" legacy:"min_x_m,1"`
+	MinY    float64  `json:"min_y" legacy:"min_y_m,1"`
+	MaxX    float64  `json:"max_x" legacy:"max_x_m,1"`
+	MaxY    float64  `json:"max_y" legacy:"max_y_m,1"`
 }
 type Traffic struct {
 	Interval      float64 `json:"interval_s"`

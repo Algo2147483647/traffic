@@ -86,7 +86,7 @@ func TestFairBandwidthQueueAccountingAndReadPurity(t *testing.T) {
 		}
 	}
 	r.Advance(foundation.Stamp{Run: 1}, .3, nil)
-	if !r.view.Conserved || v.TimeUS != 200000 {
+	if !r.view.Conserved || v.Time != 0.2 {
 		t.Fatal("retirement or published-view mutation")
 	}
 	if New(l).Snapshot(foundation.Stamp{Run: 2}, 0, poses).Delivered != 0 {

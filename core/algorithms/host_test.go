@@ -7,7 +7,7 @@ import (
 
 func TestNativeCapabilityUsesDetachedStandardContract(t *testing.T) {
 	id := "test.native"
-	m := Manifest{ID: id, Capability: "route", AlgorithmVersion: "1", ContractVersion: 1, Timeout: 100}
+	m := Manifest{ID: id, Capability: "route", AlgorithmVersion: "1", ContractVersion: 1, Timeout: 0.1}
 	if err := RegisterNative(m, func(ctx context.Context, in Request) (Response, error) {
 		in.Parameters["x"] = 2
 		return Response{Version: in.Version, Algorithm: in.Algorithm, AlgorithmVersion: in.AlgorithmVersion, Capability: in.Capability, Stamp: in.Stamp, Request: in.Request, Tick: in.Tick, Payload: in.Payload}, nil

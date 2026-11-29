@@ -23,7 +23,7 @@ type Candidate struct {
 	VehicleID int     `json:"vehicle_id"`
 	OrderID   int     `json:"order_id"`
 	ETA       float64 `json:"pickup_eta_s"`
-	Distance  float64 `json:"pickup_distance_m"`
+	Distance  float64 `json:"pickup_distance" legacy:"pickup_distance_m,1"`
 }
 type Input struct {
 	Version    int                `json:"contract_version"`

@@ -21,7 +21,7 @@ func simulationGraph(t *testing.T) *model.Graph {
 	t.Helper()
 	graph, err := roadcompile.BuildGraph(model.CityConfig{
 		Name: "Queue City", Bounds: config.Bounds{MaxX: 120, MaxY: 80},
-		Simulation: config.SimulationConfig{People: 4, TickMS: 50, WalkSpeed: 10, DriveSpeed: 20, SafeGap: 10, VehicleSize: 4, Seed: 1},
+		Simulation: config.SimulationConfig{People: 4, TickInterval: 0.05, WalkSpeed: 10, DriveSpeed: 20, SafeGap: 10, VehicleSize: 4, Seed: 1},
 		Intersections: junction.IntersectionConfigs{
 			"A": {Position: maths.Vec3{X: 10, Y: 40}},
 			"B": {Position: maths.Vec3{X: 110, Y: 40}},
@@ -41,7 +41,7 @@ func multiLaneGraph(t *testing.T) *model.Graph {
 	t.Helper()
 	graph, err := roadcompile.BuildGraph(model.CityConfig{
 		Name: "Lane Change City", Bounds: config.Bounds{MaxX: 700, MaxY: 400},
-		Simulation: config.SimulationConfig{People: 1, TickMS: 50, WalkSpeed: 10, DriveSpeed: 20, SafeGap: 10, VehicleSize: 4, Intersection: 22, Seed: 2},
+		Simulation: config.SimulationConfig{People: 1, TickInterval: 0.05, WalkSpeed: 10, DriveSpeed: 20, SafeGap: 10, VehicleSize: 4, Intersection: 22, Seed: 2},
 		Intersections: junction.IntersectionConfigs{
 			"A": {Position: maths.Vec3{X: 20, Y: 200}},
 			"B": {Position: maths.Vec3{X: 620, Y: 200}},

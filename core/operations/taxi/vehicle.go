@@ -11,8 +11,8 @@ type Vehicle struct {
 	Completed                                int     `json:"completed"`
 	Income                                   float64 `json:"income"`
 	Occupied                                 float64 `json:"occupied_s"`
-	EmptyDistance                            float64 `json:"empty_distance_m"`
-	OccupiedDistance                         float64 `json:"occupied_distance_m"`
+	EmptyDistance                            float64 `json:"empty_distance" legacy:"empty_distance_m,1"`
+	OccupiedDistance                         float64 `json:"occupied_distance" legacy:"occupied_distance_m,1"`
 	tripDistanceStart, idleSince, dwellUntil float64
 }
 

@@ -1,7 +1,8 @@
 package road
 
 import (
-	"encoding/json"
+	protocol "traffic/api/protocol"
+
 	"fmt"
 	"os"
 	"path/filepath"
@@ -25,7 +26,7 @@ func LoadConfigWithReader(path string, readFile func(string) ([]byte, error)) (C
 	simulationPath := filepath.Join(filepath.Dir(path), "simulation.json")
 	data, err = readFile(simulationPath)
 	if err == nil {
-		if err := json.Unmarshal(data, &doc.Simulation); err != nil {
+		if err := protocol.DecodeBytes(data, &doc.Simulation); err != nil {
 			return CityConfig{}, fmt.Errorf("decode %s: %w", simulationPath, err)
 		}
 	} else if !os.IsNotExist(err) {

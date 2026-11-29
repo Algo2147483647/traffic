@@ -45,8 +45,8 @@ func ApplySimulationDefaults(cfg *SimulationConfig) {
 	if cfg.MaxPeople < cfg.People {
 		cfg.MaxPeople = cfg.People
 	}
-	if cfg.TickMS <= 0 {
-		cfg.TickMS = 50
+	if cfg.TickInterval <= 0 {
+		cfg.TickInterval = 0.05
 	}
 	if cfg.WalkSpeed <= 0 {
 		cfg.WalkSpeed = 1.4

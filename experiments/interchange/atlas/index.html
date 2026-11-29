@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Interchange Atlas · Map3</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font:
+        16px/1.5 "Latin Modern Roman",
+        "STIX Two Text",
+        Cambria,
+        "Songti SC",
+        SimSun,
+        serif;
+      color: #171717;
+      background: white;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+    }
+    main {
+      display: grid;
+      grid-template-columns: clamp(
+          0px,
+          var(--sidebar-width, 36vw),
+          calc(100% - 19px)
+        ) 18px minmax(0, 1fr);
+      height: 100dvh;
+    }
+    aside {
+      overflow: auto;
+      padding: 22px;
+      border-right: 1px solid #ccc;
+    }
+    section {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 20px;
+    }
+    h2 {
+      font-size: 1.13rem;
+      margin: 1.2em 0 0.45em;
+    }
+    p {
+      margin: 0.45em 0;
+    }
+    small,
+    #service,
+    #status {
+      font-size: 0.85rem;
+      color: #444;
+    }
+    select,
+    button,
+    input {
+      font: inherit;
+      color: inherit;
+      background: white;
+      border: 1px solid #999;
+      padding: 0.25em 0.5em;
+    }
+    button,
+    select,
+    summary {
+      cursor: pointer;
+    }
+    select {
+      width: 100%;
+    }
+    label {
+      display: block;
+      margin: 0.5em 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 1.8px solid;
+      border-bottom: 1.8px solid;
+      font-size: 0.9rem;
+      font-variant-numeric: tabular-nums;
+    }
+    th,
+    td {
+      text-align: left;
+      vertical-align: top;
+      padding: 0.35em 0.45em;
+      overflow-wrap: anywhere;
+    }
+    thead th {
+      border-bottom: 1px solid;
+    }
+    code,
+    pre {
+      font:
+        0.8rem/1.5 Consolas,
+        monospace;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    details {
+      margin: 0.8em 0;
+    }
+    .ports td:not(:first-child),
+    .ports th:not(:first-child) {
+      text-align: right;
+      white-space: nowrap;
+    }
+    .tools {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 0.65em 0;
+    }
+    svg {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      background: #fff;
+      touch-action: none;
+    }
+    path {
+      cursor: pointer;
+      vector-effect: non-scaling-stroke;
+    }
+    path:hover {
+      stroke-width: 4;
+    }
+    .legend {
+      display: flex;
+      gap: 1em;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+    }
+    .arc {
+      color: #a34808;
+    }
+    .bezier {
+      color: #245789;
+    }
+    .line {
+      color: #505961;
+    }
+    #detail {
+      max-height: 30vh;
+      overflow: auto;
+    }
+    #status {
+      margin: 0.45em 0;
+    }
+    #ways button {
+      display: block;
+      overflow-wrap: anywhere;
+      margin: 0.3em 0;
+    }
+    aside {
+      min-width: 0;
+      padding-inline: min(1.25vw, 22px);
+    }
+    main[data-collapsed] {
+      grid-template-columns: 0 18px minmax(0, 1fr);
+    }
+    main[data-collapsed] aside {
+      visibility: hidden;
+      padding: 0;
+      border: 0;
+    }
+    section {
+      padding-inline: min(1vw, 20px);
+      overflow: hidden;
+    }
+    .sidebar-rail {
+      position: relative;
+      background: white;
+    }
+    #splitter {
+      height: 100%;
+      cursor: col-resize;
+      touch-action: none;
+      border-inline: 1px solid #ddd;
+    }
+    #splitter:hover,
+    #splitter:focus-visible {
+      background: #eee;
+    }
+    #toggle-sidebar {
+      position: absolute;
+      top: 8px;
+      inset-inline: 0;
+      padding: 3px 0;
+      width: 100%;
+      line-height: 1;
+    }
+    .protocol {
+      table-layout: fixed;
+    }
+    .protocol th:first-child {
+      width: 32%;
+    }
+    .protocol th:nth-child(2) {
+      width: 25%;
+    }
+    .protocol input,
+    .protocol textarea {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      font: inherit;
+      border: 1px solid #aaa;
+      background: white;
+      padding: 3px;
+    }
+    .protocol textarea {
+      resize: vertical;
+      font:
+        12px/1.4 Consolas,
+        monospace;
+    }
+    .fold {
+      color: inherit;
+      background: none;
+      border: 0;
+      padding: 0;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+    section {
+      position: relative;
+    }
+    #port-info:not(:empty) {
+      position: absolute;
+      top: 0.7rem;
+      right: 1rem;
+      background: white;
+      border: 1px solid #aaa;
+      padding: 0.35rem 0.6rem;
+      max-width: 92%;
+      font-size: 0.83rem;
+    }
+    #port-info label {
+      display: inline-block;
+      margin: 0.15rem 0.3rem 0.15rem 0;
+    }
+    #port-info input {
+      width: 5em;
+    }
+  </style>
+  <main>
+    <aside id="sidebar">
+      <label for="facility">Interchange</label
+      ><select id="facility"></select>
+      <h2>Input contract</h2>
+      <table class="protocol">
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>Current value</th>
+          </tr>
+        </thead>
+        <tbody id="inputs"></tbody>
+      </table>
+      <label for="geometry-mode">Map editing</label>
+      <select id="geometry-mode">
+        <option value="frame">Center, heading and rotation</option>
+        <option value="dimensions">Distances, widths and minimum radius</option>
+        <option value="ports">Port headings, lanes and shared terminals</option>
+        <option value="boundary">Boundary road control points</option>
+        <option value="elevation">Elevation, clearance and grade</option>
+        <option value="none">Network and ports only</option>
+      </select>
+      <div id="service"></div>
+      <div class="tools">
+        <button id="reset-ports">Reset inputs</button
+        ><button id="export-ports">Export ports</button
+        ><button id="fit">Fit to view</button>
+      </div>
+      <label><input type="checkbox" id="labels" /> Show road names</label>
+      <details>
+        <summary>Geometry and layout</summary>
+        <div id="summary"></div>
+        <div id="params"></div>
+      </details>
+      <details>
+        <summary>Roads with arcs</summary>
+        <div id="ways"></div>
+      </details>
+      <h2>Output contract</h2>
+      <table class="protocol">
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>Returned value</th>
+          </tr>
+        </thead>
+        <tbody id="outputs"></tbody>
+      </table>
+    </aside>
+    <div class="sidebar-rail">
+      <div
+        id="splitter"
+        role="separator"
+        tabindex="0"
+        aria-label="Sidebar width"
+        aria-controls="sidebar"
+        aria-orientation="vertical"
+      ></div>
+      <button
+        id="toggle-sidebar"
+        aria-controls="sidebar"
+        aria-expanded="true"
+        aria-label="Collapse sidebar"
+      >
+        ‹
+      </button>
+    </div>
+    <section>
+      <svg id="map" aria-label="Generated network" preserveAspectRatio="none"></svg>
+      <div id="port-info"></div>
+      <div class="legend">
+        <span class="arc">━ Circular arc / Affine conic arc</span
+        ><span class="bezier">━ Bézier curve</span><span class="line">━ Line</span
+        ><span>● Segment endpoint</span>
+      </div>
+      <div id="status" role="status">Ready</div>
+      <div id="detail"></div>
+    </section>
+  </main>
+  <script src="sidebar.js"></script>
+  <script src="data.js"></script>
+  <script src="protocol.js"></script>
+  <script src="geometry.js"></script>
+  <script src="atlas.js"></script>
+</html>

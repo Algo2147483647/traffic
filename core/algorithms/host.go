@@ -91,7 +91,7 @@ func Invoke(parent context.Context, in Request) (Response, error) {
 	var r Response
 	if capability != nil {
 		detached := clone.Value(in)
-		ctx, cancel := context.WithTimeout(parent, time.Duration(m.Timeout)*time.Millisecond)
+		ctx, cancel := context.WithTimeout(parent, time.Duration(m.Timeout*float64(time.Second)))
 		defer cancel()
 		if e = ctx.Err(); e != nil {
 			return r, e

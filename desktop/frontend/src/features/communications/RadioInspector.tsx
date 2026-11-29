@@ -25,24 +25,24 @@ export function RadioInspector() {
       <p className="radio-note">
         {v.model} v{v.model_version} · fluid downlink
         <br />
-        Sample {(v.time_us / 1e6).toFixed(2)} s · run {v.stamp.run}
+        Sample {(v.time_s).toFixed(2)} s · run {v.stamp.run}
       </p>
       <dl className="person-facts">
         <div>
           <dt>Ground / mast / antenna</dt>
           <dd>
-            {site.position_m.z} / {site.mast_height_m} /{" "}
-            {site.position_m.z + site.mast_height_m} m
+            {site.position.z} / {site.mast_height} /{" "}
+            {site.position.z + site.mast_height} m
           </dd>
         </div>
         <div>
           <dt>Coverage radius</dt>
-          <dd>{site.coverage_radius_m} m</dd>
+          <dd>{site.coverage_radius} m</dd>
         </div>
         <div>
           <dt>Position</dt>
           <dd>
-            {site.position_m.x.toFixed(1)}, {site.position_m.y.toFixed(1)} m
+            {site.position.x.toFixed(1)}, {site.position.y.toFixed(1)} m
           </dd>
         </div>
       </dl>
@@ -96,8 +96,8 @@ export function RadioInspector() {
           <p id="radio-terminal-status">
             {ue.status} · {ue.kind}
             <br />
-            Antenna {ue.position_m.x.toFixed(1)}, {ue.position_m.y.toFixed(1)},{" "}
-            {ue.position_m.z.toFixed(1)} m<br />
+            Antenna {ue.position.x.toFixed(1)}, {ue.position.y.toFixed(1)},{" "}
+            {ue.position.z.toFixed(1)} m<br />
             {ue.speed_mps.toFixed(1)} m/s
             {ue.carrier && (
               <>
@@ -132,7 +132,7 @@ export function RadioInspector() {
                     }
                   >
                     <td>{l.cell_id}</td>
-                    <td>{l.distance_m.toFixed(0)}</td>
+                    <td>{l.distance.toFixed(0)}</td>
                     <td>{dbm(l.received_power_w)}</td>
                     <td>{l.snr_db.toFixed(1)}</td>
                   </tr>

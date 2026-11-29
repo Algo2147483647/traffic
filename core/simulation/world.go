@@ -115,7 +115,7 @@ func (w *Simulation) wakeExecution() {
 
 // Preview blocks the driver itself: no periodic Tick/command/snapshot work.
 func (w *Simulation) Run(ctx context.Context) {
-	dt := time.Duration(w.City().Simulation.TickMS) * time.Millisecond
+	dt := time.Duration(w.City().Simulation.TickInterval * float64(time.Second))
 	timer := time.NewTicker(dt)
 	defer timer.Stop()
 	for {

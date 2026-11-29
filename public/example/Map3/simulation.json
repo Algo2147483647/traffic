@@ -2,7 +2,7 @@
   "people": 320,
   "spawn_rate_per_second": 0,
   "max_people": 1000,
-  "tick_ms": 50,
+  "tick_s": 0.05,
   "walk_speed": 1.4,
   "drive_speed": 26.38888889,
   "safe_gap": 2.5,

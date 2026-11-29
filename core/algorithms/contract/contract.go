@@ -5,12 +5,12 @@ import (
 )
 
 type Manifest struct {
-	ID               string `json:"id"`
-	Name             string `json:"name"`
-	Capability       string `json:"capability"`
-	AlgorithmVersion string `json:"algorithm_version"`
-	ContractVersion  int    `json:"contract_version"`
-	Timeout          int    `json:"wall_timeout_ms"`
+	ID               string  `json:"id"`
+	Name             string  `json:"name"`
+	Capability       string  `json:"capability"`
+	AlgorithmVersion string  `json:"algorithm_version"`
+	ContractVersion  int     `json:"contract_version"`
+	Timeout          float64 `json:"wall_timeout_s" legacy:"wall_timeout_ms,1000"`
 }
 type Request struct {
 	Version          int                `json:"contract_version"`

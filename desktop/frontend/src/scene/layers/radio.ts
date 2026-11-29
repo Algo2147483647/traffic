@@ -29,9 +29,9 @@ export function drawRadio(
   const peak = state.radioHeat === "utilization" ? 1 : Math.max(1, ...counts.values());
   for (const site of layout.sites) {
     const n = counts.get(site.id) || 0;
-    if (!n || !visible(site.position_m.z + site.mast_height_m)) continue;
-    const p = screen(site.position_m),
-      r = Math.max(2, site.coverage_radius_m * scale),
+    if (!n || !visible(site.position.z + site.mast_height)) continue;
+    const p = screen(site.position),
+      r = Math.max(2, site.coverage_radius * scale),
       fraction = n / peak;
     const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
     const hue = 210 - 180 * fraction;
@@ -43,16 +43,16 @@ export function drawRadio(
   }
   const sites = new Map(layout.sites.map((s) => [s.id, s]));
   for (const u of view?.terminals || []) {
-    if (!visible(u.position_m.z)) continue;
-    const p = screen(u.position_m);
+    if (!visible(u.position.z)) continue;
+    const p = screen(u.position);
     const link = u.neighbours.find((l) => l.cell_id === u.serving_cell),
       site = link && sites.get(link.site_id);
     if (
       u.status === "connected" &&
       site &&
-      visible(site.position_m.z + site.mast_height_m)
+      visible(site.position.z + site.mast_height)
     ) {
-      const target = screen(site.position_m);
+      const target = screen(site.position);
       ctx.strokeStyle = "rgba(125,204,231,.5)";
       ctx.lineWidth = 0.8;
       ctx.beginPath();
@@ -71,8 +71,8 @@ export function drawRadio(
     ctx.fill();
   }
   for (const site of layout.sites) {
-    if (!visible(site.position_m.z + site.mast_height_m)) continue;
-    const p = screen(site.position_m),
+    if (!visible(site.position.z + site.mast_height)) continue;
+    const p = screen(site.position),
       selected =
         state.selected?.type === "radio-site" && state.selected.id === site.id;
     ctx.strokeStyle = selected ? "#f0cb60" : "#7bc9e3";
@@ -95,12 +95,12 @@ export function drawRadio(
       ctx.fillText(site.id, p.x + size + 3, p.y - size);
   }
   const terminal = view?.terminals.find((u) => u.id === state.radioTerminal);
-  if (terminal && visible(terminal.position_m.z)) {
-    const p = screen(terminal.position_m);
+  if (terminal && visible(terminal.position.z)) {
+    const p = screen(terminal.position);
     for (const link of terminal.neighbours) {
       const site = layout.sites.find((s) => s.id === link.site_id);
-      if (!site || !visible(site.position_m.z + site.mast_height_m)) continue;
-      const target = screen(site.position_m),
+      if (!site || !visible(site.position.z + site.mast_height)) continue;
+      const target = screen(site.position),
         serving = link.cell_id === terminal.serving_cell;
       ctx.strokeStyle = serving ? "#c8f26b" : "#7097ab";
       ctx.lineWidth = serving ? 2 : 1;

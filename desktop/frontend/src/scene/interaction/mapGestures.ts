@@ -128,10 +128,10 @@ export function bindMapGestures(
     if (state.showRadio && state.mapView !== "traffic" && state.mapView !== "preview") {
       const site = state.city.communications?.sites.find(
         (s) =>
-          levelVisible(s.position_m.z + s.mast_height_m) &&
+          levelVisible(s.position.z + s.mast_height) &&
           Math.hypot(
-            screen(s.position_m).x - click.x,
-            screen(s.position_m).y - click.y,
+            screen(s.position).x - click.x,
+            screen(s.position).y - click.y,
           ) <
             Math.max(
               4,

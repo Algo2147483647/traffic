@@ -38,7 +38,7 @@ func buildLayout() func(context.Context, layoutInput) (contract.Result, error) {
 		if err := ctx.Err(); err != nil {
 			return contract.Result{}, err
 		}
-		required := []string{"portal_m", "carriageway_offset_m", "lane_width_m", "speed_limit_kmh"}
+		required := []string{"portal", "carriageway_offset", "lane_width", "speed_limit"}
 		switch in.Type {
 		case "cloverleaf":
 			if err := validateCloverleaf(in.Parameters); err != nil {
@@ -51,9 +51,9 @@ func buildLayout() func(context.Context, layoutInput) (contract.Result, error) {
 			}
 			required = nil
 		case "stack":
-			required = append(required, "turn_station_m", "right_station_m", "sample_spacing_m", "deck_spacing_m")
+			required = append(required, "turn_station", "right_station", "sample_spacing", "deck_spacing")
 		case "diamond":
-			required = append(required, "split_m", "terminal_offset_m", "deck_height_m")
+			required = append(required, "split", "terminal_offset", "deck_height")
 		default:
 			return contract.Result{}, fmt.Errorf("unsupported interchange type %q", in.Type)
 		}
@@ -63,13 +63,13 @@ func buildLayout() func(context.Context, layoutInput) (contract.Result, error) {
 				return contract.Result{}, fmt.Errorf("invalid %s", k)
 			}
 		}
-		if in.Type == "stack" && (in.Parameters["portal_m"] <= in.Parameters["right_station_m"] || in.Parameters["portal_m"] <= in.Parameters["turn_station_m"]) {
+		if in.Type == "stack" && (in.Parameters["portal"] <= in.Parameters["right_station"] || in.Parameters["portal"] <= in.Parameters["turn_station"]) {
 			return contract.Result{}, fmt.Errorf("turn stations must be inside portal")
 		}
-		if in.Type == "diamond" && (in.Parameters["portal_m"] <= in.Parameters["split_m"] || math.Abs(in.Direction.Length()-1) > 1e-8) {
+		if in.Type == "diamond" && (in.Parameters["portal"] <= in.Parameters["split"] || math.Abs(in.Direction.Length()-1) > 1e-8) {
 			return contract.Result{}, fmt.Errorf("invalid diamond boundary")
 		}
-		if in.Type == "stack" && in.Parameters["portal_m"]/in.Parameters["sample_spacing_m"] > 10000 {
+		if in.Type == "stack" && in.Parameters["portal"]/in.Parameters["sample_spacing"] > 10000 {
 			return contract.Result{}, fmt.Errorf("sampling budget exceeded")
 		}
 		// Build local elevations then translate the entire capability, including ports.
@@ -110,6 +110,10 @@ func buildLayout() func(context.Context, layoutInput) (contract.Result, error) {
 		}
 		for i := range b.out.Ways {
 			for j := range b.out.Ways[i].Alignment {
+				if e := b.out.Ways[i].Alignment[j].ArcElevation; e != nil {
+					e.Start += zOrigin
+					e.End += zOrigin
+				}
 				for k := range b.out.Ways[i].Alignment[j].Controls {
 					b.out.Ways[i].Alignment[j].Controls[k].Z += zOrigin
 				}
@@ -138,11 +142,11 @@ func (b *builder) node(id string, p maths.Vec3, z float64, flow bool) string {
 func (b *builder) way(a, c string, lanes int, role string) string {
 	id := a + "__" + c
 	no := false
-	speed := b.in.Parameters["speed_limit_kmh"] / 3.6
+	speed := b.in.Parameters["speed_limit"]
 	if role != "mainline" {
 		speed = 40 / 3.6
 	}
-	w := road.WayConfig{WayAttributes: road.WayAttributes{Name: a + " to " + c, From: a, To: c, Lanes: lanes, LaneWidth: b.in.Parameters["lane_width_m"], SpeedLimit: speed}, ID: id, Role: role, Geometry: "sampled", TripAccess: &no}
+	w := road.WayConfig{WayAttributes: road.WayAttributes{Name: a + " to " + c, From: a, To: c, Lanes: lanes, LaneWidth: b.in.Parameters["lane_width"], SpeedLimit: speed}, ID: id, Role: role, Geometry: "sampled", TripAccess: &no}
 	b.out.Ways = append(b.out.Ways, w)
 	return id
 }
@@ -157,7 +161,7 @@ func (b *builder) stack() {
 	if lanes == 0 {
 		lanes = 4
 	}
-	portal, s, right, o, deck := p["portal_m"], p["turn_station_m"], p["right_station_m"], p["carriageway_offset_m"], p["deck_spacing_m"]
+	portal, s, right, o, deck := p["portal"], p["turn_station"], p["right_station"], p["carriageway_offset"], p["deck_spacing"]
 	b.spatialDirections = map[string][2]maths.Vec3{}
 	dirs := [][2]string{}
 	for k := 0; k < 4; k++ {
@@ -168,7 +172,7 @@ func (b *builder) stack() {
 		a, c := n("in", -portal, o, deck), n("out", portal, o, deck)
 		h := deck * float64(1+k%2)
 		u, w := n("through_in", -s, o, h), n("through_out", s, o, h)
-		split := p["split_station_m"]
+		split := p["split_station"]
 		if split == 0 {
 			split = portal
 		}
@@ -216,7 +220,7 @@ func (b *builder) diamond() error {
 	if lanes < 1 {
 		return fmt.Errorf("diamond requires a positive mainline lane count")
 	}
-	end, split, offset, terminal, height := p["portal_m"], p["split_m"], p["carriageway_offset_m"], p["terminal_offset_m"], p["deck_height_m"]
+	end, split, offset, terminal, height := p["portal"], p["split"], p["carriageway_offset"], p["terminal_offset"], p["deck_height"]
 	xy := func(u, w float64) maths.Vec3 {
 		d := b.in.Direction
 		return b.in.Center.XY().Add(v(d.X*u-d.Y*w, d.Y*u+d.X*w))

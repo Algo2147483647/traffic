@@ -306,16 +306,16 @@ func (s *Simulation) replaceGraphLocked(graph *model.Graph) {
 
 func (s *Simulation) Run(ctx context.Context) {
 	s.mu.RLock()
-	tickMS := s.graph.Simulation.TickMS
+	tickInterval := s.graph.Simulation.TickInterval
 	s.mu.RUnlock()
-	ticker := time.NewTicker(time.Duration(tickMS) * time.Millisecond)
+	ticker := time.NewTicker(time.Duration(tickInterval * float64(time.Second)))
 	defer ticker.Stop()
 	for {
 		select {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			s.Tick(float64(tickMS) / 1000)
+			s.Tick(float64(tickInterval) / 1000)
 		}
 	}
 }
@@ -339,7 +339,7 @@ func (s *Simulation) stepLocked(dt float64) {
 		return
 	}
 	if dt <= 0 {
-		dt = float64(s.graph.Simulation.TickMS) / 1000
+		dt = s.graph.Simulation.TickInterval
 	}
 	dt *= s.clock.Rate
 	if math.IsInf(dt, 0) {
@@ -436,7 +436,6 @@ func (s *Simulation) advanceSubstep(dt float64) {
 func (s *Simulation) advanceWalking(person *personState, dt float64) {
 	delta := person.walkTarget.Sub(person.position)
 	distance := delta.Length()
-	person.heading = delta.Normalize()
 	person.speed = s.walkSpeed
 	step := person.speed * dt
 	if distance <= step || distance < 0.001 {
@@ -457,6 +456,7 @@ func (s *Simulation) advanceWalking(person *personState, dt float64) {
 		person.state, person.speed, person.waitingReason = "driving", 0, ""
 		return
 	}
+	person.heading = delta.Normalize()
 	person.position = person.position.Add(person.heading.Mul(step))
 }
 

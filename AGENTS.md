@@ -9,4 +9,4 @@ Default to updating only the changed component:
 
 Preserve the external-frontend-first, embedded-fallback behavior.
 A backend-only build embeds the existing frontend build as its fallback; it must not run the frontend build.
-Do not stop an active simulation automatically to replace a locked executable.
+If Meridian Traffic holds a file needed for an update, the user authorizes closing its desktop window normally and waiting for its backend to exit before replacing the file.

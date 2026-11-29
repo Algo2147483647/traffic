@@ -26,7 +26,7 @@ func (r *Runtime) arrivalEstimate(t *train, target, direction int) (float64, str
 	}
 	moving := t.State == "moving"
 	if moving {
-		elapsed = travelEstimate(t.Authority-t.Distance, t.Speed, r.config.MaxSpeed/3.6)
+		elapsed = travelEstimate(t.Authority-t.Distance, t.Speed, r.config.MaxSpeed)
 		at = t.Next
 		if !r.circular() && (at == 0 || at == len(r.stations)-1) {
 			dir = -dir
@@ -76,7 +76,7 @@ func (r *Runtime) arrivalEstimate(t *train, target, direction int) (float64, str
 				seg = len(r.stations) + next
 			}
 		}
-		elapsed += travelEstimate(r.lengths[seg], 0, r.config.MaxSpeed/3.6)
+		elapsed += travelEstimate(r.lengths[seg], 0, r.config.MaxSpeed)
 		at = next
 		moving = true
 		if !r.circular() && (at == 0 || at == len(r.stations)-1) {

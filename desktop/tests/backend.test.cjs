@@ -25,12 +25,12 @@ test('bundled engine authenticates, simulates, switches presets, streams, and ex
   const paused = await get('/api/snapshot');
   assert.equal(paused.paused, true);
   const radio=await get('/api/communications');
-  assert.equal(radio.layout.deployment.radius_m,256);
+  assert.equal(radio.layout.deployment.radius,256);
   assert.equal(radio.layout.sites.length,739);
   assert.equal(radio.observation.cells.length,2217);
   assert.equal(radio.observation.connected+radio.observation.outage+radio.observation.unsupported,radio.observation.terminals.length);
   assert.equal(radio.observation.cells.reduce((n,c)=>n+c.associated,0),radio.observation.connected);
-  assert.ok(Math.abs(radio.observation.time_us-Math.round(paused.time*1e6)) <= 100001);
+  assert.ok(Math.abs(radio.observation.time_s-paused.time) <= 0.100001);
   await control({ action: 'step', delta: 0.05 });
   assert.ok((await get('/api/snapshot')).time > paused.time);
   const presets = await get('/api/presets');

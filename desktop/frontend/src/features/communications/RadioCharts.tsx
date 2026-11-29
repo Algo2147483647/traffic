@@ -134,7 +134,7 @@ export function RadioCharts() {
     <section id="radio-charts">
       <h2>Communications</h2>
       <p className="radio-note">
-        Network totals · all heights · {(v.time_us / 1e6).toFixed(1)} s<br />
+        Network totals · all heights · {(v.time_s).toFixed(1)} s<br />
         Fluid downlink · co-channel interference
       </p>
       <p>

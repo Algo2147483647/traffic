@@ -28,7 +28,7 @@ func TestProcessCapabilityBoundary(t *testing.T) {
 		t.Fatal(e)
 	}
 	t.Setenv("TRAFFIC_API_HELPER", "1")
-	m := Manifest{ID: "test.api.process", Capability: "route", AlgorithmVersion: "1", ContractVersion: 1, Timeout: 2000, Command: []string{exe, "-test.run=^TestProcessHelper$"}}
+	m := Manifest{ID: "test.api.process", Capability: "route", AlgorithmVersion: "1", ContractVersion: 1, Timeout: 2.0, Command: []string{exe, "-test.run=^TestProcessHelper$"}}
 	if e = RegisterProcess(m); e != nil {
 		t.Fatal(e)
 	}

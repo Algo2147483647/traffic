@@ -143,6 +143,11 @@ func (b *builder) finishSpatial() error {
 					curve = &small.Alignment[0]
 					t = 0
 				}
+				// Exact arcs must not be warped by moving a subset of controls.
+				// Lane transitions are represented by the connected road surface.
+				if len(curve.Weights) > 0 {
+					continue
+				}
 				_, tangent, _ := curve.Eval(t)
 				normal := maths.Vec3{X: -tangent.Y, Y: tangent.X}.Unit()
 				shift := offset(m.ToLanes, c.Lanes, c.LaneWidth) - offset(m.FromLanes, a.Lanes, a.LaneWidth)
@@ -200,4 +205,43 @@ func (b *builder) finishSpatial() error {
 	}
 	b.out.GeometryVersion = GeometryVersion
 	return nil
+}
+
+// circularArc uses rational Bezier segments: circular in the local frame,
+// retaining exact conic geometry under the boundary frame's affine mapping.
+func circularArc(center maths.Vec3, radius, start, sweep, za, zb float64, transform func(maths.Vec3) maths.Vec3) []geometry.Curve {
+	count := int(math.Ceil(math.Abs(sweep) / (math.Pi / 2)))
+	curves := make([]geometry.Curve, 0, count)
+	for segment := 0; segment < count; segment++ {
+		a := start + sweep*float64(segment)/float64(count)
+		b := start + sweep*float64(segment+1)/float64(count)
+		weight := math.Cos((b - a) / 2)
+		points := []maths.Vec3{
+			center.Add(v(radius*math.Cos(a), radius*math.Sin(a))),
+			center.Add(v(radius*math.Cos((a+b)/2)/weight, radius*math.Sin((a+b)/2)/weight)),
+			center.Add(v(radius*math.Cos(b), radius*math.Sin(b))),
+		}
+		weights := []float64{1, weight, 1}
+		// Elevate homogeneous controls to degree five for the shared curve contract.
+		for len(points) < 6 {
+			degree := len(points)
+			next := make([]maths.Vec3, degree+1)
+			nextWeights := make([]float64, degree+1)
+			next[0], next[degree] = points[0], points[degree-1]
+			nextWeights[0], nextWeights[degree] = weights[0], weights[degree-1]
+			for i := 1; i < degree; i++ {
+				alpha := float64(i) / float64(degree)
+				nextWeights[i] = alpha*weights[i-1] + (1-alpha)*weights[i]
+				next[i] = points[i-1].Mul(alpha * weights[i-1]).Add(points[i].Mul((1 - alpha) * weights[i])).Mul(1 / nextWeights[i])
+			}
+			points, weights = next, nextWeights
+		}
+		for i := range points {
+			points[i] = transform(points[i])
+			fraction := (float64(segment) + float64(i)/5) / float64(count)
+			points[i].Z = za + (zb-za)*fraction
+		}
+		curves = append(curves, geometry.Curve{Controls: points, Weights: weights, ArcElevation: &geometry.ArcElevation{Start: za, End: zb, From: float64(segment) / float64(count), Span: 1 / float64(count)}})
+	}
+	return curves
 }

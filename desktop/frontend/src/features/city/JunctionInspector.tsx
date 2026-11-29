@@ -112,7 +112,7 @@ export function InterchangeInspector() {
           : "4 loops · 4 right-turn ramps · 4 C/D carriageways"}
       </p>
       <p id="native-spatial-summary">{nativeWays.length} native 3D roads · shared spatial lane paths</p>
-      {g.type==="stack"&&scene.city.spatial_audit?.ways>0&&<p id="spatial-audit">Clearance ≥ {scene.city.spatial_audit.min_clearance_m.toFixed(2)} m · Grade ≤ {(scene.city.spatial_audit.max_grade*100).toFixed(2)}% · Radius ≥ {scene.city.spatial_audit.min_radius_m.toFixed(1)} m</p>}
+      {g.type==="stack"&&scene.city.spatial_audit?.ways>0&&<p id="spatial-audit">Clearance ≥ {scene.city.spatial_audit.min_clearance.toFixed(2)} m · Grade ≤ {(scene.city.spatial_audit.max_grade*100).toFixed(2)}% · Radius ≥ {scene.city.spatial_audit.min_radius.toFixed(1)} m</p>}
       <label className="select-control">
         Movement
         <select

@@ -41,6 +41,7 @@ type sceneWay struct {
 	Demand float64 `json:"demand_weight,omitempty"`
 	Access *bool   `json:"trip_access,omitempty"`
 	Curves []struct {
+		Weights  []float64
 		Type     string
 		Controls []sceneVector
 	} `json:"curvilinear_geometry"`
@@ -71,6 +72,15 @@ func decodeScene(data []byte) (CityConfig, error) {
 		c.Intersections[id] = &junction.IntersectionConfig{Name: n.Name, Position: pos, Interchange: n.Interchanges}
 	}
 	for id, f := range file.Interchanges {
+		for _, key := range []string{"right_turn_mainline_station", "right_turn_branch_station"} {
+			if old, ok := f.Params[key+"_m"]; ok {
+				if _, duplicate := f.Params[key]; duplicate {
+					return c, fmt.Errorf("%s: conflicting %s values", id, key)
+				}
+				f.Params[key] = old
+				delete(f.Params, key+"_m")
+			}
+		}
 		group := model.InterchangeConfig{Name: f.Name, Type: f.Type, SpeedLimit: f.Speed, GeometryParams: f.Params}
 		for _, spec := range f.Ports {
 			p, err := spec.Position.vector()
@@ -96,10 +106,13 @@ func decodeScene(data []byte) (CityConfig, error) {
 		}
 		w := model.WayConfig{ID: id, WayAttributes: spec.WayAttributes, Demand: spec.Demand, TripAccess: spec.Access}
 		for _, segment := range spec.Curves {
-			if segment.Type != "line" && segment.Type != "bezier" || segment.Type == "line" && len(segment.Controls) != 2 || len(segment.Controls) < 2 {
+			if segment.Type != "line" && segment.Type != "bezier" && segment.Type != "arc" || segment.Type == "line" && len(segment.Controls) != 2 || len(segment.Controls) < 2 {
 				return c, fmt.Errorf("way %s: invalid %s segment", id, segment.Type)
 			}
-			var curve geometry.Curve
+			if segment.Type == "arc" && len(segment.Weights) != len(segment.Controls) {
+				return c, fmt.Errorf("way %s: arc requires rational weights", id)
+			}
+			curve := geometry.Curve{Weights: segment.Weights}
 			for _, control := range segment.Controls {
 				v, err := control.vector()
 				if err != nil {

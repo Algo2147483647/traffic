@@ -61,7 +61,7 @@ func TestDeterministicAssociationUnsupportedAndConservation(t *testing.T) {
 	if !reflect.DeepEqual(a, bview) {
 		t.Fatal("read changed radio state")
 	}
-	if a.TimeUS != 50000 || a.Connected != 2 || a.Unsupported != 1 || a.Outage != 1 {
+	if a.Time != 0.05 || a.Connected != 2 || a.Unsupported != 1 || a.Outage != 1 {
 		t.Fatalf("accounting %+v", a)
 	}
 	for _, u := range a.Terminals {

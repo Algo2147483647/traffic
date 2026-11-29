@@ -9,8 +9,8 @@ import (
 // ConnectorLimits are independent of through-road design speed/radius limits.
 type ConnectorLimits struct {
 	MaxGrade  float64 `json:"max_grade,omitempty"`
-	MinRadius float64 `json:"min_radius_m,omitempty"`
-	Spacing   float64 `json:"sample_spacing_m"`
+	MinRadius float64 `json:"min_radius,omitempty" legacy:"min_radius_m,1"`
+	Spacing   float64 `json:"sample_spacing" legacy:"sample_spacing_m,1"`
 }
 
 type connectorKey struct {

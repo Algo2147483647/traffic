@@ -93,7 +93,7 @@ func (r *Runtime) servicePlans(c Config) ([]ServicePlan, error) {
 			if (line.circular() && i >= len(line.stations)) || (!line.circular() && line.spec != nil && i >= len(line.stations)-1) {
 				break
 			}
-			run := travelEstimate(d, 0, c.MaxSpeed/3.6) + c.Dwell
+			run := travelEstimate(d, 0, c.MaxSpeed) + c.Dwell
 			cycle += run
 			minimum = math.Max(minimum, run)
 		}
@@ -104,7 +104,7 @@ func (r *Runtime) servicePlans(c Config) ([]ServicePlan, error) {
 				for _, st := range []int{0, len(line.stations) - 1} {
 					loop := math.Abs(line.spec.Stops[st][1] - line.spec.Stops[st][0])
 					loop = math.Min(loop, total-loop)
-					cycle += loop / (line.spec.LoopSpeed / 3.6)
+					cycle += loop / (line.spec.LoopSpeed)
 				}
 			}
 		}

@@ -29,7 +29,7 @@ test('map gestures pan, zoom, select visible stations and detach completely', ()
   listeners.get('click')({ clientX: 30, clientY: 45 });
   assert.equal(selection.type, 'metro-station');
   assert.equal(selection.id, 'exchange');
-  state.showRadio=true;state.city.communications={sites:[{id:'BS1',position_m:{x:20,y:30,z:0},mast_height_m:25}]};
+  state.showRadio=true;state.city.communications={sites:[{id:'BS1',position:{x:20,y:30,z:0},mast_height:25}]};
   listeners.get('click')({clientX:30,clientY:45});assert.equal(selection.type,'radio-site');assert.equal(selection.id,'BS1');
   detach();
   assert.equal(listeners.size, 0);

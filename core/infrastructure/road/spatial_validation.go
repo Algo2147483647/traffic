@@ -9,16 +9,16 @@ import (
 
 type SpatialConstraints struct {
 	MaxGrade      float64 `json:"max_grade"`
-	MinRadius     float64 `json:"min_radius_m"`
-	MinClearance  float64 `json:"min_clearance_m"`
-	DeckThickness float64 `json:"deck_thickness_m"`
+	MinRadius     float64 `json:"min_radius" legacy:"min_radius_m,1"`
+	MinClearance  float64 `json:"min_clearance" legacy:"min_clearance_m,1"`
+	DeckThickness float64 `json:"deck_thickness" legacy:"deck_thickness_m,1"`
 }
 type SpatialAudit struct {
 	Ways         int     `json:"ways"`
 	Crossings    int     `json:"crossings"`
-	MinClearance float64 `json:"min_clearance_m"`
+	MinClearance float64 `json:"min_clearance" legacy:"min_clearance_m,1"`
 	MaxGrade     float64 `json:"max_grade"`
-	MinRadius    float64 `json:"min_radius_m"`
+	MinRadius    float64 `json:"min_radius" legacy:"min_radius_m,1"`
 }
 
 // AuditSpatial checks road envelopes, not just the coincidence of XY centre lines.

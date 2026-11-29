@@ -19,7 +19,7 @@ type SpatialPort struct {
 	Forward      maths.Vec3 `json:"forward"`
 	Up           maths.Vec3 `json:"up"`
 	Lanes        int        `json:"lanes"`
-	LaneWidth    float64    `json:"lane_width"`
+	LaneWidth    float64    `json:"lane_width" legacy:"lane_width_m,1"`
 }
 
 // TerminalMouths are the directed inner endpoints of the two cross-street carriageways.
@@ -37,18 +37,18 @@ type Input struct {
 	Center       maths.Vec3                `json:"center"`
 	Direction    maths.Vec3                `json:"direction"`
 	BoundaryWays []road.WayConfig          `json:"boundary_ways,omitempty"`
-	Conditions   *DesignConditions         `json:"conditions,omitempty"`
+	Conditions   *DesignConditions         `json:"conditions"`
 }
 
 // DesignConditions describe external boundaries and service requirements, not control points.
 type DesignConditions struct {
-	RightTurnMainlineStation float64 `json:"right_turn_mainline_station_m,omitempty"`
-	RightTurnBranchStation   float64 `json:"right_turn_branch_station_m,omitempty"`
-	ApproachReach            float64 `json:"approach_reach_m"`
-	BranchReach              float64 `json:"branch_reach_m,omitempty"`
-	CarriagewayOffset        float64 `json:"carriageway_offset_m"`
-	LaneWidth                float64 `json:"lane_width_m"`
-	SpeedKPH                 float64 `json:"speed_limit_kmh"`
+	RightTurnMainlineStation float64 `json:"right_turn_mainline_station,omitempty" legacy:"right_turn_mainline_station_m,1"`
+	RightTurnBranchStation   float64 `json:"right_turn_branch_station,omitempty" legacy:"right_turn_branch_station_m,1"`
+	ApproachReach            float64 `json:"approach_reach" legacy:"approach_reach_m,1"`
+	BranchReach              float64 `json:"branch_reach,omitempty" legacy:"branch_reach_m,1"`
+	CarriagewayOffset        float64 `json:"carriageway_offset" legacy:"carriageway_offset_m,1"`
+	LaneWidth                float64 `json:"lane_width" legacy:"lane_width_m,1"`
+	SpeedLimit               float64 `json:"speed_limit" legacy:"speed_limit_kmh,3.6"`
 	Rotation                 float64 `json:"rotation_radians,omitempty"`
 	MainlineLanes            int     `json:"mainline_lanes"`
 	CollectorLanes           int     `json:"collector_lanes,omitempty"`

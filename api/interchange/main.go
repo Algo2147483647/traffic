@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	interchangeapi "traffic/api/algorithms/interchange"
+	protocol "traffic/api/protocol"
 	roadapi "traffic/api/road"
 	road "traffic/core/infrastructure/road"
 	roadcompile "traffic/core/infrastructure/road/compile"
@@ -21,7 +22,8 @@ func run() error {
 	spatialCity := flag.Bool("spatial-city", false, "Compile ordinary roads and emit spatial city JSON")
 	connections := flag.Bool("connections", false, "Assemble lane continuity for a city")
 	flag.Parse()
-	decoder := json.NewDecoder(io.LimitReader(os.Stdin, 32<<20))
+	reader := io.LimitReader(os.Stdin, 32<<20)
+	decoder := json.NewDecoder(reader)
 	decoder.DisallowUnknownFields()
 	var result any
 	if *spatialCity {
@@ -46,7 +48,7 @@ func run() error {
 		result = nodes
 	} else {
 		var in contract.Input
-		if err := decoder.Decode(&in); err != nil {
+		if err := protocol.Decode(reader, &in); err != nil {
 			return err
 		}
 		if err := interchangeapi.NormalizeDesign(&in); err != nil {

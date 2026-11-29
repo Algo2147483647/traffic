@@ -11,7 +11,7 @@ import (
 )
 
 func TestSkewStack(t *testing.T) {
-	in := contract.Input{ID: "skew", Type: "stack", Conditions: &contract.DesignConditions{ApproachReach: 1000, MainlineLanes: 4, LaneWidth: 3.5, CarriagewayOffset: 9, SpeedKPH: 60}, Constraints: road.SpatialConstraints{MaxGrade: .1, MinRadius: 50, MinClearance: 3.8, DeckThickness: .8}, Assess: func(contract.Result) error { return nil }}
+	in := contract.Input{ID: "skew", Type: "stack", Conditions: &contract.DesignConditions{ApproachReach: 1000, MainlineLanes: 4, LaneWidth: 3.5, CarriagewayOffset: 9, SpeedLimit: 60 / 3.6}, Constraints: road.SpatialConstraints{MaxGrade: .1, MinRadius: 50, MinClearance: 3.8, DeckThickness: .8}, Assess: func(contract.Result) error { return nil }}
 	for k, angle := range []float64{0, 65, 180, 245} {
 		theta := angle * math.Pi / 180
 		dir := v(math.Cos(theta), math.Sin(theta))
@@ -46,7 +46,7 @@ func TestSkewStack(t *testing.T) {
 func TestSkewFacilityRoads(t *testing.T) {
 	for _, kind := range []string{"diamond", "cloverleaf", "trumpet"} {
 		t.Run(kind, func(t *testing.T) {
-			in := contract.Input{ID: "site", Type: kind, Direction: v(1, 0), Conditions: &contract.DesignConditions{ApproachReach: 1500, BranchReach: 700, MainlineLanes: 4, CollectorLanes: 2, LaneWidth: 3.5, CarriagewayOffset: 9, SpeedKPH: 60}, Constraints: road.SpatialConstraints{MaxGrade: .1, MinRadius: 50, MinClearance: 3.8, DeckThickness: .8}, Assess: func(contract.Result) error { return nil }}
+			in := contract.Input{ID: "site", Type: kind, Direction: v(1, 0), Conditions: &contract.DesignConditions{ApproachReach: 1500, BranchReach: 700, MainlineLanes: 4, CollectorLanes: 2, LaneWidth: 3.5, CarriagewayOffset: 9, SpeedLimit: 60 / 3.6}, Constraints: road.SpatialConstraints{MaxGrade: .1, MinRadius: 50, MinClearance: 3.8, DeckThickness: .8}, Assess: func(contract.Result) error { return nil }}
 			generate := New()
 			base, err := generate(context.Background(), in)
 			if err != nil {

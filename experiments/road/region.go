@@ -55,9 +55,21 @@ func NewRegion() junction.RegionGenerator {
 				if len(ae) != len(be) || ap.Tangent.Dot(bp.Tangent) < 1-1e-8 {
 					continue
 				}
+				// A tangent-continuous arc/straight join is a pavement seam,
+				// even when its curvature changes. Preserve both source curves
+				// instead of cutting them back and inventing a junction connector.
 				ka := a.Path.Sample(a.Length).Tangent.Sub(a.Path.Sample(math.Max(0, a.Length-.25)).Tangent).Mul(4)
 				kb := b.Path.Sample(math.Min(.25, b.Length)).Tangent.Sub(b.Path.Sample(0).Tangent).Mul(4)
 				same := ka.Sub(kb).Length() < 1e-4
+				// Only exact, single-carriageway seams may bypass curvature
+				// matching; lane-changing and multi-arm nodes retain their regions.
+				exactSeam := ins == 1 && outs == 1 && ap.Tangent.Dot(bp.Tangent) > 1-1e-12
+				for k := range ae {
+					if ae[k].Sub(be[k]).Length() > 1e-6 {
+						exactSeam = false
+					}
+				}
+				same = same || exactSeam
 				for k := range ae {
 					if ae[k].Sub(be[k]).Length() > .05 {
 						same = false

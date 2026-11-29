@@ -19,44 +19,26 @@ func (c *CityDocument) UnmarshalJSON(data []byte) error {
 		Interchanges  spatialFields
 		Intersections spatialFields
 		Ways          []struct {
-			Points    json.RawMessage `json:"points"`
-			Alignment []struct {
-				Controls []map[string]*float64 `json:"controls"`
-			} `json:"reference_line"`
+			Points json.RawMessage `json:"points"`
 		}
 	}
 	if e := json.Unmarshal(data, &doc); e != nil {
 		return e
 	}
 	for id, g := range doc.Interchanges {
-		for _, k := range []string{"x", "y", "z"} {
-			if g.Center[k] == nil {
-				return fmt.Errorf("interchange %s: missing center.%s", id, k)
-			}
+		if g.Center == nil {
+			return fmt.Errorf("interchange %s: missing center", id)
 		}
 	}
 	for id, n := range doc.Intersections {
 		if n.Elevation != nil {
 			return fmt.Errorf("node %s: separate elevation is forbidden in spatial JSON", id)
 		}
-		for _, k := range []string{"x", "y", "z"} {
-			if n.Position[k] == nil {
-				return fmt.Errorf("node %s: missing position.%s", id, k)
-			}
+		if n.Position == nil {
+			return fmt.Errorf("node %s: missing position", id)
 		}
+	}
 
-	}
-	for i, w := range doc.Ways {
-		for _, curve := range w.Alignment {
-			for _, p := range curve.Controls {
-				for _, k := range []string{"x", "y", "z"} {
-					if p[k] == nil {
-						return fmt.Errorf("way %s: missing control.%s", c.Ways[i].ID, k)
-					}
-				}
-			}
-		}
-	}
 	for i, w := range c.Ways {
 		if doc.Ways[i].Points != nil || len(w.Alignment) == 0 {
 			return fmt.Errorf("way %s: spatial schema requires reference_line and forbids points", w.ID)
@@ -66,7 +48,7 @@ func (c *CityDocument) UnmarshalJSON(data []byte) error {
 }
 
 type spatialField struct {
-	Center, Position map[string]*float64
+	Center, Position json.RawMessage
 	Elevation        *float64
 }
 

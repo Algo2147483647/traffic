@@ -44,7 +44,7 @@ func TestMap1RadioObservationsAndMapSwitch(t *testing.T) {
 	}
 	v := w.Snapshot()
 	r := v.Communications
-	if r == nil || len(r.Cells) != 2100 || r.Connected+r.Outage+r.Unsupported != len(r.Terminals) || math.Abs(float64(r.TimeUS)/1e6-v.Time) > 1e-6 || !v.Demand.Conserved {
+	if r == nil || len(r.Cells) != 2100 || r.Connected+r.Outage+r.Unsupported != len(r.Terminals) || math.Abs(r.Time-v.Time) > 1e-6 || !v.Demand.Conserved {
 		t.Fatal("radio/world boundary")
 	}
 	if !r.Conserved || r.Delivered <= 0 || r.Offered <= 0 || r.Utilization <= 0 {

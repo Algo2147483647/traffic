@@ -243,7 +243,7 @@ func validatePayload(in core.Request, response core.Response) error {
 			trains[t.ID] = true
 		}
 		for _, r := range out.Trains {
-			if !trains[r.Train] || !finite(r.Speed) || r.Speed < 0 || r.Speed > input.Config.MaxSpeed/3.6 || !finite(r.DepartAfter) || r.DepartAfter < input.Time || r.DepartAfter > input.Time+5 {
+			if !trains[r.Train] || !finite(r.Speed) || r.Speed < 0 || r.Speed > input.Config.MaxSpeed || !finite(r.DepartAfter) || r.DepartAfter < input.Time || r.DepartAfter > input.Time+5 {
 				return bad()
 			}
 			delete(trains, r.Train)

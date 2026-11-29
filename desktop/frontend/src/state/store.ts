@@ -181,7 +181,7 @@ function recordRadio(s: Snapshot) {
   }
   if (
     radioHistory.length &&
-    v.time_us / 1e6 - radioHistory[radioHistory.length - 1].time < 1
+    v.time_s - radioHistory[radioHistory.length - 1].time < 1
   )
     return;
   const links = v.terminals
@@ -189,7 +189,7 @@ function recordRadio(s: Snapshot) {
     .map((u) => u.neighbours.find((l) => l.cell_id === u.serving_cell))
     .filter(Boolean);
   radioHistory.push({
-    time: v.time_us / 1e6,
+    time: v.time_s,
     throughput: (v.throughput_bps || 0) / 1e6,
     utilization: (v.resource_utilization || 0) * 100,
     connected: v.connected,

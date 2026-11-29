@@ -8,5 +8,5 @@
     "python",
     "route.py"
   ],
-  "wall_timeout_ms": 1500
+  "wall_timeout_s": 1.5
 }

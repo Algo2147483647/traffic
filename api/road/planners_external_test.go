@@ -26,7 +26,7 @@ func TestExternalScenarioPlanners(t *testing.T) {
 			}
 			x := c.Intersections[nodeID].Position.X
 			id := t.Name()
-			if e = algorithmapi.RegisterProcess(algorithmapi.Manifest{ID: id, Capability: cap, AlgorithmVersion: "1", ContractVersion: 1, Command: []string{python, filepath.Join(workerFolder(cap), cap+".py")}, Directory: dir, Timeout: 1500}); e != nil {
+			if e = algorithmapi.RegisterProcess(algorithmapi.Manifest{ID: id, Capability: cap, AlgorithmVersion: "1", ContractVersion: 1, Command: []string{python, filepath.Join(workerFolder(cap), cap+".py")}, Directory: dir, Timeout: 1.5}); e != nil {
 				t.Fatal(e)
 			}
 			if cap == "geometry" {

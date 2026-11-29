@@ -1,4 +1,4 @@
-// Generated from Go JSON contracts by go run ./api/typegen. Do not hand edit.
+// Generated from Go contracts. Scene models use named coordinates after transport decoding.
 export interface City extends RoadSchedulingCityView {
   "communications"?: ConfigLayout;
 }
@@ -17,7 +17,7 @@ export interface CommunicationsSchedulingCell {
 export interface CommunicationsSchedulingLink {
   "site_id": string;
   "cell_id": string;
-  "distance_m": number;
+  "distance": number;
   "path_loss_db": number;
   "antenna_gain_db": number;
   "received_power_w": number;
@@ -30,7 +30,7 @@ export interface CommunicationsSchedulingPose {
   "kind": string;
   "entity_id": number;
   "carrier"?: string;
-  "position_m": MathsVec3;
+  "position": MathsVec3;
   "speed_mps": number;
   "heading_rad": number;
   "in_vehicle": boolean;
@@ -69,7 +69,7 @@ export interface CommunicationsSchedulingView {
   "model_version": string;
   "fidelity": string;
   "stamp": FoundationStamp;
-  "time_us": number;
+  "time_s": number;
   "connected": number;
   "outage": number;
   "unsupported": number;
@@ -86,12 +86,12 @@ export interface ConfigBounds {
 
 export interface ConfigDeployment {
   "pattern": string;
-  "radius_m": number;
-  "origin_m": MathsVec3;
-  "min_x_m": number;
-  "min_y_m": number;
-  "max_x_m": number;
-  "max_y_m": number;
+  "radius": number;
+  "origin": MathsVec3;
+  "min_x": number;
+  "min_y": number;
+  "max_x": number;
+  "max_y": number;
 }
 
 export interface ConfigLayout {
@@ -108,7 +108,7 @@ export interface ConfigMetroConfig {
   "line_positions"?: Record<string, MathsVec3>;
   "line_layers"?: Record<string, number>;
   "cars": number;
-  "max_speed_kmh": number;
+  "max_speed": number;
   "enabled": boolean;
   "headway_s": number;
   "passengers_per_minute": number;
@@ -130,9 +130,9 @@ export interface ConfigMovementRulesConfig {
 export interface ConfigProfile {
   "model": string;
   "version": string;
-  "reference_distance_m": number;
+  "reference_distance": number;
   "path_loss_exponent": number;
-  "receiver_height_m": number;
+  "receiver_height": number;
   "receiver_gain_db": number;
   "vehicle_penetration_loss_db": number;
   "receiver_sensitivity_w": number;
@@ -157,7 +157,7 @@ export interface ConfigSimulationConfig {
   "people": number;
   "spawn_rate_per_second": number;
   "max_people": number;
-  "tick_ms": number;
+  "tick_s": number;
   "walk_speed": number;
   "drive_speed": number;
   "safe_gap": number;
@@ -172,9 +172,9 @@ export interface ConfigSimulationConfig {
 export interface ConfigSite {
   "id": string;
   "name": string;
-  "position_m": MathsVec3;
-  "mast_height_m": number;
-  "coverage_radius_m": number;
+  "position": MathsVec3;
+  "mast_height": number;
+  "coverage_radius": number;
   "sectors": Array<ConfigSector>;
 }
 
@@ -350,8 +350,8 @@ export interface MetroBlock {
   "id": string;
   "from": number;
   "to": number;
-  "start_m": number;
-  "end_m": number;
+  "start": number;
+  "end": number;
   "reserved_by": number;
   "occupied_by": number;
 }
@@ -369,8 +369,8 @@ export interface MetroLineView {
   "circular": boolean;
   "layer": number;
   "track": Array<MathsVec3>;
-  "tunnel_inner_diameter_m": number;
-  "tunnel_outer_diameter_m": number;
+  "tunnel_inner_diameter": number;
+  "tunnel_outer_diameter": number;
   "id": number;
   "name": string;
   "stations": Array<number>;
@@ -468,8 +468,8 @@ export interface MetroStationView {
 export interface MetroTrainView {
   "layer": number;
   "car_poses"?: Array<GeometryPose>;
-  "car_length_m": number;
-  "car_width_m": number;
+  "car_length": number;
+  "car_width": number;
   "line": number;
   "cars": Array<number>;
   "car_capacities": Array<number>;
@@ -481,13 +481,13 @@ export interface MetroTrainView {
   "state": string;
   "position": MathsVec3;
   "speed_mps": number;
-  "length_m": number;
+  "length": number;
   "capacity": number;
   "passengers": number;
   "departure_s": number;
   "delay_s": number;
-  "distance_m": number;
-  "authority_m": number;
+  "distance": number;
+  "authority": number;
 }
 
 export interface MetroTransferSite {
@@ -550,10 +550,10 @@ export interface RoadInterchangeConfig {
 }
 
 export interface RoadLayoutMetrics {
-  "envelope_area_m2": number;
-  "ramp_length_m": number;
+  "envelope_area": number;
+  "ramp_length": number;
   "max_grade": number;
-  "min_radius_m": number;
+  "min_radius": number;
   "candidates": number;
 }
 
@@ -763,7 +763,7 @@ export interface RoadSchedulingTaxiView {
   "failures": number;
   "last_error": string;
   "solving": boolean;
-  "solver_ms": number;
+  "solver_s": number;
   "candidates": number;
 }
 
@@ -781,9 +781,9 @@ export interface RoadSegment {
 export interface RoadSpatialAudit {
   "ways": number;
   "crossings": number;
-  "min_clearance_m": number;
+  "min_clearance": number;
   "max_grade": number;
-  "min_radius_m": number;
+  "min_radius": number;
 }
 
 export interface RoadSpeedTransition {
@@ -905,7 +905,10 @@ export interface TaxiVehicle {
   "completed": number;
   "income": number;
   "occupied_s": number;
-  "empty_distance_m": number;
-  "occupied_distance_m": number;
+  "empty_distance": number;
+  "occupied_distance": number;
 }
 
+export type Wire<T> = T extends MathsVec3 ? [number, number, number] : T extends readonly (infer E)[] ? Wire<E>[] : T extends object ? { [K in keyof T]: Wire<T[K]> } : T;
+export type WireCity = Wire<City>;
+export type WireSnapshot = Wire<Snapshot>;

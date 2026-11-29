@@ -225,6 +225,36 @@ func expandFacility(ctx context.Context, c *model.CityConfig, id, anchor string,
 	if main == nil {
 		return fmt.Errorf("missing incoming roads")
 	}
+	roles := map[string]string{}
+	if spec.Type == "trumpet" && spec.GeometryParams["arms"] != nil {
+		var arms map[string]struct{ In, Out string }
+		var line []string
+		if json.Unmarshal(spec.GeometryParams["arms"], &arms) != nil || json.Unmarshal(spec.GeometryParams["mainline"], &line) != nil || len(arms) != 3 || len(line) != 2 || line[0] == line[1] {
+			return fmt.Errorf("%s: invalid three-arm role mapping", id)
+		}
+		for role, pair := range arms {
+			tag := "S"
+			if role == line[0] {
+				tag = "W"
+			} else if role == line[1] {
+				tag = "E"
+			}
+			for _, port := range ports {
+				if port.input && port.Way == pair.In || !port.input && port.Way == pair.Out {
+					if roles[port.Way] != "" {
+						return fmt.Errorf("%s: overlapping arms", id)
+					}
+					roles[port.Way] = tag
+					if tag == "W" && port.input {
+						main = port
+					}
+				}
+			}
+		}
+		if len(roles) != 6 || arms[line[0]].In == "" || arms[line[1]].In == "" {
+			return fmt.Errorf("%s: incomplete arm mapping", id)
+		}
+	}
 	axis := main.Direction.XY().Unit()
 	if axis.Length() == 0 {
 		return fmt.Errorf("vertical approach")
@@ -238,7 +268,7 @@ func expandFacility(ctx context.Context, c *model.CityConfig, id, anchor string,
 	if err = json.Unmarshal(raw, &constraints); err != nil {
 		return err
 	}
-	cond := facility.DesignConditions{MainlineLanes: main.Lanes, CollectorLanes: 2, LaneWidth: main.LaneWidth, SpeedKPH: spec.SpeedLimit * 3.6}
+	cond := facility.DesignConditions{MainlineLanes: main.Lanes, CollectorLanes: 2, LaneWidth: main.LaneWidth, SpeedLimit: spec.SpeedLimit}
 	for _, p := range ports {
 		delta := p.inner.Sub(center).XY()
 		if math.Abs(axis.Dot(p.Direction.XY().Unit())) > .7 {
@@ -275,7 +305,7 @@ func expandFacility(ctx context.Context, c *model.CityConfig, id, anchor string,
 		}
 	}
 	if spec.Type == "trumpet" {
-		for key, target := range map[string]*float64{"right_turn_mainline_station_m": &cond.RightTurnMainlineStation, "right_turn_branch_station_m": &cond.RightTurnBranchStation} {
+		for key, target := range map[string]*float64{"right_turn_mainline_station": &cond.RightTurnMainlineStation, "right_turn_branch_station": &cond.RightTurnBranchStation} {
 			if raw, ok := spec.GeometryParams[key]; ok {
 				if err := json.Unmarshal(raw, target); err != nil || *target <= 0 {
 					return fmt.Errorf("%s must be a positive distance", key)
@@ -318,6 +348,9 @@ func expandFacility(ctx context.Context, c *model.CityConfig, id, anchor string,
 				if p.inner.Sub(center).Dot(axis) < 0 {
 					label = "W"
 				}
+			}
+			if role := roles[p.Way]; role != "" {
+				label = role
 			}
 			p.slot = id + "_" + label + "_" + suffix
 		default:

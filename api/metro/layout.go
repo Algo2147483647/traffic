@@ -1,7 +1,8 @@
 package metro
 
 import (
-	"encoding/json"
+	protocol "traffic/api/protocol"
+
 	"fmt"
 	"math"
 	"os"
@@ -23,7 +24,7 @@ func LoadLayout(path string) (*Layout, error) {
 func DecodeLayout(b []byte) (*Layout, error) {
 	var e error
 	var l Layout
-	if e = json.Unmarshal(b, &l); e != nil {
+	if e = protocol.DecodeBytes(b, &l); e != nil {
 		return nil, e
 	}
 	l.Defaults, e = config.NormalizeMetroConfig(l.Defaults)

@@ -18,7 +18,7 @@ type Manifest struct {
 	Version   int      `json:"contract_version"`
 	Command   []string `json:"command"`
 	Directory string   `json:"working_directory"`
-	Timeout   int      `json:"wall_timeout_ms"`
+	Timeout   float64  `json:"wall_timeout_s" legacy:"wall_timeout_ms,1000"`
 }
 type worker struct{ m Manifest }
 
@@ -33,10 +33,10 @@ func LoadDirectory(dir string) error {
 			return e
 		}
 		var m Manifest
-		if e = json.Unmarshal(data, &m); e != nil {
+		if e = protocol.DecodeBytes(data, &m); e != nil {
 			return e
 		}
-		if m.Version != Version || len(m.Command) == 0 || m.Timeout < 50 || m.Timeout > 10000 {
+		if m.Version != Version || len(m.Command) == 0 || m.Timeout < .05 || m.Timeout > 10 {
 			return fmt.Errorf("invalid worker manifest %s", file)
 		}
 		if m.Directory == "" {
@@ -60,7 +60,7 @@ func (w *worker) Decide(parent context.Context, in Input) (Proposal, error) {
 	if err != nil {
 		return Proposal{}, err
 	}
-	output, err := executor.Run(parent, executor.Process{Command: w.m.Command, Directory: w.m.Directory, Timeout: time.Duration(w.m.Timeout) * time.Millisecond, OutputLimit: 1 << 20}, body)
+	output, err := executor.Run(parent, executor.Process{Command: w.m.Command, Directory: w.m.Directory, Timeout: time.Duration(w.m.Timeout * float64(time.Second)), OutputLimit: 1 << 20}, body)
 	if err != nil {
 		return Proposal{}, err
 	}

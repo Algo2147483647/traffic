@@ -221,7 +221,7 @@ func prepare(ctx context.Context, g *road.Graph, metro *track.Layout) (*prepared
 						p := track.SamplePose(route, chain, d).Position
 						pts = append(pts, Point{p.X, p.Y, n.nodes[onboard[i]].Z})
 					}
-					v := math.Max(1, l.Defaults.MaxSpeed/3.6)
+					v := math.Max(1, l.Defaults.MaxSpeed)
 					acc := 1.
 					run := 2 * math.Sqrt(length/acc)
 					if length > v*v/acc {

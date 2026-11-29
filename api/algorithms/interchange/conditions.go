@@ -12,7 +12,7 @@ func NormalizeDesign(in *contract.Input) error {
 	if c == nil {
 		return fmt.Errorf("interchange conditions are required; geometric parameters are solver outputs")
 	}
-	for _, v := range []float64{c.ApproachReach, c.CarriagewayOffset, c.LaneWidth, c.SpeedKPH} {
+	for _, v := range []float64{c.ApproachReach, c.CarriagewayOffset, c.LaneWidth, c.SpeedLimit} {
 		if math.IsNaN(v) || math.IsInf(v, 0) || v <= 0 {
 			return fmt.Errorf("invalid interchange design conditions")
 		}

@@ -79,7 +79,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       "metro-headway": String(c.headway_s),
       "metro-demand": String(c.passengers_per_minute),
       "metro-cars": String(c.cars),
-      "metro-speed": String(c.max_speed_kmh),
+      "metro-speed": String(c.max_speed),
       "metro-capacity": String(c.capacity),
       "metro-dwell": String(c.dwell_s),
       ...Object.fromEntries(

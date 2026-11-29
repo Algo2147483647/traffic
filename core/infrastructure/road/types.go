@@ -63,10 +63,10 @@ const (
 // city does not provide an explicit signal movement plan.
 
 type LayoutMetrics struct {
-	EnvelopeArea float64 `json:"envelope_area_m2"`
-	RampLength   float64 `json:"ramp_length_m"`
+	EnvelopeArea float64 `json:"envelope_area" legacy:"envelope_area_m2,1"`
+	RampLength   float64 `json:"ramp_length" legacy:"ramp_length_m,1"`
 	MaxGrade     float64 `json:"max_grade"`
-	MinRadius    float64 `json:"min_radius_m"`
+	MinRadius    float64 `json:"min_radius" legacy:"min_radius_m,1"`
 	Candidates   int     `json:"candidates"`
 }
 

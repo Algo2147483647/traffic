@@ -22,8 +22,8 @@ type Passenger struct {
 type TrainView struct {
 	Layer         int       `json:"layer"`
 	CarPoses      []CarPose `json:"car_poses,omitempty"`
-	CarLength     float64   `json:"car_length_m"`
-	CarWidth      float64   `json:"car_width_m"`
+	CarLength     float64   `json:"car_length" legacy:"car_length_m,1"`
+	CarWidth      float64   `json:"car_width" legacy:"car_width_m,1"`
 	Line          int       `json:"line"`
 	Cars          []int     `json:"cars"`
 	CarCapacities []int     `json:"car_capacities"`
@@ -35,20 +35,20 @@ type TrainView struct {
 	State         string    `json:"state"`
 	Position      Point     `json:"position"`
 	Speed         float64   `json:"speed_mps"`
-	Length        float64   `json:"length_m"`
+	Length        float64   `json:"length" legacy:"length_m,1"`
 	Capacity      int       `json:"capacity"`
 	Passengers    int       `json:"passengers"`
 	Departure     float64   `json:"departure_s"`
 	Delay         float64   `json:"delay_s"`
-	Distance      float64   `json:"distance_m"`
-	Authority     float64   `json:"authority_m"`
+	Distance      float64   `json:"distance" legacy:"distance_m,1"`
+	Authority     float64   `json:"authority" legacy:"authority_m,1"`
 }
 type Block struct {
 	ID       string  `json:"id"`
 	From     int     `json:"from"`
 	To       int     `json:"to"`
-	Start    float64 `json:"start_m"`
-	End      float64 `json:"end_m"`
+	Start    float64 `json:"start" legacy:"start_m,1"`
+	End      float64 `json:"end" legacy:"end_m,1"`
 	Owner    int     `json:"reserved_by"`
 	Occupied int     `json:"occupied_by"`
 }
@@ -62,8 +62,8 @@ type LineView struct {
 	Circular      bool         `json:"circular"`
 	Layer         int          `json:"layer"`
 	Track         []Point      `json:"track"`
-	TunnelWidth   float64      `json:"tunnel_inner_diameter_m"`
-	TunnelOuter   float64      `json:"tunnel_outer_diameter_m"`
+	TunnelWidth   float64      `json:"tunnel_inner_diameter" legacy:"tunnel_inner_diameter_m,1"`
+	TunnelOuter   float64      `json:"tunnel_outer_diameter" legacy:"tunnel_outer_diameter_m,1"`
 	ID            int          `json:"id"`
 	Name          string       `json:"name"`
 	Stations      []int        `json:"stations"`

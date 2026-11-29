@@ -9,12 +9,12 @@ import (
 type MetroConfig = domain.MetroConfig
 
 func DefaultMetroConfig() MetroConfig {
-	return MetroConfig{Cars: 6, MaxSpeed: 300, Enabled: true, Headway: 180, Demand: 12, Capacity: 120, Dwell: 20, Seed: 4181}
+	return MetroConfig{Cars: 6, MaxSpeed: 300 / 3.6, Enabled: true, Headway: 180, Demand: 12, Capacity: 120, Dwell: 20, Seed: 4181}
 }
 
 func NormalizeMetroConfig(c MetroConfig) (MetroConfig, error) {
 	if c.MaxSpeed == 0 {
-		c.MaxSpeed = 300
+		c.MaxSpeed = 300 / 3.6
 	}
 	if c.Cars == 0 {
 		c.Cars = 6

@@ -28,12 +28,12 @@ func TestWorkerHelper(t *testing.T) {
 func TestWorkerProtocolAndTimeout(t *testing.T) {
 	exe, _ := os.Executable()
 	t.Setenv("DISPATCH_TEST_HELPER", "echo")
-	w := worker{Manifest{Command: []string{exe, "-test.run=^TestWorkerHelper$"}, Timeout: 2000}}
+	w := worker{Manifest{Command: []string{exe, "-test.run=^TestWorkerHelper$"}, Timeout: 2.0}}
 	if _, e := w.Decide(context.Background(), fixture()); e != nil {
 		t.Fatal(e)
 	}
 	t.Setenv("DISPATCH_TEST_HELPER", "sleep")
-	w.m.Timeout = 100
+	w.m.Timeout = 0.1
 	start := time.Now()
 	if _, e := w.Decide(context.Background(), fixture()); e == nil {
 		t.Fatal("timeout not enforced")

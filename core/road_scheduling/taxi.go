@@ -34,7 +34,7 @@ type TaxiView struct {
 	Failures   int           `json:"failures"`
 	LastError  string        `json:"last_error"`
 	Solving    bool          `json:"solving"`
-	SolverMS   float64       `json:"solver_ms"`
+	SolverTime float64       `json:"solver_s" legacy:"solver_ms,1000"`
 	Candidates int           `json:"candidates"`
 }
 type taxiPlan struct {
@@ -47,7 +47,7 @@ type taxiPlan struct {
 type decisionResult struct {
 	proposal dispatch.Proposal
 	err      error
-	ms       float64
+	seconds  float64
 }
 type taxiRuntime struct {
 	config                                                       TaxiConfig
@@ -59,7 +59,7 @@ type taxiRuntime struct {
 	created, completed, cancelled, picked, failures, consecutive int
 	waitSum                                                      float64
 	lastError                                                    string
-	solverMS                                                     float64
+	solverTime                                                   float64
 	candidateCount                                               int
 	policy                                                       dispatch.Policy
 	request                                                      uint64
@@ -456,13 +456,13 @@ func (s *Simulation) taxiDispatch() bool {
 		go func() {
 			start := time.Now()
 			p, e := dispatch.Invoke(ctx, policy, in)
-			ch <- decisionResult{p, e, float64(time.Since(start).Microseconds()) / 1000}
+			ch <- decisionResult{p, e, time.Since(start).Seconds()}
 		}()
 		return false
 	}
 	start := time.Now()
 	p, e := dispatch.Invoke(context.Background(), t.policy, in)
-	s.commitTaxiDecision(decisionResult{p, e, float64(time.Since(start).Microseconds()) / 1000})
+	s.commitTaxiDecision(decisionResult{p, e, time.Since(start).Seconds()})
 	return true
 }
 func metaIsProcess(id string) bool {
@@ -475,7 +475,7 @@ func metaIsProcess(id string) bool {
 }
 func (s *Simulation) commitTaxiDecision(r decisionResult) {
 	t := s.taxi
-	t.solverMS = r.ms
+	t.solverTime = r.seconds
 	if r.err == nil {
 		// API policy adapters accept proposal identities before delivery.
 	}
@@ -541,7 +541,7 @@ func (s *Simulation) taxiView() *TaxiView {
 	if t == nil {
 		return nil
 	}
-	view := &TaxiView{Config: copyCommand(Command{Taxi: t.config}).Taxi, Stops: append([]TaxiStop(nil), t.stops...), Orders: []TaxiOrder{}, Vehicles: []TaxiVehicle{}, Created: t.created, Completed: t.completed, Cancelled: t.cancelled, Picked: t.picked, Failures: t.failures, LastError: t.lastError, Solving: t.pending != nil, SolverMS: t.solverMS, Candidates: t.candidateCount}
+	view := &TaxiView{Config: copyCommand(Command{Taxi: t.config}).Taxi, Stops: append([]TaxiStop(nil), t.stops...), Orders: []TaxiOrder{}, Vehicles: []TaxiVehicle{}, Created: t.created, Completed: t.completed, Cancelled: t.cancelled, Picked: t.picked, Failures: t.failures, LastError: t.lastError, Solving: t.pending != nil, SolverTime: t.solverTime, Candidates: t.candidateCount}
 	if t.picked > 0 {
 		view.MeanWait = t.waitSum / float64(t.picked)
 	}

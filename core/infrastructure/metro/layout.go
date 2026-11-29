@@ -17,11 +17,11 @@ type TransferSpec struct {
 type Layout struct {
 	HighestLayer int             `json:"highest_layer,omitempty"`
 	Transfers    []TransferSpec  `json:"transfers,omitempty"`
-	CarLength    float64         `json:"car_length_m"`
-	CarWidth     float64         `json:"car_width_m"`
-	TunnelWidth  float64         `json:"tunnel_inner_diameter_m"`
-	TunnelOuter  float64         `json:"tunnel_outer_diameter_m"`
-	TrackSpacing float64         `json:"track_spacing_m"`
+	CarLength    float64         `json:"car_length" legacy:"car_length_m,1"`
+	CarWidth     float64         `json:"car_width" legacy:"car_width_m,1"`
+	TunnelWidth  float64         `json:"tunnel_inner_diameter" legacy:"tunnel_inner_diameter_m,1"`
+	TunnelOuter  float64         `json:"tunnel_outer_diameter" legacy:"tunnel_outer_diameter_m,1"`
+	TrackSpacing float64         `json:"track_spacing" legacy:"track_spacing_m,1"`
 	Defaults     metroops.Config `json:"defaults"`
 	Lines        []LineSpec      `json:"lines"`
 }
@@ -35,7 +35,7 @@ type LineSpec struct {
 	Route           []Point      `json:"route"`
 	Stops           [][2]float64 `json:"stop_chainages"`
 	CrossingStation int          `json:"crossing_station"`
-	LoopSpeed       float64      `json:"loop_speed_kmh"`
+	LoopSpeed       float64      `json:"loop_speed" legacy:"loop_speed_kmh,3.6"`
 }
 
 func SamplePose(route []Point, chain []float64, d float64) CarPose {

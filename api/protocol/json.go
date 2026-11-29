@@ -8,7 +8,18 @@ import (
 )
 
 func Decode(r io.Reader, v any) error {
-	d := json.NewDecoder(r)
+	data, err := io.ReadAll(r)
+	if err != nil {
+		return err
+	}
+	return DecodeBytes(data, v)
+}
+func DecodeBytes(data []byte, v any) error {
+	data, err := migrateUnits(data, v)
+	if err != nil {
+		return err
+	}
+	d := json.NewDecoder(bytes.NewReader(data))
 	d.DisallowUnknownFields()
 	if e := d.Decode(v); e != nil {
 		return e
@@ -19,7 +30,6 @@ func Decode(r io.Reader, v any) error {
 	}
 	return nil
 }
-func DecodeBytes(b []byte, v any) error { return Decode(bytes.NewReader(b), v) }
 
 type Result json.RawMessage
 

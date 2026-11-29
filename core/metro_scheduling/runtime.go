@@ -380,7 +380,7 @@ func (r *Runtime) reserve(t *train) bool {
 func (r *Runtime) move(t *train, dt float64) {
 	remaining := math.Max(0, t.Authority-t.Distance)
 	brake := 1.0
-	target := math.Min(r.config.MaxSpeed/3.6, math.Sqrt(brake*brake*dt*dt+2*brake*remaining)-brake*dt)
+	target := math.Min(r.config.MaxSpeed, math.Sqrt(brake*brake*dt*dt+2*brake*remaining)-brake*dt)
 	if r.time < t.controlUntil {
 		target = math.Min(target, t.control.Speed)
 	}

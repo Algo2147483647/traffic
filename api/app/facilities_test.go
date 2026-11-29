@@ -60,7 +60,7 @@ func TestFacilityCacheRevisionAndLoadDedup(t *testing.T) {
 	if e = json.Unmarshal(data, &params); e != nil {
 		t.Fatal(e)
 	}
-	params["steps"].([]any)[0].(map[string]any)["input"].(map[string]any)["design"].(map[string]any)["parameters"].(map[string]any)["turn_station_m"] = 360.
+	params["steps"].([]any)[0].(map[string]any)["input"].(map[string]any)["design"].(map[string]any)["parameters"].(map[string]any)["turn_station"] = 360.
 	data, _ = json.Marshal(params)
 	os.WriteFile(filepath.Join(dir, "generation.json"), data, 0600)
 	changed, e := loader.Reload(path)

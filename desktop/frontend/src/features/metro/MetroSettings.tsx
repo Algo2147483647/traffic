@@ -25,7 +25,7 @@ export function MetroSettings() {
         <Field as="input" id="metro-cars" type="number"></Field>
       </label>
       <label className="select-control">
-        {"Maximum speed (km/h)"}
+        {"Maximum speed (m/s)"}
         <Field as="input" id="metro-speed" type="number"></Field>
       </label>
       <p>

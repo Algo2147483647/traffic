@@ -52,7 +52,7 @@ func (r *Runtime) initTransfers() {
 					distance = math.Min(distance, total-distance)
 					stops = min(stops, n-stops)
 				}
-				seconds := distance/(line.config.MaxSpeed/3.6) + float64(stops)*line.config.Dwell + line.config.Headway/2
+				seconds := distance/(line.config.MaxSpeed) + float64(stops)*line.config.Dwell + line.config.Headway/2
 				edges[offset+a] = append(edges[offset+a], JourneyStep{Line: line.lineID, From: offset + a, To: offset + b, Seconds: seconds})
 			}
 		}

@@ -8,7 +8,7 @@ func TestCityDefaultsIndependent(t *testing.T) {
 		t.Fatal(e)
 	}
 	s := c.Simulation
-	if s.People != 180 || s.MaxPeople != 540 || s.TickMS != 50 || s.WalkSpeed != 1.4 || s.DriveSpeed != 25 || s.SafeGap != 2.5 || s.SnapshotFPS != 12 || s.VehicleSize != 6 || s.Intersection != 22 || s.ArrivalDwell != 2.5 {
+	if s.People != 180 || s.MaxPeople != 540 || s.TickInterval != .05 || s.WalkSpeed != 1.4 || s.DriveSpeed != 25 || s.SafeGap != 2.5 || s.SnapshotFPS != 12 || s.VehicleSize != 6 || s.Intersection != 22 || s.ArrivalDwell != 2.5 {
 		t.Fatal(s)
 	}
 	again, e := NormalizeCity(c)

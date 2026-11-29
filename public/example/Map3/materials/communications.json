@@ -4,9 +4,9 @@
   "profile": {
     "model": "log-distance",
     "version": "1",
-    "reference_distance_m": 10,
+    "reference_distance": 10,
     "path_loss_exponent": 3,
-    "receiver_height_m": 1.5,
+    "receiver_height": 1.5,
     "receiver_gain_db": 0,
     "vehicle_penetration_loss_db": 10,
     "receiver_sensitivity_w": 3.162277660168379e-13,
@@ -15,18 +15,14 @@
   },
   "deployment": {
     "pattern": "hex-pointy",
-    "radius_m": 256,
-    "origin_m": {
-      "x": 128,
-      "y": 128,
-      "z": 0
-    },
-    "min_x_m": -5200,
-    "min_y_m": -5200,
-    "max_x_m": 5200,
-    "max_y_m": 5200
+    "radius": 256,
+    "origin": [128, 128, 0],
+    "min_x": -5200,
+    "min_y": -5200,
+    "max_x": 5200,
+    "max_y": 5200
   },
-  "mast_height_m": 25,
+  "mast_height": 25,
   "sector_template": {
     "downtilt_deg": 6,
     "horizontal_beamwidth_deg": 65,

@@ -10,7 +10,7 @@ type SimulationConfig struct {
 	People       int     `json:"people"`
 	SpawnRate    float64 `json:"spawn_rate_per_second"`
 	MaxPeople    int     `json:"max_people"`
-	TickMS       int     `json:"tick_ms"`
+	TickInterval float64 `json:"tick_s" legacy:"tick_ms,1000"`
 	WalkSpeed    float64 `json:"walk_speed"`
 	DriveSpeed   float64 `json:"drive_speed"`
 	SafeGap      float64 `json:"safe_gap"`

@@ -15,7 +15,7 @@ type Pose struct {
 	Kind          string         `json:"kind"`
 	EntityID      int            `json:"entity_id"`
 	Carrier       string         `json:"carrier,omitempty"`
-	Position      infra.Position `json:"position_m"`
+	Position      infra.Position `json:"position" legacy:"position_m,1"`
 	Speed         float64        `json:"speed_mps"`
 	Heading       float64        `json:"heading_rad"`
 	IndoorVehicle bool           `json:"in_vehicle"`
@@ -24,7 +24,7 @@ type Pose struct {
 type Link struct {
 	Site        string  `json:"site_id"`
 	Cell        string  `json:"cell_id"`
-	Distance    float64 `json:"distance_m"`
+	Distance    float64 `json:"distance" legacy:"distance_m,1"`
 	PathLoss    float64 `json:"path_loss_db"`
 	AntennaGain float64 `json:"antenna_gain_db"`
 	Received    float64 `json:"received_power_w"`
@@ -73,7 +73,7 @@ type View struct {
 	Version           string           `json:"model_version"`
 	Fidelity          string           `json:"fidelity"`
 	Stamp             foundation.Stamp `json:"stamp"`
-	TimeUS            int64            `json:"time_us"`
+	Time              float64          `json:"time_s" legacy:"time_us,1000000"`
 	Connected         int              `json:"connected"`
 	Outage            int              `json:"outage"`
 	Unsupported       int              `json:"unsupported"`
@@ -121,7 +121,7 @@ func Observe(l *infra.Layout, stamp foundation.Stamp, time float64, poses []Pose
 	if l == nil {
 		return nil
 	}
-	v := &View{Schema: 1, Model: l.Profile.Model, Version: l.Profile.Version, Fidelity: "simplified-outdoor-link-budget", Stamp: stamp, TimeUS: int64(math.Round(time * 1e6)), Cells: []Cell{}, Terminals: []Terminal{}}
+	v := &View{Schema: 1, Model: l.Profile.Model, Version: l.Profile.Version, Fidelity: "simplified-outdoor-link-budget", Stamp: stamp, Time: time, Cells: []Cell{}, Terminals: []Terminal{}}
 	index := map[string]int{}
 	for _, s := range l.Sites {
 		for _, c := range s.Sectors {

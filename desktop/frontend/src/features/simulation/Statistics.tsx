@@ -108,7 +108,7 @@ export function Statistics() {
             [
               "solver",
               "Solver",
-              t.solving ? "Computing…" : fmt(t.solver_ms) + " ms",
+              t.solving ? "Computing…" : fmt(t.solver_s) + " s",
             ],
           ].map(([id, label, v]) => (
             <div key={id}>

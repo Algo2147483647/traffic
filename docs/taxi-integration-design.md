@@ -251,7 +251,7 @@ Example proposed manifest:
   "working_directory": ".",
   "decision_interval_s": 5,
   "decision_delay_s": 0,
-  "wall_timeout_ms": 1000,
+  "wall_timeout_s": 1,
   "max_request_bytes": 16777216,
   "max_response_bytes": 1048576,
   "parameters": {"wait_weight": 0.3}

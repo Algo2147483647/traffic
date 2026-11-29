@@ -12,5 +12,5 @@ func legacyFixtureConditions(p map[string]float64) *contract.DesignConditions {
 		}
 		return 0
 	}
-	return &contract.DesignConditions{ApproachReach: get("portal_m", "mainline_portal", "portal_station"), BranchReach: p["branch_portal"], CarriagewayOffset: get("carriageway_offset_m", "carriageway_offset", "mainline_offset"), LaneWidth: get("lane_width_m", "lane_width"), SpeedKPH: get("speed_limit_kmh", "mainline_speed"), Rotation: p["rotation_radians"], MainlineLanes: 4, CollectorLanes: 2}
+	return &contract.DesignConditions{ApproachReach: get("portal_m", "portal", "mainline_portal", "portal_station"), BranchReach: p["branch_portal"], CarriagewayOffset: get("carriageway_offset_m", "carriageway_offset", "mainline_offset"), LaneWidth: get("lane_width_m", "lane_width"), SpeedLimit: get("speed_limit_kmh", "mainline_speed")/3.6 + get("speed_limit"), Rotation: p["rotation_radians"], MainlineLanes: 4, CollectorLanes: 2}
 }

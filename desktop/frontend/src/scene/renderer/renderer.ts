@@ -383,11 +383,11 @@ export function createRenderer(
       ctx.lineCap = "round";
       trace();
       ctx.strokeStyle = color;
-      ctx.lineWidth = line.tunnel_outer_diameter_m * scale;
+      ctx.lineWidth = line.tunnel_outer_diameter * scale;
       ctx.stroke();
       trace();
       ctx.strokeStyle = "#080808";
-      ctx.lineWidth = line.tunnel_inner_diameter_m * scale;
+      ctx.lineWidth = line.tunnel_inner_diameter * scale;
       ctx.stroke();
       // Supplemental line identity ribbon; the physical tunnel outline stays continuous.
       trace();
@@ -421,8 +421,8 @@ export function createRenderer(
         (t) =>
           state.mapView !== "preview" && t.line === line.id && t.state !== "depot" && t.state !== "withdrawn",
       )) {
-        const w = t.car_length_m * scale,
-          h = t.car_width_m * scale,
+        const w = t.car_length * scale,
+          h = t.car_width * scale,
           gap = 0.3 * scale;
         for (let i = 0; i < t.cars.length; i++) {
           const pose = t.car_poses?.[i];

@@ -164,7 +164,7 @@ func NewRadial(center Point, c Config) *Runtime {
 		c.Cars = 6
 	}
 	if c.MaxSpeed == 0 {
-		c.MaxSpeed = 300
+		c.MaxSpeed = 300 / 3.6
 	}
 	root := &Runtime{config: c}
 	gate := &crossingGate{}

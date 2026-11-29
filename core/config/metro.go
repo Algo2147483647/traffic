@@ -11,7 +11,7 @@ type MetroConfig struct {
 	LinePositions map[string]maths.Vec3 `json:"line_positions,omitempty"`
 	LineLayers    map[string]int        `json:"line_layers,omitempty"`
 	Cars          int                   `json:"cars"`
-	MaxSpeed      float64               `json:"max_speed_kmh"`
+	MaxSpeed      float64               `json:"max_speed" legacy:"max_speed_kmh,3.6"`
 	Enabled       bool                  `json:"enabled"`
 	Headway       float64               `json:"headway_s"`
 	Demand        float64               `json:"passengers_per_minute"`

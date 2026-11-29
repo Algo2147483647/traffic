@@ -1,7 +1,8 @@
 package algorithms
 
 import (
-	"encoding/json"
+	protocol "traffic/api/protocol"
+
 	"fmt"
 	"io/fs"
 	"os"
@@ -40,7 +41,7 @@ func LoadDirectory(dir string) error {
 			return e
 		}
 		var m Manifest
-		if e = json.Unmarshal(b, &m); e != nil {
+		if e = protocol.DecodeBytes(b, &m); e != nil {
 			return e
 		}
 		if m.Directory == "" {

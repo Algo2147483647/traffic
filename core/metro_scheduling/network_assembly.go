@@ -104,7 +104,7 @@ func (r *Runtime) directionPose(direction int, d float64) CarPose {
 }
 func (r *Runtime) turn(t *train, dt float64) {
 	remaining := t.Authority - t.Distance
-	target := math.Min(r.spec.LoopSpeed/3.6, math.Sqrt(dt*dt+2*math.Max(0, remaining))-dt)
+	target := math.Min(r.spec.LoopSpeed, math.Sqrt(dt*dt+2*math.Max(0, remaining))-dt)
 	t.Speed = math.Max(0, math.Min(t.Speed+dt, math.Max(t.Speed-dt, target)))
 	step := math.Min(remaining, t.Speed*dt)
 	t.Distance += step
